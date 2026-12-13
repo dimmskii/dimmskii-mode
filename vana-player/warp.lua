@@ -40,6 +40,13 @@ end
 
 local function num(e, key) return tonumber(e[key]) end
 
+-- A vehicle's name as players read it (vana-vehicles' names: an added model's own, not its parent's).
+local function vehicleName(vehicle)
+    local res = getResourceFromName("vana-vehicles")
+    local name = res and getResourceState(res) == "running" and exports["vana-vehicles"]:getVehicleDisplayName(vehicle)
+    return name or getVehicleName(vehicle)
+end
+
 local function build()
     local list = {}
     -- Spots, in every data resource but the path graph's 64 areas (~14 MB of nodes, no spots: reading
@@ -332,7 +339,7 @@ addCommandHandler("pos", function(source, _, name)
     reply(source, ("%s: %.2f, %.2f, %.2f  rot %.0f | interior %d, dimension %d | %s, %s%s"):format(
         subject == source and "You" or getPlayerName(subject), x, y, z, rz, interior, dimension,
         interior == 0 and getZoneName(x, y, z) or "inside", interior == 0 and getZoneName(x, y, z, true) or ("interior " .. interior),
-        vehicle and (" | in a " .. getVehicleName(vehicle) .. " (" .. getElementModel(vehicle) .. ")") or ""))
+        vehicle and (" | in a " .. vehicleName(vehicle) .. " (" .. getElementModel(vehicle) .. ")") or ""))
     reply(source, ("Nearest warp: %s | /warp %.2f %.2f %.2f%s"):format(
         best and ("%s, %.0f m (%s)"):format(best, bestD, places[best].label) or "none in this interior",
         x, y, z, interior ~= 0 and (" " .. interior) or ""))

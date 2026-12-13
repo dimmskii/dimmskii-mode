@@ -22,20 +22,24 @@ end
 -- GTA's text takes ASCII and its own tokens only.
 local function clean(s) return (tostring(s):gsub("[~%[%]%^]", ""):gsub("[\128-\255]", "")) end
 
-local function rgba(alpha)
-    return ((GREEN[1] * 256 + GREEN[2]) * 256 + GREEN[3]) * 256 + math.floor(alpha)
+local function rgba(alpha, rgb)
+    rgb = rgb or GREEN
+    return ((rgb[1] * 256 + rgb[2]) * 256 + rgb[3]) * 256 + math.floor(alpha)
 end
+local BLACK = { 0, 0, 0 }
 
 -- The native text, made once; false and said once when the game won't take it (nothing drawn then:
 -- the name is a nicety, not worth a DX stand-in in another font).
-local function ensure()
+-- Made with the first name to show: native text can't be empty. width only has to be valid for
+-- right-aligned text (script text never sets GTA's right-justify wrap).
+local function ensure(content)
     if textHandle and drawHandle then return true end
-    if failed then return false end
+    if failed or not content or content == "" then return false end
     local why
-    textHandle, why = createNativeUI("text", { name = "vana-vehiclename", content = "" })
+    textHandle, why = createNativeUI("text", { name = "vana-vehiclename", content = content })
     if textHandle then
-        drawHandle, why = createNativeUI("drawText", { text = textHandle, x = X, y = Y, width = 0, scaleX = 1.0, scaleY = 3.0,
-            font = 2, alignment = 2, outline = 2, dropColor = 0x000000FF, proportional = true, color = rgba(0), visible = false })
+        drawHandle, why = createNativeUI("drawText", { text = textHandle, x = X, y = Y, width = 200, scaleX = 1.0, scaleY = 3.0,
+            font = 2, alignment = 2, outline = 2, dropColor = rgba(0, BLACK), proportional = true, color = rgba(0), visible = false })
     end
     if not (textHandle and drawHandle) then
         failed = true
@@ -46,17 +50,18 @@ local function ensure()
 end
 
 local function draw(alpha)
-    if not ensure() then return end
+    if not (textHandle and drawHandle) then return end
     if alpha <= 0 or not shown then
         updateNativeUI(drawHandle, { visible = false })
         return
     end
-    updateNativeUI(drawHandle, { color = rgba(alpha), visible = true })
+    updateNativeUI(drawHandle, { color = rgba(alpha), dropColor = rgba(alpha, BLACK), visible = true })
 end
 
 local function setText(name)
-    shown = name
-    if ensure() then updateNativeUI(textHandle, { content = clean(name) }) end
+    shown = clean(name)
+    if shown == "" then shown = nil return end
+    if textHandle then updateNativeUI(textHandle, { content = shown }) else ensure(shown) end
 end
 
 local function announce(name)

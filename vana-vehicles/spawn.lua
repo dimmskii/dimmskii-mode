@@ -34,12 +34,13 @@ local function addedNames()
     return out
 end
 
--- A vehicle model's name, added ones too.
+-- A vehicle model's name as players read it (names.lua: an added model's own; MTA's name for one is
+-- its parent's).
 local function modelName(model)
-    local name = getVehicleNameFromModel(model)
-    if name and name ~= "" then return name end
     local a = addedNames()[model]
-    return a and a.text or tostring(model)
+    if a then return a.text end
+    local name = getVehicleDisplayName(model)
+    return name and name ~= "" and name or tostring(model)
 end
 
 local function allNames()
