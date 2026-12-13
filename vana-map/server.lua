@@ -68,6 +68,10 @@ local function collect()
 end
 addEventHandler("onResourceStart", resourceRoot, collect)
 
+-- Every point now, its category resolved: id -> { category, x, y, z, interior, label, owner }
+-- (vana-player's warps name them: gas.1, gas.idlewood, gas).
+function getPoints() return points end
+
 addEvent("vana-map:hello", true)
 addEventHandler("vana-map:hello", resourceRoot, function()
     ready[client] = true

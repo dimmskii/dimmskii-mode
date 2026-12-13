@@ -66,10 +66,12 @@ player name. The places:
 | spot ids, e.g. `playerconfig.start.spawn`, `games.dance.floors.1`, `jobs.trucking.start` | every `spot` in the `vana-data-*` maps (the ids are their config paths) |
 | `hospital.1`-`8`, `police.1`-`7`; by zone, e.g. `hospital.jefferson`, `police.pershingsquare` | the restart points; `hospital` or `police` alone: the nearest one |
 | `ls`, `sf`, `lv` | that city's police station |
+| map points by category: `gas.1`-`17`, `gas.idlewood` (a second in a zone: `gas.lasventuras.2`), `spray.3`, `school.1`, `modgarage.2`, `burger.4` ...; the category alone (`gas`, `spray`): the nearest one | every point a resource publishes on the map ([map.md](map.md)), so a new kind of place (an activity, a pump) is a warp as soon as it's on the map; numbered in id order. Categories by their map name, `gasstation` as `gas`. The pumps land you (and the car you drive) at the pump |
 | vanilla's entrance names, e.g. `carls`, `ammun1`, `gym1`; `carls.in` | outside an interior's door, or `.in` inside it (where its marker puts you); `name.2`, `name.3` when there are several |
 | `start`, `spawn`, `cj`, `home`, `sweet`, `ryder`, `ogloc`, `binco`, `ammu`, `gym` | extra names in `config/player.lua` (`warps`): another name, or `{ x, y, z [, interior] }` |
 
-`warptest` (console) checks that the list builds and every extra name points at a place.
+`warptest` (console) checks that the list builds, every extra name points at a place, and the map
+points' categories (all 17 gas pumps) are there.
 
 ## Placing on the ground
 

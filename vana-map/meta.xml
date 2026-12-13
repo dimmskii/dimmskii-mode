@@ -9,6 +9,7 @@
     <script src="mapview_client.lua" type="client" />
     <script src="radar_client.lua" type="client" />
     <file src="mask.fx" />
+    <export function="getPoints" type="server" />
     <export function="isRadarShown" type="client" />
     <export function="setRadarHidden" type="client" />
     <script src="help.lua" type="server" />

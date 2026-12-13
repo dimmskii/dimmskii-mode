@@ -15,6 +15,8 @@ radar blips with vanilla's icons, and is where legends, category filters and GPS
 - It doesn't matter which starts first: the points live on the provider's root, `vana-map` picks
   up every running resource's when it starts and each change after; a provider that stops takes its
   points with it (its root goes).
+- Every point is an admin warp too (`/warp gas.3`, `/warp spray`: [player.md](player.md)), by
+  category, number and zone, through vana-map's `getPoints` export.
 - Personal, temporary blips (an activity's targets, a player's girlfriends' homes) stay with the
   activity; the map is for the world's permanent places.
 

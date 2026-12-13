@@ -10,9 +10,17 @@
 --   ls / sf / lv: that city's police station
 --   interior entrances by vanilla's name (carls, ammun1 ...): outside; name.in: inside; more of one
 --   name: name.2, name.3 ...
+--   every map point (vana-map's: what each resource publishes) by category: gas.1, gas.idlewood
+--   (a second in that zone: gas.idlewood.2), spray.3, school.1 ...; the category alone: the nearest
 --   the extra names in config/player.lua (warps)
 local W = PlayerConfig.warps
+-- Map point categories warped to by a shorter name (the rest by their own).
+local WARP_CATEGORY = { gasstation = "gas" }
 local places, builtAt -- name -> { x, y, z, interior, dimension, label }; rebuilt when older than 30 s
+
+-- Names in natural order ("gas.2" before "gas.10").
+local function natural(s) return (tostring(s):gsub("%d+", function(n) return ("%08d"):format(tonumber(n)) end)) end
+local function byNatural(a, b) return natural(a) < natural(b) end
 
 local function add(list, name, place)
     name = name:lower():gsub("%s+", "")
@@ -77,6 +85,31 @@ local function build()
                   label = "entrance " .. name .. (interior ~= 0 and " (inside)" or "") })
         end
     end
+    -- Map points (vana-map's getPoints: every resource's published places, categories resolved), by
+    -- category: numbered in id order, by zone, and the category alone is the nearest (resolve).
+    local map = getResourceFromName("vana-map")
+    local points = map and getResourceState(map) == "running" and exports["vana-map"]:getPoints() or {}
+    local byCategory = {}
+    for id, p in pairs(points) do
+        if type(p) == "table" and p.category and tonumber(p.x) then
+            local kind = WARP_CATEGORY[p.category] or p.category:lower()
+            byCategory[kind] = byCategory[kind] or {}
+            table.insert(byCategory[kind], { id = id, p = p })
+        end
+    end
+    for kind, entries in pairs(byCategory) do
+        table.sort(entries, function(a, b) return natural(a.id) < natural(b.id) end)
+        local zones = {}
+        for i, e in ipairs(entries) do
+            local p = e.p
+            local zone = zoneName(p.x, p.y, p.z)
+            local place = { x = p.x, y = p.y, z = p.z, interior = p.interior or 0, kind = kind,
+                            label = (p.label or kind) .. " (" .. getZoneName(p.x, p.y, p.z) .. ")" }
+            add(list, kind .. "." .. i, place)
+            zones[zone] = (zones[zone] or 0) + 1
+            add(list, kind .. "." .. zone .. (zones[zone] > 1 and ("." .. zones[zone]) or ""), place)
+        end
+    end
     -- The config's names, last (they may point at the ones above).
     for name, to in pairs(W) do
         if type(to) == "table" then
@@ -103,7 +136,7 @@ local function lookup(list, wanted)
         elseif name:find(wanted, 1, true) then contains[#contains + 1] = name end
     end
     local found = #starts > 0 and starts or contains
-    table.sort(found)
+    table.sort(found, byNatural)
     return found
 end
 
@@ -180,8 +213,11 @@ local function resolve(args, source, subject)
         return px + math.cos(a) * side, py + math.sin(a) * side, pz, getElementInterior(player), getElementDimension(player),
             rz, getPlayerName(player), true
     end
-    -- hospital / police alone: the nearest to whoever is being warped.
-    if (what:lower() == "hospital" or what:lower() == "police") then
+    -- A kind alone (hospital, police, gas, spray ...) and no place by that very name: the nearest to
+    -- whoever is being warped.
+    local kinds = {}
+    for _, p in pairs(list) do if p.kind then kinds[p.kind] = true end end
+    if not list[what:lower()] and kinds[what:lower()] then
         local sx, sy, sz = getElementPosition(subject)
         local best, bestD
         for _, p in pairs(list) do
@@ -259,7 +295,7 @@ addCommandHandler("warps", function(source, _, filter)
     for name in pairs(list) do
         if not filter or name:find(filter:lower(), 1, true) then names[#names + 1] = name end
     end
-    table.sort(names)
+    table.sort(names, byNatural)
     if #names == 0 then return reply(source, "No places match " .. tostring(filter) .. ".") end
     -- Chat shows the first 30; the console gets them all.
     local console = getElementType(source) == "console"
@@ -313,5 +349,17 @@ addCommandHandler("warptest", function(source)
     end
     local function show(name) local p = places[name] return p and ("%s %.0f,%.0f,%.0f int %d"):format(name, p.x, p.y, p.z, p.interior) or (name .. " missing") end
     outputServerLog(("[warptest] %d places; %s; %s; %s; %s; %s"):format(n, show("cj"), show("carls.in"), show("start"), show("hospital.1"), show("ls")))
-    outputServerLog("[warptest] " .. (#broken == 0 and "PASS" or ("FAIL: config names with no place: " .. table.concat(broken, ", "))))
+    -- Map points by category: every gas pump (vana-vehicles' config) by number and zone.
+    local kinds, pumps = {}, 0
+    for name, p in pairs(places) do
+        if p.kind and not kinds[p.kind] then kinds[p.kind] = 0 end
+        if p.kind and name:match("^" .. p.kind .. "%.%d+$") then kinds[p.kind] = kinds[p.kind] + 1 end
+    end
+    pumps = kinds.gas or 0
+    local list = {}
+    for kind, count in pairs(kinds) do list[#list + 1] = kind .. " " .. count end
+    table.sort(list)
+    outputServerLog(("[warptest] map points: %s; %s; %s"):format(table.concat(list, ", "), show("gas.1"), show("gas.idlewood")))
+    if pumps < 17 then broken[#broken + 1] = ("only %d gas pumps (17 expected)"):format(pumps) end
+    outputServerLog("[warptest] " .. (#broken == 0 and "PASS" or ("FAIL: " .. table.concat(broken, ", "))))
 end)
