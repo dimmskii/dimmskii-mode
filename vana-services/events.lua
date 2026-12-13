@@ -275,6 +275,7 @@ function startWorldEvent(player, kind)
 end
 
 setTimer(function()
+    if not ServicesReady() then return end
     local now = getTickCount()
     for _, player in ipairs(Services.eligiblePlayers()) do
         if math.random() < E.chance then

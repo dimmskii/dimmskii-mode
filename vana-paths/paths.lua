@@ -23,7 +23,7 @@ end
 local function recordsOf(id)
     if records[id] ~= nil then return records[id] end
     if id < 0 or id >= GRID * GRID then return false end
-    local recs, found = exports["vana-lib"]:loadMapData(PathsData.resourceName(id), PathsData.schemas)
+    local recs, found = exports["vana-lib"]:loadMapData(PathsData.resourceName(id), PathsData.schemas, false, true)
     records[id] = found and recs or false
     return records[id]
 end
@@ -52,6 +52,8 @@ addEventHandler("onResourceStart", resourceRoot, function()
             killTimer(timer)
             outputServerLog(("[vana-paths] path graph loaded: %d areas in %d ms%s"):format(GRID * GRID - missing, getTickCount() - started,
                 missing > 0 and (", " .. missing .. " MISSING (see docs/setup.md)") or ""))
+            -- None at all: dormant (traffic, pedestrians and services wait on it). Some: runs with what's there.
+            if missing == GRID * GRID then exports["vana-core"]:setDormant("no path graph ([data]/[paths] missing)") end
         end
     end, 50, 0)
 end)

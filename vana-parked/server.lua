@@ -121,7 +121,16 @@ local function anyPlayerWithin(x, y, z, players, radius)
     return false
 end
 
+-- Dormant without car generators or population data (docs/setup.md), checked each tick.
+local function ready()
+    local why = not next(CarGenerators or {}) and "no car generators (vana-data-parked missing)"
+        or not exports["vana-core"]:isActive("vana-population") and "needs vana-population (no population data)" or false
+    exports["vana-core"]:setDormant(why)
+    return not why
+end
+
 setTimer(function()
+    if not ready() then return end
     local players = eligiblePlayers()
     local now = getTickCount()
     local night = getTime() >= 21 or getTime() < 7

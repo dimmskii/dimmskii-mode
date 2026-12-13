@@ -260,8 +260,14 @@ addEventHandler("vana-wildlife:bite", resourceRoot, function(element, target)
     if health <= 0 then killPed(target, element) else setElementHealth(target, health) end
 end)
 
+-- No spawners at all (vana-data-wildlife missing): dormant (docs/setup.md).
+local dormant = not next(WildlifeSpawners or {})
+addEventHandler("onResourceStart", resourceRoot, function()
+    if dormant then exports["vana-core"]:setDormant("no animal spawners (vana-data-wildlife missing)") end
+end)
+
 setTimer(function()
-    if not CONFIG.enabled then return end
+    if dormant or not CONFIG.enabled then return end
     local players, everyone, now, hour = outdoorPlayers(), outdoorPlayers(true), getTickCount(), getTime()
     for _, a in pairs(Wildlife.animals) do
         if isElement(a.element) then think(a, players, everyone, now) else Wildlife.remove(a) end

@@ -191,10 +191,14 @@ local function gangWeapon(gang)
     return randomFrom(armed), Population.random() < (g.drawnChance or 0.5)
 end
 
+-- Without pedstats.dat: everyone middling (not vanilla's numbers, just a personality that works).
+local NEUTRAL = { fleeDistance = 15, headingChangeRate = 15, fear = 50, temper = 50, lawfulness = 50, sexiness = 50,
+                  attackStrength = 1, defendWeakness = 1, shootingRate = 30, decisionMaker = 0 }
+
 -- The model's pedstats.dat personality plus per-ped random variance (config/personalities.lua).
 function Population.personality(model)
     local ped = PopData.peds[model]
-    local base = ped and PopData.pedStats[ped.stat] or PopData.pedStats.STAT_STD_MISSION
+    local base = ped and PopData.pedStats[ped.stat] or PopData.pedStats.STAT_STD_MISSION or NEUTRAL
     local spread = Personalities.variance
     local function vary(field, lo, hi)
         local value = base[field] + (Population.random() * 2 - 1) * (spread[field] or 0)

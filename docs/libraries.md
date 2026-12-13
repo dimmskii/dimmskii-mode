@@ -36,7 +36,7 @@ their exports, never from their own timers or handlers.
 | --- | --- | --- |
 | `vana-lib` | Map data and the game's data files (server), the game's textures (client) | below |
 | `vana-text` | The game's text (`american.gxt`) | `rawText(key [, table])`, `plainText(key [, table])` (nil when missing), `formatText(text, ...)` (`~1~` filled in), `isReady()`. Server |
-| `vana-core` | Debug switches ([debug.md](debug.md)), settings (`/vanaset`, [setup.md](setup.md)) | `debugOn(topic)`, `debugLog(topic, text)` (either side); `bindSettings(fields)` and the `onVanaSettingChange` event (server) |
+| `vana-core` | Debug switches ([debug.md](debug.md)), settings (`/vanaset`, [setup.md](setup.md)), dormant resources (`/vanastatus`) | `debugOn(topic)`, `debugLog(topic, text)` (either side); `bindSettings(fields)` and the `onVanaSettingChange` event; `setDormant(reason)`, `isActive(name)`, `dormantReason(name)` (server) |
 | `vana-controls` | Actions, prompts, menus, the status line ([controls.md](controls.md)) | `getActions` (yours, collected), `addPrompt` + `onVanaPromptUse`, `createMenu` + its events, `status(player, text)` |
 | `vana-map` | Map points ([map.md](map.md)) | element data `vana:map:<id>` on your resource root |
 | `vana-trains` | Level crossings ([trains.md](trains.md)) | `getCrossingIndex(kind)`, `getClosedCrossings()` (vana-traffic and vana-peds; optional) |
@@ -49,7 +49,7 @@ The modules in `vana-lib/lib/` are its own scripts (and the offline tools', whic
 
 | Export | Side | What |
 | --- | --- | --- |
-| `loadMapData(dataResource, types [, running])` | both | A dataset's records by element type (`{ cargen = { rec, ... } }`) and true. `types`: the dataset's schemas ([editor.md](editor.md), `lib/map_data.lua`). The server reads the `.map` files (the data resource needn't run) or, with `running`, the running map resource's elements; clients read the running map resource. Missing: empty lists and false, said once in the log |
+| `loadMapData(dataResource, types [, running [, quiet]])` | both | A dataset's records by element type (`{ cargen = { rec, ... } }`) and true. `types`: the dataset's schemas ([editor.md](editor.md), `lib/map_data.lua`). The server reads the `.map` files (the data resource needn't run) or, with `running`, the running map resource's elements; clients read the running map resource. Missing: empty lists and false, said once in the log |
 | `followRecords(records, firstId)` | both | The records of a linked path (each `nextid`), in order |
 | `spotSchema()` | both | The `spot` element's schema |
 | `spotAt(dataResource, id [, extras])`, `spotSet(dataResource, set)` | both | A config's `At(id)` / `Spots(set)` over that data resource's spots. A missing spot is logged and comes back empty |

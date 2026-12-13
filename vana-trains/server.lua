@@ -328,7 +328,9 @@ local function updateLive(train, l, players, dt)
     if owner and ownerGone and dist <= CONFIG.ownerRadius then setOwner(train, l, owner) end
 end
 
+local dormant = false -- no data at start (docs/setup.md): nothing to run
 local function tick()
+    if dormant then return end
     local players = eligiblePlayers()
     local now = getTickCount()
     local dt = CONFIG.tick / 1000
@@ -385,6 +387,12 @@ for name, value in pairs(exports["vana-core"]:bindSettings({ freight = "number",
 addEventHandler("onVanaSettingChange", resourceRoot, function(name, value)
     if value ~= nil then counts[name] = value end
     rebuild(name, value)
+end)
+addEventHandler("onResourceStart", resourceRoot, function()
+    if not next(Tracks or {}) then
+        dormant = true
+        exports["vana-core"]:setDormant("no railway tracks (vana-data-trains missing)")
+    end
 end)
 rebuild()
 setTimer(tick, CONFIG.tick, 0)

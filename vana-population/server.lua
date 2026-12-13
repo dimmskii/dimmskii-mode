@@ -1,4 +1,14 @@
 PopData.load()
+-- Without the game's population files nobody spawns: dormant, and traffic, pedestrians and parked cars
+-- wait on it (docs/setup.md).
+-- (pedstats.dat only gives personalities: without it everyone is middling, and it runs.)
+local ESSENTIAL = { ["data/peds.ide"] = true, ["data/vehicles.ide"] = true, ["data/pedgrp.dat"] = true, ["data/cargrp.dat"] = true,
+                    ["data/popcycle.dat"] = true, ["data/info.zon"] = true, ["data/map.zon"] = true }
+addEventHandler("onResourceStart", resourceRoot, function()
+    local missing = {}
+    for _, path in ipairs(PopData.missing) do if ESSENTIAL[path] then missing[#missing + 1] = path end end
+    if #missing > 0 then exports["vana-core"]:setDormant("missing game files: " .. table.concat(missing, ", ")) end
+end)
 
 function getZoneAt(x, y, z)
     local name, zone = Population.zoneAt(x, y, z)

@@ -13,5 +13,8 @@
     <export function="bindSettings" type="server" />
     <export function="getSettings" type="server" />
     <export function="setSetting" type="server" />
+    <export function="setDormant" type="server" />
+    <export function="isActive" type="server" />
+    <export function="dormantReason" type="server" />
     <export function="getHelpPages" type="server" />
 </meta>

@@ -275,3 +275,68 @@ addEventHandler("onResourceStart", root, function(res)
         if getResourceState(r) == "running" or r == resource then checkRequests(r) end
     end
 end)
+
+-- Dormant resources (docs/setup.md): a resource whose essential data is missing stays running but
+-- does nothing, says why once, and says so on its resource root (element data "vana:dormant", synced:
+-- its clients see it too). Restarted with its data, it's active again.
+--   exports["vana-core"]:setDormant(reason)   the resource calling goes dormant (false: active again)
+--   exports["vana-core"]:isActive(name)        running and not dormant (a dependency check)
+--   exports["vana-core"]:dormantReason(name)   why it's dormant, or false
+local function rootOf(name)
+    local res = getResourceFromName(name)
+    return res and getResourceState(res) == "running" and getResourceRootElement(res) or nil
+end
+
+function setDormant(reason)
+    if not sourceResource then return false end
+    local name, rootEl = getResourceName(sourceResource), getResourceRootElement(sourceResource)
+    reason = type(reason) == "string" and reason ~= "" and reason or nil
+    if reason == getElementData(rootEl, "vana:dormant") then return true end
+    if reason then
+        setElementData(rootEl, "vana:dormant", reason)
+        outputServerLog(("[vana-core] %s is dormant: %s (it runs, doing nothing, until restarted with what it needs)"):format(name, reason))
+    elseif getElementData(rootEl, "vana:dormant") then
+        removeElementData(rootEl, "vana:dormant")
+        outputServerLog(("[vana-core] %s is active again"):format(name))
+    end
+    return true
+end
+
+function dormantReason(name)
+    local rootEl = type(name) == "string" and rootOf(name)
+    return rootEl and getElementData(rootEl, "vana:dormant") or false
+end
+
+function isActive(name)
+    local rootEl = type(name) == "string" and rootOf(name)
+    return rootEl ~= nil and rootEl ~= false and not getElementData(rootEl, "vana:dormant")
+end
+
+-- /vanastatus: every resource of ours, running, dormant (and why), stopped or failed to load.
+-- Restricted: command.vanastatus (vana-player grants it to Admin); works at the console.
+addCommandHandler("vanastatus", function(source)
+    local function reply(msg)
+        if getElementType(source) == "console" then outputServerLog("[vanastatus] " .. msg) else outputChatBox(msg, source, 200, 200, 255) end
+    end
+    local list = {}
+    for _, res in ipairs(getResources()) do
+        local name = getResourceName(res)
+        if name:find("^vana%-") and not name:find("^vana%-data%-") then list[#list + 1] = res end
+    end
+    table.sort(list, function(a, b) return getResourceName(a) < getResourceName(b) end)
+    local tally = {}
+    for _, res in ipairs(list) do
+        local name, state = getResourceName(res), getResourceState(res)
+        local why = state == "running" and dormantReason(name)
+        local word = why and "dormant" or state
+        tally[word] = (tally[word] or 0) + 1
+        if word ~= "running" then
+            local detail = why or (state == "failed to load" and getResourceLoadFailureReason(res)) or ""
+            reply(("%s: %s%s"):format(name, word, detail ~= "" and (" (" .. detail .. ")") or ""))
+        end
+    end
+    local parts = {}
+    for word, n in pairs(tally) do parts[#parts + 1] = n .. " " .. word end
+    table.sort(parts)
+    reply(table.concat(parts, ", "))
+end, true)

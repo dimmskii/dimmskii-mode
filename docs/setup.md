@@ -67,6 +67,13 @@ Any of them missing, the server still runs: what it holds goes without, and the 
 vana-gametextures needs all of its files: without one it doesn't load at all (MTA refuses a resource
 with a missing file), and only what draws them goes without.
 
+A resource missing what it can't work without goes **dormant**: it keeps running, does nothing, says
+why once (`[vana-core] vana-traffic is dormant: needs vana-paths (no path graph)`), and comes back
+after a restart with its data. Those that depend on another check it each tick, so they come back by
+themselves. `/vanastatus` (console, or admins) lists every resource that isn't plainly running and
+why. A resource marks itself with `exports["vana-core"]:setDormant(reason)` and checks another with
+`isActive(name)` ([libraries.md](libraries.md)).
+
 The path graph (roads, footpaths, traffic lights) ships converted, as map data in
 `[data]/[paths]` ([paths-and-lights.md](paths-and-lights.md)); nothing to copy. Only to convert it
 again (`tools/convert/paths_to_maps.lua`) copy `data/Paths/NODES0.DAT` … `NODES63.DAT` into
@@ -151,6 +158,7 @@ on every start (`adminRights` in `vana-player/config/player.lua`; the `Console` 
 <right name="command.cleanvehicles" access="true"></right>
 <right name="command.vanadebug" access="true"></right>
 <right name="command.vanaset" access="true"></right>
+<right name="command.vanastatus" access="true"></right>
 <right name="command.animal" access="true"></right>
 <right name="command.pos" access="true"></right>
 <right name="command.car" access="true"></right>

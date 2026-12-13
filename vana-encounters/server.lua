@@ -208,7 +208,14 @@ addEventHandler("onResourceStart", resourceRoot, function()
     end
 end)
 
+-- No encounters at all (vana-data-encounters missing): dormant (docs/setup.md).
+local dormant = not next(Encounters or {})
+addEventHandler("onResourceStart", resourceRoot, function()
+    if dormant then exports["vana-core"]:setDormant("no encounters (vana-data-encounters missing)") end
+end)
+
 setTimer(function()
+    if dormant then return end
     local hour, now = getTime(), getTickCount()
     for _, st in pairs(states) do think(st, hour, now) end
 end, R.tick, 0)

@@ -409,7 +409,9 @@ local function updateLive(craft, l, players, now)
     if leg and leg ~= l.sentLeg then order(craft, l, now) end
 end
 
+local dormant = false -- no data at start (docs/setup.md): nothing to run
 local function tick()
+    if dormant then return end
     local players = eligiblePlayers()
     local now = clock()
     for _, plane in pairs(planes) do AirSchedule.step(plane, now, math.random, obstacleAt, planes) end
@@ -479,6 +481,12 @@ for name, value in pairs(exports["vana-core"]:bindSettings({ at400 = "number", a
 addEventHandler("onVanaSettingChange", resourceRoot, function(name, value)
     if value ~= nil then counts[name] = value end
     rebuild(name, value)
+end)
+addEventHandler("onResourceStart", resourceRoot, function()
+    if not next(Flights or {}) and not next(Airports or {}) then
+        dormant = true
+        exports["vana-core"]:setDormant("no flights or airports (vana-data-air missing)")
+    end
 end)
 rebuild()
 setTimer(tick, C.tick, 0)

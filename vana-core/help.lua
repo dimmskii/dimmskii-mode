@@ -14,6 +14,12 @@ Topics: vana-core stuck (peds that stop moving or hang in the air, with what the
 
 Settings so far: vana-wildlife (enabled, species, density, caps, aggression), vana-peds and vana-traffic (density, maxPerPlayer), vana-trains (freight, passenger, trams), vana-air (at400, andromada, shamal, nevada).]],
       see = { "vanadebug", "traffic" } },
+    { name = "vanastatus", usage = "/vanastatus", right = "command.vanastatus",
+      summary = "Which of our resources are dormant, stopped or broken, and why",
+      text = [[Every resource of ours that isn't plainly running: dormant (running, doing nothing, because something it needs is missing: game files, map data, another resource) with the reason, stopped, or failed to load with MTA's reason. Then the counts.
+
+A dormant resource comes back after a restart once what it needs is there; those waiting on another resource come back by themselves.]],
+      see = { "vanadebug", "vanaset" } },
 }
 
 function getHelpPages() return HelpPages end

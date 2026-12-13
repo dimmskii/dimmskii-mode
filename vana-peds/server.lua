@@ -419,7 +419,17 @@ local function updateWalker(walker, players, signal, walkMsLeft, closedCrossings
     end
 end
 
+-- Dormant while what it needs isn't there (docs/setup.md): checked each tick, so it comes back
+-- by itself once they're active again.
+local function ready()
+    local core = exports["vana-core"]
+    local why = not core:isActive("vana-paths") and "needs vana-paths (no path graph)" or not core:isActive("vana-population") and "needs vana-population (no population data)" or false
+    core:setDormant(why)
+    return not why
+end
+
 setTimer(function()
+    if not ready() then return end
     local players = eligiblePlayers()
     local signal = paths:getPedSignal()
     local _, _, walkMsLeft = exports["vana-lights"]:getPhase()

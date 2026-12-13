@@ -169,3 +169,8 @@ addCommandHandler("interiortest", function(source)
     if binco then outputServerLog(("[interiortest] Binco leads to interior %d at %.1f, %.1f, %.1f"):format(binco.interior, binco.ex, binco.ey, binco.ez + 1)) end
     outputServerLog("[interiortest] " .. (ok and "PASS" or "FAIL"))
 end)
+
+-- No data at all: nothing to place, so dormant (docs/setup.md; /vanastatus says why).
+addEventHandler("onResourceStart", resourceRoot, function()
+    if not next(Entrances or {}) then exports["vana-core"]:setDormant("no entrances (vana-data-interiors missing)") end
+end)

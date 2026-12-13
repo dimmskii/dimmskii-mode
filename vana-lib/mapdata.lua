@@ -1,7 +1,7 @@
 -- vana-lib's map data exports, both sides (docs/libraries.md, lib/map_data.lua for the format). The
 -- server reads a dataset from its data resource's .map files, or from the running map resource when
 -- clients read it too; clients read the running map resource.
---   exports["vana-lib"]:loadMapData(dataResource, types [, running])
+--   exports["vana-lib"]:loadMapData(dataResource, types [, running [, quiet]])
 --       -> { [element] = { record, ... } } for each schema in `types` (data only), and true; when the
 --          data resource is missing (or not running, for `running`): empty lists and false, logged
 --   exports["vana-lib"]:followRecords(records, firstId)   records of a linked path, in order
@@ -41,12 +41,13 @@ local function cacheSpots(resourceName, records)
 end
 
 local reported = {}
-function loadMapData(resourceName, types, running)
+-- quiet: the caller says what's missing itself (vana-paths' 64 areas: one line, not 64).
+function loadMapData(resourceName, types, running, quiet)
     if type(resourceName) ~= "string" or type(types) ~= "table" then return {}, false end
     running = localPlayer ~= nil or running == true
     local byType = (running or canReadOthers()) and MapData.loadRecords(resourceName, types, running)
     if not byType then
-        if not reported[resourceName] and (running or canReadOthers()) then
+        if not quiet and not reported[resourceName] and (running or canReadOthers()) then
             reported[resourceName] = true
             warn(("%s: no data from %s (%s; see docs/setup.md): going without it"):format(caller(), resourceName,
                 running and "not running" or "missing"))

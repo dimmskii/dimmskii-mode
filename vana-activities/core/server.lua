@@ -395,3 +395,8 @@ addEventHandler("vana-activities:menuChoice", resourceRoot, function(id, index)
 end)
 
 addEventHandler("onPlayerQuit", root, function() menus[source] = nil end)
+
+-- No data at all: nothing to place, so dormant (docs/setup.md; /vanastatus says why).
+addEventHandler("onResourceStart", resourceRoot, function()
+    if not next(MinigameSpots or {}) and not next(RaceTable or {}) then exports["vana-core"]:setDormant("no activity data (vana-data-activities missing or not running)") end
+end)

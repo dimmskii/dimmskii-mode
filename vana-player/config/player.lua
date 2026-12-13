@@ -21,7 +21,7 @@ PlayerConfig = {
     adminRights = { "command.traffic", "command.peds", "command.wanted", "command.shoppoint",
                     "command.setmoney", "command.addmoney", "command.setstat", "command.event",
                     "command.warp", "command.warphere", "command.warps", "command.cleanvehicles", "command.vanadebug",
-                    "command.vanaset", "command.animal", "command.pos",
+                    "command.vanaset", "command.vanastatus", "command.animal", "command.pos",
                     "command.car", "command.spawncar", "command.trains", "command.air" },
 
     -- Admin warps (/warp, /warphere, /warps; docs/player.md). Places come from the map data (spots by

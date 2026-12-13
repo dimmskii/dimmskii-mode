@@ -1,5 +1,6 @@
 <meta>
     <info author="ProjectVana" name="Vana parked cars" description="Vanilla parked car generators from the map and main.scm" version="0.1.0" type="script" edf:definition="edf/vana-parked.edf" />
+    <include resource="vana-core" />
     <include resource="vana-lib" />
     <include resource="vana-population" />
     <script src="config/maps.lua" type="server" />

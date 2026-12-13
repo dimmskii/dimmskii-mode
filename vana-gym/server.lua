@@ -152,3 +152,8 @@ addCommandHandler("gymtest", function(source)
         :format(counts.bike or 0, counts.treadmill or 0, counts.bench or 0, counts.mat or 0, first, second, third))
     outputServerLog("[gymtest] " .. (ok and "PASS" or "FAIL"))
 end)
+
+-- No data at all: nothing to place, so dormant (docs/setup.md; /vanastatus says why).
+addEventHandler("onResourceStart", resourceRoot, function()
+    if not next(GymEquipment or {}) then exports["vana-core"]:setDormant("no gym equipment (vana-data-gym missing or not running)") end
+end)
