@@ -7,6 +7,7 @@
 --     targets = { "vehicle", "player", "ped", "marker" } (none: no target),
 --     self = true (no target: something the player does themselves; listed in the menu on clicking
 --     yourself, or the vehicle you sit in),
+--     hidden = true (a command like the others, but in no menu and never suggested: for a key's own),
 --     inside = true (the vehicle the player sits in is the target, wherever they look),
 --     reach = 5 (metres), right = "an ACL right the player needs",
 --     params = { { name, "number" | "string" | "target", required }, ... },
@@ -296,7 +297,8 @@ addEventHandler("vana-controls:menu", resourceRoot, function(target)
     for _, def in ipairs(listed) do
         local entry = actions[def.name]
         local fits
-        if def.self then fits = yourself and allowed(client, def)
+        if def.hidden then fits = false
+        elseif def.self then fits = yourself and allowed(client, def)
         else fits = def.targets and allowed(client, def) and takes(entry, client, target) and gate(client, def, target, { [target] = true }) end
         if fits then
             local shown = true
@@ -342,7 +344,7 @@ addCommandHandler("controlstest", function(source)
     local names = {}
     for _, def in ipairs(listed) do names[#names + 1] = def.name end
     outputServerLog("[controlstest] actions: " .. table.concat(names, ", "))
-    for _, need in ipairs({ "givemoney", "engine", "lights", "lock", "doorfrontleft", "trunk", "buyfood", "buyweapons", "leave" }) do
+    for _, need in ipairs({ "givemoney", "engine", "lights", "lock", "doorfrontleft", "trunk", "buyfood", "buyweapons", "leave", "driveby" }) do
         check("has /" .. need, actions[need] ~= nil)
     end
     if actions.givemoney then

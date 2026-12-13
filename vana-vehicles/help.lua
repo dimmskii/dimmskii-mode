@@ -42,6 +42,8 @@ Never a vehicle with anyone in any seat (player or ped), or a trailer an occupie
     { name = "vehicletest", usage = "vehicletest [keep | check]", console = true, summary = "Self-test: the vehicle registry",
       text = [[Snapshot round trip, list rules, persistence, rebuilding, fuel, radio picks and cleanup. keep, then restart vana-vehicles, then check: one kept car survives the restart.]],
     },
+    { name = "drivebytest", usage = "drivebytest", console = true, summary = "Self-test: drive-by mode",
+      text = [[All four seats lean out and back in with the right gun; refused unarmed, on foot and from a tank's driving seat.]] },
     { name = "tuningtest", usage = "tuningtest", console = true, summary = "Self-test: ambient cars' random parts",
       text = [[Tunes 400 each of a Voodoo, a taxi, an Elegy and an Admiral and logs the rates.]],
     },

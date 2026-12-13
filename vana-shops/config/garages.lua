@@ -32,7 +32,7 @@ GarageConfig = {
     --   "Engine" or { category = "Wheels", name = "Wheel Type" }: the parts of a vanilla upgrade slot or
     --       one of vana-vehicles' performance categories, by its name (shown as `name`);
     --   { colour = "primary", name = "Color 1" }: a colour grid (primary, secondary, wheel, head, tail);
-    --   { skins = true, name = "Skin" }: the model's paintjobs;
+    --   { paintjobs = true, name = "Paint Job" }: the model's paintjobs;
     --   another page.
     -- Categories named nowhere go on the page marked `rest`, performance ones on `restPerformance`.
     menus = {
@@ -42,7 +42,7 @@ GarageConfig = {
             "Armour", "Tyre armour", "Lightweight", "Drivetrain" },
         { name = "Lights", { name = "Lights Color", { colour = "head", name = "Headlights" }, { colour = "tail", name = "Taillights" } } },
         { name = "Paint Job & Color", { colour = "primary", name = "Color 1" }, { colour = "secondary", name = "Color 2" },
-            { skins = true, name = "Skin" } },
+            { paintjobs = true, name = "Paint Job" } },
     },
     vehicleTypes = { Automobile = true, ["Monster Truck"] = true, Quad = true },
 

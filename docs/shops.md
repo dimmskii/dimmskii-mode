@@ -189,10 +189,10 @@ Low Co. (LS) and Wheel Arch Angels (SF), all open.
   **Performance** (vana-vehicles' parts, [vehicles.md](vehicles.md): Engine, Turbo, Brakes, Suspension,
   Tyres, Armour, Tyre armour, Lightweight, Drivetrain, with vanilla's Nitro and Hydraulics among them;
   tried on like the rest), **Lights** (Lights Color: Headlights, Taillights), **Paint Job & Color**
-  (Color 1, Color 2, Skin: the paintjobs).
+  (Color 1, Color 2, Paint Job).
 - **Colours and paintjobs:** $150 each (vanilla). Colour 1 and 2 from the 127-colour palette
   (`carcols.dat`, seeded) in a grid; paintjobs for the 13 models that have them (vana-vehicles'
-  `paintjobs`), with Remove skin, free (ours); Skin is greyed out on the rest. Color 1 or 2 is greyed out on a model that has no
+  `paintjobs`), with Remove paint job, free (ours); Paint Job is greyed out on the rest. Color 1 or 2 is greyed out on a model that has no
   part in it (`config/paint_data.lua`, seeded by `tools/seed/seed_paint.py` from the models'
   materials: vana-cars' ones; the vanilla ones too when it's given a GTA folder, else both are
   offered).

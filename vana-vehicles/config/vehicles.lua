@@ -80,6 +80,20 @@ VehicleConfig = {
         { 180, 255, 235 }, { 0, 255, 230 }, { 0, 200, 255 }, { 0, 255, 150 }, { 0, 255, 50 }, { 120, 255, 0 }, { 200, 255, 0 }, { 255, 130, 220 },
     },
 
+    -- Drive-by mode (driveby.lua): the driver and every passenger, any vehicle.
+    driveby = {
+        -- Pistols, shotguns, SMGs, assault rifles, the country rifle (what the game syncs leaning out;
+        -- no scopes, heavy weapons or throwing).
+        weapons = { [22] = true, [23] = true, [24] = true, [25] = true, [26] = true, [27] = true, [28] = true, [29] = true,
+            [30] = true, [31] = true, [32] = true, [33] = true },
+        slots = { 4, 2, 5, 3, 6 }, -- with none of those in hand: the first of these slots that has one
+        -- Ours: ms between shots for the single-shot guns (leaning out, the game fires them as fast as it can).
+        pause = { [22] = 300, [23] = 300, [24] = 800, [25] = 900, [26] = 700, [33] = 900 },
+        -- Not for the driver of one with guns of its own, on the same key: Hunter, Sea Sparrow, Hydra,
+        -- Rustler, Rhino, RC Baron, Predator.
+        armed = { [425] = true, [447] = true, [520] = true, [476] = true, [432] = true, [464] = true, [430] = true },
+    },
+
     -- Performance parts (ours; performance.lua): sold at the mod garages next to vanilla's parts, kept
     -- with the car (`vana:tune`: category -> level). A level's `mul` scales the model's own handling
     -- (getModelHandling: an added model's own), so every car stays itself, only better; `set` replaces a value. Levels in

@@ -128,6 +128,12 @@ vana-activities and vana-gym do. How each activity ends is in `vana-activities/c
 shooting range also leave on Backspace, as the casino, pool, arcade and gym do; the line at the bottom
 says so. A vehicle job still ends on its own key too.
 
+### Hidden actions
+
+An action with `hidden = true` is a command like any other (typed, bound, run through the gate) but is in
+no `/interact` menu, no suggestions and no `/help` page: it belongs to a key. `/driveby` is one, on the
+game's "Vehicle mouse look" control ([vehicles.md](vehicles.md)).
+
 ## /interact
 
 The cursor comes up and a command box opens at the bottom of the screen (an invisible MTA edit box

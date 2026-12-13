@@ -41,6 +41,16 @@ function vehicleActionAvailable(name, player, v) return fns[name].available(play
 function vehicleActionLabel(name, player, v) return fns[name].label(player, v) end
 function vehicleActionRun(name, player, v, args) return fns[name].run(player, v, args) end
 
+-- Drive-by mode (driveby.lua), on the game's mouse look control: in no menu or list (hidden), and it
+-- says nothing, since the same button is only a look around for a player without a gun.
+add{
+    name = "driveby", label = "Drive-by", usage = "", summary = "Lean out with a gun, or back in", hidden = true,
+    run = function(player)
+        toggleDriveby(player)
+        return nil
+    end,
+}
+
 add{
     name = "engine", label = function(_, v) return getVehicleEngineState(v) and "Turn the engine off" or "Turn the engine on" end,
     usage = "", summary = "Turn your engine on or off (driver)",

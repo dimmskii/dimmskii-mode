@@ -77,7 +77,7 @@ local function rebuildSuggestions()
     if first ~= "" then
         if typedArgs then
             local def = Commands.get(first)
-            if def then add({ name = def.name, label = def.label or def.summary, usage = def.usage }) end
+            if def and not def.hidden then add({ name = def.name, label = def.label or def.summary, usage = def.usage }) end
             for _, c in ipairs(documented) do
                 if c.name == first then add({ name = c.name, label = c.summary, usage = c.usage }) end
             end
@@ -88,7 +88,7 @@ local function rebuildSuggestions()
             for _, def in ipairs(Commands.list()) do
                 local hit = def.name:find(first, 1, true) == 1
                 for _, a in ipairs(def.aliases or {}) do hit = hit or a:find(first, 1, true) == 1 end
-                if hit then
+                if hit and not def.hidden then
                     local input = false
                     for _, p in ipairs(def.params or {}) do input = input or (p[3] and p[2] ~= "target") end
                     add({ name = def.name, label = def.label or def.summary, usage = def.usage, needsInput = input })

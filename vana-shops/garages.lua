@@ -240,15 +240,15 @@ local function menuFor(s)
         end
         return row
     end
-    local function skinPage(def)
+    local function paintjobPage(def)
         local rows = {}
         local n = paintjobsOf(getElementModel(s.vehicle))
-        if n > 0 and s.base.paintjob ~= 3 then rows[1] = removeItem("skin", "skin") end
+        if n > 0 and s.base.paintjob ~= 3 then rows[1] = removeItem("paintjob", "paint job") end
         for i = 0, n - 1 do
-            rows[#rows + 1] = { key = "paintjob:" .. i, kind = "paintjob", value = i, label = "Skin " .. (i + 1), price = G.paintPrice, fits = true,
+            rows[#rows + 1] = { key = "paintjob:" .. i, kind = "paintjob", value = i, label = "Paint Job " .. (i + 1), price = G.paintPrice, fits = true,
                                 owned = s.base.paintjob == i }
         end
-        return { name = def.name, rows = rows, fits = n > 0, reason = "No skins for this vehicle." }
+        return { name = def.name, rows = rows, fits = n > 0, reason = "No paint jobs for this vehicle." }
     end
     local function page(def)
         local out = { name = def.name, rows = {} }
@@ -257,7 +257,7 @@ local function menuFor(s)
             if type(entry) == "string" then row = categoryPage(entry)
             elseif entry.category then row = categoryPage(entry.category, entry.name)
             elseif entry.colour then row = colourRow(entry)
-            elseif entry.skins then row = skinPage(entry)
+            elseif entry.paintjobs then row = paintjobPage(entry)
             else row = page(entry) end
             out.rows[#out.rows + 1] = row
         end
@@ -356,7 +356,7 @@ local function leave(player, now)
     setTimer(out, 1000, 1)
 end
 
--- Takes off what the car has in an upgrade slot (value: a number), its skin ("skin") or a performance
+-- Takes off what the car has in an upgrade slot (value: a number), its paintjob ("paintjob") or a performance
 -- category (its key), from `base` (the car's state; nil: just the car, for a try-on). True if there was something.
 local function removePart(vehicle, value, base)
     if type(value) == "number" then
@@ -365,7 +365,7 @@ local function removePart(vehicle, value, base)
         removeVehicleUpgrade(vehicle, id)
         if base then base.upgrades[id] = nil end
         return true
-    elseif value == "skin" then
+    elseif value == "paintjob" then
         if getVehiclePaintjob(vehicle) == 3 then return false end
         setVehiclePaintjob(vehicle, 3)
         if base then base.paintjob = 3 end
@@ -561,9 +561,9 @@ addCommandHandler("garagetest", function(source)
     for i, r in ipairs(m.rows) do roots[i] = r.name end
     local menusOk = table.concat(roots, "|"):gsub("^Repair|", "") == "Body|Wheels|Performance|Lights|Paint Job & Color"
         and at["Wheels > Wheel Type"] ~= nil and at["Wheels > Wheel Color"] ~= nil and at["Lights > Lights Color > Headlights"] ~= nil
-        and at["Lights > Lights Color > Taillights"] ~= nil and at["Paint Job & Color > Color 2"].fits and at["Paint Job & Color > Skin"].fits
+        and at["Lights > Lights Color > Taillights"] ~= nil and at["Paint Job & Color > Color 2"].fits and at["Paint Job & Color > Paint Job"].fits
         and at["Performance > Tyre armour"] ~= nil and at["Body > Wheels"] == nil
-    -- The police car has no skins: greyed out. An added car that only shows one colour: Color 2 greyed out.
+    -- The police car has no paintjobs: greyed out. An added car that only shows one colour: Color 2 greyed out.
     local paintRows = {}
     for _, r in ipairs(menuFor({ garage = G.garages[1], vehicle = cop, base = stateOf(cop) }).rows) do
         if r.name == "Paint Job & Color" then paintRows = r.rows end
