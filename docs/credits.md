@@ -485,12 +485,16 @@ Hair, beards, a face and a body made from these (hair cut out and greyed, the bo
 Sources: the user's downloads (`gtacharacter`), from gtainside.com, libertycity.ru and others. Licenses: none stated
 except where noted.
 
-- **White CJ HD (DFFs Reworked):** author not given (no readme). The white face, 13 vanilla cuts' models and
+- **White CJ HD (DFFs Reworked):** author not given (no readme). The white face, 16 cuts' models and
   hair, the painted beard, goatee and moustache, the body (`player_torso.txd`).
-- **Rugged class** (`rugged`): DIMASSSS ("may be posted with the author named").
+- **Rugged class** (`rugged`, the chin strap and small goatee): DIMASSSS ("may be posted with the author named").
 - **CJ Long Hair v1.5** (`longhair`): MИХАЛЫ4.
 - **Loc Dog's Hair** (`locdog`): Valmorie, 2013.
 - **Irokese** (`irokese`): Bobi, converted by Masel.
 - **Caine's Fade** (`caine`): endochronic ("modify and upload as you please", with credit).
-- **Long Cornrows v2** (`longcornrows`): Alfred (Binco Mods).
+- **Long Cornrows v2** (`longcornrows`, `braids`, the CJ HD face): Alfred (Binco Mods).
 - **New hairstyle** (`newwedge`): author not given.
+- **Juice Fade v2** (`juice`, the model): endochronic ("modify and upload as you please", with credit).
+- **EmoCJ** (`emo`): author not given.
+- **Beards** (`full`, `long`) and **dreadlocks** (`dreads`): from a modder who signs "modspsycho" (the readme asks for
+  credit, and that the archive isn't re-uploaded; the textures are marked "no edits").

@@ -7,6 +7,7 @@ AppearanceConfig = {
     faces = {
         { id = "cj", name = "CJ", file = "local/face_cj.png", sent = true, tone = { 92, 58, 45 }, light = 0.2619 },
         { id = "white", name = "White CJ", file = "mods/faces_white.png", tone = { 131, 89, 75 }, light = 0.3927 },
+        { id = "cjhd", name = "CJ HD", file = "mods/faces_cjhd.png", tone = { 95, 64, 51 }, light = 0.2830 },
     },
     -- Skin colours; none: the face's own.
     skins = {
@@ -15,7 +16,11 @@ AppearanceConfig = {
         { id = "brown", name = "Brown", colour = { 128, 82, 58 } }, { id = "dark", name = "Dark", colour = { 88, 56, 42 } },
         { id = "deep", name = "Deep", colour = { 58, 38, 30 } },
     },
-    -- Haircuts: model (mods/cuts/<model>.dff) and picture (mods/hair/<id>.png).
+    -- Haircuts: model (mods/cuts/<model>.dff) and picture (mods/hair/<picture or id>.png).
+    --   mesh   a picture for the hair that's its own piece of the model (its u coordinates are 2 up)
+    --   own    a picture of things in it that keep their colours (Loc Dog's charms)
+    --   face   the whole head is its own, with another layout: its face whatever the player's, and no
+    --          painted facial hair (the skin colour still goes)
     cuts = {
         { id = "bald", name = "Bald", model = "c_head", bald = true }, { id = "player_face", name = "Caesar", model = "c_head" },
         { id = "highfade", name = "High fade", model = "c_head" }, { id = "highafro", name = "High afro", model = "c_highafro" },
@@ -25,12 +30,22 @@ AppearanceConfig = {
         { id = "mohawk", name = "Mohawk", model = "c_mohawk" }, { id = "afro", name = "Afro", model = "c_afro" },
         { id = "flattop", name = "Flat top", model = "c_flattop" }, { id = "elvishair", name = "Elvis", model = "c_elvishair" },
         { id = "rugged", name = "Rugged", model = "c_rugged" }, { id = "longhair", name = "Long hair", model = "c_longhair" },
-        { id = "longcornrows", name = "Long cornrows", model = "c_longcornrows" }, { id = "locdog", name = "Loc Dog", model = "c_locdog" },
+        { id = "longcornrows", name = "Long cornrows", model = "c_longcornrows" }, { id = "locdog", name = "Loc Dog", model = "c_locdog", own = "locdog_own" },
         { id = "caine", name = "Caine fade", model = "c_caine" }, { id = "newwedge", name = "Bowl", model = "c_newwedge" },
-        { id = "irokese", name = "Tall mohawk", model = "c_irokese" },
+        { id = "irokese", name = "Tall mohawk", model = "c_irokese" }, { id = "striped", name = "Striped mohawk", model = "c_mohawk" },
+        { id = "combed", name = "Combed back", model = "c_head" }, { id = "slickback", name = "Slicked back", model = "c_afro" },
+        { id = "braids", name = "Tight cornrows", model = "c_head" }, { id = "juice", name = "Juice fade", model = "c_juice", picture = "highafro" },
+        { id = "dreads", name = "Dreadlocks", model = "c_dreads", bald = true, mesh = "dreads" },
+        { id = "emo", name = "Emo", model = "c_emo", face = { file = "mods/faces_emo.png", tone = { 190, 138, 110 }, light = 0.5907 } },
     },
-    -- Facial hair painted on the face (mods/facial/<id>.png).
-    beards = { { id = "beard", name = "Beard" }, { id = "goatee", name = "Goatee" }, { id = "tash", name = "Moustache" } },
+    -- Facial hair: painted on the face (mods/facial/<id>.png), or with a `model` (mods/cuts/<model>.dff)
+    -- a piece of its own, worn in the clothes slot of the full suits (17): not with one of those on.
+    beards = {
+        { id = "soft", name = "Short beard" }, { id = "beard", name = "Trimmed beard" }, { id = "strap", name = "Chin strap" },
+        { id = "chops", name = "Beard and sideburns" }, { id = "goatee", name = "Goatee" }, { id = "smallgoatee", name = "Small goatee" },
+        { id = "chin", name = "Chin beard" }, { id = "tash", name = "Moustache" },
+        { id = "full", name = "Full beard", model = "b_full" }, { id = "long", name = "Long beard", model = "b_long" },
+    },
     -- Hair and beard colours.
     colours = {
         { id = "black", name = "Black", colour = { 60, 56, 54 } }, { id = "darkbrown", name = "Dark brown", colour = { 86, 58, 38 } },

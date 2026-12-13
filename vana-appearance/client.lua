@@ -4,8 +4,8 @@
 -- our grey body in place of the game's: one for every CJ, so from the first look seen, every CJ's
 -- body is coloured by us, with the colour of the game's own CJ unless they have a look.
 local C = AppearanceConfig
-local HAIR_SLOT, HEAD = 1, "va_head"
-local dressed = {}   -- ped -> { sign, head, body (shaders), hair = { texture, model } before ours }
+local HAIR_SLOT, SUIT_SLOT, HEAD = 1, 17, "va_head"
+local dressed = {}   -- ped -> { sign, shaders = { ... }, hair = { texture, model } before ours }
 local textures = {}  -- path (or a sent face's id) -> texture
 local files = {}     -- TXDs and DFFs in use: the game reads them from here
 local ready          -- our models and body are in the game
@@ -38,6 +38,15 @@ local function prepare()
             end
         end
     end
+    for _, beard in ipairs(C.beards) do
+        local dff = beard.model and engineLoadDFF("mods/cuts/" .. beard.model .. ".dff")
+        if dff and engineAddClothingModel(dff, beard.model .. ".dff") then
+            files[#files + 1] = dff
+            addClothingModel(HEAD, beard.model, SUIT_SLOT)
+        elseif beard.model then
+            outputDebugString("vana-appearance: " .. beard.model .. ".dff wasn't taken", 2)
+        end
+    end
     local body = engineLoadTXD("mods/body/player_torso.txd")
     if body and engineImportTXD(body, "player_torso") then files[#files + 1] = body
     else outputDebugString("vana-appearance: the body picture wasn't taken", 2) end
@@ -49,9 +58,21 @@ local function undress(ped)
     local d = dressed[ped]
     if not d then return end
     dressed[ped] = nil
-    if isElement(d.head) then destroyElement(d.head) end
-    if isElement(d.body) then destroyElement(d.body) end
-    if d.hair and isElement(ped) and getElementModel(ped) == 0 then addPedClothes(ped, d.hair[1], d.hair[2], HAIR_SLOT) end
+    for _, shader in ipairs(d.shaders) do if isElement(shader) then destroyElement(shader) end end
+    if d.hair and isElement(ped) and getElementModel(ped) == 0 then
+        addPedClothes(ped, d.hair[1], d.hair[2], HAIR_SLOT)
+        if getPedClothes(ped, SUIT_SLOT) == HEAD then removePedClothes(ped, SUIT_SLOT) end
+    end
+end
+
+-- A beard's own piece, on or off; a suit (the same slot) stays.
+local function wearBeard(ped, model)
+    local texture0, worn = getPedClothes(ped, SUIT_SLOT)
+    if texture0 and texture0 ~= HEAD then return false end
+    if worn == model or not worn and not model then return model ~= nil end
+    if worn then removePedClothes(ped, SUIT_SLOT) end
+    if model then addPedClothes(ped, HEAD, model, SUIT_SLOT) end
+    return model ~= nil
 end
 
 local function rgb(shader, name, c) dxSetShaderValue(shader, name, c[1] / 255, c[2] / 255, c[3] / 255) end
@@ -59,51 +80,67 @@ local function rgb(shader, name, c) dxSetShaderValue(shader, name, c[1] / 255, c
 local function dress(ped, look, sign)
     local before = dressed[ped]
     local hair = before and before.hair
-    if before then
-        if isElement(before.head) then destroyElement(before.head) end
-        if isElement(before.body) then destroyElement(before.body) end
-    end
-    local d = { sign = sign, hair = hair }
+    for _, shader in ipairs(before and before.shaders or {}) do if isElement(shader) then destroyElement(shader) end end
+    local d = { sign = sign, hair = hair, shaders = {} }
     dressed[ped] = d
-    local face = look and appearanceEntry("faces", look.face) or C.faces[1]
+    local function shade(file, name)
+        local shader = dxCreateShader(file, 0, 0, false, "ped")
+        if shader then
+            d.shaders[#d.shaders + 1] = shader
+            engineApplyShaderToWorldTexture(shader, name, ped)
+        end
+        return shader
+    end
+    local cut = look and appearanceEntry("cuts", look.cut)
+    local face = cut and cut.face or look and appearanceEntry("faces", look.face) or C.faces[1]
     local skin = look and appearanceEntry("skins", look.skin)
     local tone = skin and skin.colour or face.tone
 
-    d.body = dxCreateShader("body.fx", 0, 0, false, "ped")
-    if d.body then
-        rgb(d.body, "gSkin", tone)
-        dxSetShaderValue(d.body, "gMarker", C.body.marker)
-        dxSetShaderValue(d.body, "gGrey", C.body.grey)
-        dxSetShaderValue(d.body, "gShow", showSkin and 1 or 0)
-        engineApplyShaderToWorldTexture(d.body, "cj_ped_torso", ped)
+    local body = shade("body.fx", "cj_ped_torso")
+    if body then
+        rgb(body, "gSkin", tone)
+        dxSetShaderValue(body, "gMarker", C.body.marker)
+        dxSetShaderValue(body, "gGrey", C.body.grey)
+        dxSetShaderValue(body, "gShow", showSkin and 1 or 0)
     end
     if not look then return end
 
-    local cut = appearanceEntry("cuts", look.cut)
     local wornTexture, wornModel = getPedClothes(ped, HAIR_SLOT)
     if not d.hair then d.hair = { wornTexture or "player_face", wornModel or "head" } end
     if wornTexture ~= HEAD or wornModel ~= cut.model then addPedClothes(ped, HEAD, cut.model, HAIR_SLOT) end
+    local beard = appearanceEntry("beards", look.beard)
+    local beardColour = appearanceEntry("colours", look.beardColour).colour
+    if wearBeard(ped, beard and beard.model) then
+        local picture = texture("mods/facial/" .. beard.id .. ".png")
+        local shader = picture and shade("beard.fx", "cj_ped_extra*")
+        if shader then
+            dxSetShaderValue(shader, "gBeard", picture)
+            rgb(shader, "gBeardColour", beardColour)
+        end
+    end
 
     local facePicture = face.sent and textures[face.id] or not face.sent and texture(face.file)
     if not facePicture then return end -- CJ's own hasn't come yet: again when it does
-    d.head = dxCreateShader("head.fx", 0, 0, false, "ped")
-    if not d.head then return end
-    dxSetShaderValue(d.head, "gFace", facePicture)
-    dxSetShaderValue(d.head, "gLight", face.light)
+    local head = shade("head.fx", "cj_ped_head")
+    if not head then return end
+    dxSetShaderValue(head, "gFace", facePicture)
+    dxSetShaderValue(head, "gLight", face.light)
     if skin then
-        rgb(d.head, "gSkin", tone)
-        dxSetShaderValue(d.head, "gSkinOn", 1)
+        rgb(head, "gSkin", tone)
+        dxSetShaderValue(head, "gSkinOn", 1)
     end
-    local function layer(name, path, colour)
+    rgb(head, "gHairColour", appearanceEntry("colours", look.cutColour).colour)
+    rgb(head, "gBeardColour", beardColour)
+    local function layer(name, path)
         local picture = texture(path)
         if not picture then return end
-        dxSetShaderValue(d.head, "g" .. name, picture)
-        rgb(d.head, "g" .. name .. "Colour", appearanceEntry("colours", colour).colour)
-        dxSetShaderValue(d.head, "g" .. name .. "On", 1)
+        dxSetShaderValue(head, "g" .. name, picture)
+        if name ~= "Mesh" then dxSetShaderValue(head, "g" .. name .. "On", 1) end
     end
-    if not cut.bald then layer("Hair", "mods/hair/" .. cut.id .. ".png", look.cutColour) end
-    if look.beard ~= "none" then layer("Beard", "mods/facial/" .. look.beard .. ".png", look.beardColour) end
-    engineApplyShaderToWorldTexture(d.head, "cj_ped_head", ped)
+    if not cut.bald then layer("Hair", "mods/hair/" .. (cut.picture or cut.id) .. ".png") end
+    if cut.mesh then layer("Mesh", "mods/hair/" .. cut.mesh .. ".png") end
+    if cut.own then layer("Own", "mods/hair/" .. cut.own .. ".png") end
+    if beard and not beard.model and not cut.face then layer("Beard", "mods/facial/" .. beard.id .. ".png") end
 end
 
 -- Clothes change without an event (a hair of the server's put back over ours), so it's all compared
@@ -117,13 +154,18 @@ local function check(ped)
     if not look and dressed[ped] and dressed[ped].hair then undress(ped) end
     local _, model = getPedClothes(ped, HAIR_SLOT)
     local face = look and appearanceEntry("faces", look.face)
-    local sign = toJSON({ look or false, look and model or false, showSkin, face and face.sent and textures[face.id] ~= nil or false })
+    local function signNow()
+        local suit, piece = getPedClothes(ped, SUIT_SLOT)
+        return toJSON({ look or false, look and model or false, look and suit or false, look and piece or false, showSkin,
+            face and face.sent and textures[face.id] ~= nil or false })
+    end
+    local sign = signNow()
     if dressed[ped] and dressed[ped].sign == sign then return end
     dress(ped, look, sign)
     -- The sign as it is now that our cut is on, or the next look at it would see a change.
     if look then
         _, model = getPedClothes(ped, HAIR_SLOT)
-        dressed[ped].sign = toJSON({ look, model or false, showSkin, face and face.sent and textures[face.id] ~= nil or false })
+        dressed[ped].sign = signNow()
     end
 end
 

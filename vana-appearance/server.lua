@@ -59,14 +59,19 @@ addCommandHandler("appearancetest", function(source)
     local function need(path) if not fileExists(path) then missing[#missing + 1] = path end end
     for _, c in ipairs(C.cuts) do
         need("mods/cuts/" .. c.model .. ".dff")
-        if not c.bald then need("mods/hair/" .. c.id .. ".png") end
+        if not c.bald then need("mods/hair/" .. (c.picture or c.id) .. ".png") end
+        for _, extra in pairs({ c.mesh, c.own }) do need("mods/hair/" .. extra .. ".png") end
+        if c.face then need(c.face.file) end
     end
-    for _, b in ipairs(C.beards) do need("mods/facial/" .. b.id .. ".png") end
+    for _, b in ipairs(C.beards) do
+        need("mods/facial/" .. b.id .. ".png")
+        if b.model then need("mods/cuts/" .. b.model .. ".dff") end
+    end
     for _, f in ipairs(C.faces) do if not f.sent then need(f.file) end end
     need("mods/body/player_torso.txd")
     local d = clean({ face = "nobody", skin = 5, cut = "mohawk", beard = "none", beardColour = "pink" })
     local looks = d.face == C.default.face and d.skin == "own" and d.cut == "mohawk" and d.beard == "none" and d.beardColour == "pink"
-    outputServerLog(("[appearancetest] %d cuts, %d faces, files missing: %s; looks checked: %s; CJ's own face here: %s"):format(#C.cuts, #C.faces,
+    outputServerLog(("[appearancetest] %d cuts, %d faces, %d beards, files missing: %s; looks checked: %s; CJ's own face here: %s"):format(#C.cuts, #C.faces, #C.beards,
         #missing == 0 and "none" or table.concat(missing, ", "), tostring(looks), tostring(fileExists("local/face_cj.png"))))
     outputServerLog("[appearancetest] " .. (#missing == 0 and looks and "PASS" or "FAIL"))
 end)
