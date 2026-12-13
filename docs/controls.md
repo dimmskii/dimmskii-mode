@@ -130,8 +130,8 @@ says so. A vehicle job still ends on its own key too.
 
 ### Hidden actions
 
-An action with `hidden = true` is a command like any other (typed, bound, run through the gate) but is in
-no `/interact` menu, no suggestions and no `/help` page: it belongs to a key. `/driveby` is one, on the
+An action with `hidden = true` is a command like any other (typed, bound, run through the gate, suggested
+as you type) but is in no `/interact` menu and no `/help` page: it belongs to a key. `/driveby` is one, on the
 game's "Vehicle mouse look" control ([vehicles.md](vehicles.md)).
 
 ## /interact

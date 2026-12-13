@@ -7,7 +7,7 @@
 --     targets = { "vehicle", "player", "ped", "marker" } (none: no target),
 --     self = true (no target: something the player does themselves; listed in the menu on clicking
 --     yourself, or the vehicle you sit in),
---     hidden = true (a command like the others, but in no menu and never suggested: for a key's own),
+--     hidden = true (a command like the others, suggested as you type it, but in no menu: for a key's own),
 --     inside = true (the vehicle the player sits in is the target, wherever they look),
 --     reach = 5 (metres), right = "an ACL right the player needs",
 --     params = { { name, "number" | "string" | "target", required }, ... },
