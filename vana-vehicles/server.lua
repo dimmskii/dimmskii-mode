@@ -364,12 +364,17 @@ end)
 --   (nothing)  every empty vehicle nobody keeps: abandoned traffic, parked and dropped cars
 --   all        every empty vehicle, kept ones too (taken off everyone's list)
 --   <player>   the player's kept vehicles (taken off every list they're on)
--- Never one with anyone in any seat (player or ped), a trailer such a vehicle tows, a vehicle another
--- resource manages (mission and reward cars), or a train. Parked cars come back from their generators.
+-- Never one with anyone alive in any seat (player or ped), a trailer such a vehicle tows, a vehicle
+-- another resource manages (mission and reward cars), or a train. Parked cars come back from their
+-- generators. The dead in a cleaned car go with it (they'd be left hanging in the air), and so do the
+-- peds of a forced one; players are put out.
 local function occupied(vehicle)
-    if next(getVehicleOccupants(vehicle) or {}) then return true end
-    local tower = getVehicleTowingVehicle(vehicle)
-    return tower and next(getVehicleOccupants(tower) or {}) ~= nil
+    for _, v in ipairs({ vehicle, getVehicleTowingVehicle(vehicle) or nil }) do
+        for _, occupant in pairs(getVehicleOccupants(v) or {}) do
+            if getElementType(occupant) == "player" or not isPedDead(occupant) then return true end
+        end
+    end
+    return false
 end
 
 -- A kept car no longer kept: off every list, out of the registry (so destroying it doesn't rebuild it).
@@ -404,7 +409,9 @@ local function cleanVehicles(mode, player, among, force)
             if occupied(vehicle) and not force then
                 skipped = skipped + 1
             else
-                for _, occupant in pairs(getVehicleOccupants(vehicle) or {}) do removePedFromVehicle(occupant) end
+                for _, occupant in pairs(getVehicleOccupants(vehicle) or {}) do
+                    if getElementType(occupant) == "player" then removePedFromVehicle(occupant) else destroyElement(occupant) end
+                end
                 if vid then forget(vid) kept = kept + 1 end
                 dropped[vehicle] = nil
                 destroyElement(vehicle)

@@ -20,6 +20,12 @@ Settings so far: vana-wildlife (enabled, species, density, caps, aggression), va
 
 A dormant resource comes back after a restart once what it needs is there; those waiting on another resource come back by themselves.]],
       see = { "vanadebug", "vanaset" } },
+    { name = "cleanpeds", usage = "/cleanpeds [metres]", right = "command.cleanpeds",
+      summary = "Remove dead peds: everywhere, or within a range of you",
+      text = [[Bodies stay until whatever made them clears them up, and some never are. This removes every dead ped, or only those within the range you give.
+
+It also happens on its own every 30 minutes for the dead with no player within 100 m, so nobody sees a body vanish: vana-core's settings autoCleanMinutes (0: off) and autoCleanRange (/vanaset core).]],
+      see = { "cleanvehicles", "vanastatus" } },
 }
 
 function getHelpPages() return HelpPages end

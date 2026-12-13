@@ -74,6 +74,11 @@ themselves. `/vanastatus` (console, or admins) lists every resource that isn't p
 why. A resource marks itself with `exports["vana-core"]:setDormant(reason)` and checks another with
 `isActive(name)` ([libraries.md](libraries.md)).
 
+**Bodies** stay until whatever made them clears them up, and some never are. `/cleanpeds` (admins,
+or the console) removes every dead ped, `/cleanpeds <metres>` those within that range of you. Every
+30 minutes vana-core does it by itself for the dead with no player within 100 m, so nobody sees a
+body vanish: its settings `autoCleanMinutes` (0: off) and `autoCleanRange` (`/vanaset core`).
+
 The path graph (roads, footpaths, traffic lights) ships converted, as map data in
 `[data]/[paths]` ([paths-and-lights.md](paths-and-lights.md)); nothing to copy. Only to convert it
 again (`tools/convert/paths_to_maps.lua`) copy `data/Paths/NODES0.DAT` … `NODES63.DAT` into
@@ -160,6 +165,7 @@ on every start (`adminRights` in `vana-player/config/player.lua`; the `Console` 
 <right name="command.vanadebug" access="true"></right>
 <right name="command.vanaset" access="true"></right>
 <right name="command.vanastatus" access="true"></right>
+<right name="command.cleanpeds" access="true"></right>
 <right name="command.animal" access="true"></right>
 <right name="command.pos" access="true"></right>
 <right name="command.car" access="true"></right>

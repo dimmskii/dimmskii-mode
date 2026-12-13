@@ -184,6 +184,7 @@ addEventHandler("onPedWasted", root, function()
             if scene.peds[i].important then
                 setTimer(function()
                     if live[scene.id] ~= l or l.peds[i] ~= ped then return end
+                    if not isElement(ped) then return makePed(scene, l, i) end -- cleaned away (/cleanpeds): back at its spot
                     local x, y, z = getElementPosition(ped)
                     destroyElement(ped)
                     -- Back in its seat if it had one and the car's still fine, else up where it fell.

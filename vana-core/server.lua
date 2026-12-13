@@ -340,3 +340,63 @@ addCommandHandler("vanastatus", function(source)
     table.sort(parts)
     reply(table.concat(parts, ", "))
 end, true)
+
+-- Cleaning up the dead (docs/setup.md): bodies stay until their resource removes them, and some never
+-- do (a car destroyed with its dead inside left them hanging in the air). Restricted:
+-- command.cleanpeds (vana-player grants it to Admin); works at the console.
+--   /cleanpeds          every dead ped
+--   /cleanpeds <metres> the dead within that range of you
+-- And on its own every autoCleanMinutes (settings, /vanaset vana-core; 0: off), the dead with no player
+-- within autoCleanRange m, so nobody sees a body vanish.
+local function cleanDead(keepNear, around, within)
+    local players = getElementsByType("player")
+    local removed = 0
+    for _, ped in ipairs(getElementsByType("ped")) do
+        if isPedDead(ped) then
+            local x, y, z = getElementPosition(ped)
+            local take = true
+            if around then
+                take = getDistanceBetweenPoints3D(x, y, z, around[1], around[2], around[3]) <= within
+            elseif keepNear then
+                for _, p in ipairs(players) do
+                    if getElementDimension(p) == getElementDimension(ped) then
+                        local px, py = getElementPosition(p)
+                        if getDistanceBetweenPoints2D(x, y, px, py) <= keepNear then take = false break end
+                    end
+                end
+            end
+            if take then
+                destroyElement(ped)
+                removed = removed + 1
+            end
+        end
+    end
+    return removed
+end
+
+addCommandHandler("cleanpeds", function(source, _, range)
+    local function reply(msg)
+        if getElementType(source) == "console" then outputServerLog("[cleanpeds] " .. msg) else outputChatBox(msg, source, 200, 200, 255) end
+    end
+    range = tonumber(range)
+    if range and getElementType(source) ~= "player" then return reply("A range is around you: from the console, /cleanpeds alone.") end
+    local around = range and { getElementPosition(source) }
+    reply(("Removed %d dead peds%s."):format(cleanDead(nil, around, range), range and (" within " .. range .. " m") or ""))
+end, true)
+
+local cleanSettings = { autoCleanMinutes = "number", autoCleanRange = "number" }
+bound["vana-core"] = cleanSettings -- listed and set by /vanaset like everyone's
+local autoTimer
+local function scheduleClean()
+    if isTimer(autoTimer) then killTimer(autoTimer) end
+    local minutes = readSetting("vana-core", "autoCleanMinutes", "number") or 30
+    if minutes <= 0 then return end
+    autoTimer = setTimer(function()
+        local removed = cleanDead(readSetting("vana-core", "autoCleanRange", "number") or 100)
+        if removed > 0 then outputServerLog(("[vana-core] cleaned up %d dead peds nobody was near"):format(removed)) end
+    end, minutes * 60000, 0)
+end
+addEventHandler("onResourceStart", resourceRoot, scheduleClean)
+addEventHandler("onVanaSettingChange", resourceRoot, function(name)
+    if cleanSettings[name] then scheduleClean() end
+end)

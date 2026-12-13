@@ -175,9 +175,11 @@ Admin (`command.cleanvehicles`, granted to `Admin` by vana-player):
 - `/cleanvehicles <player>`: that player's kept vehicles (a unique part of the name is enough).
 
 Kept cars removed this way come off every player's list and out of the registry first, so they
-aren't rebuilt. Never removed: a vehicle with anyone in any seat (player or ped), a trailer such a
-vehicle tows, mission and reward cars (`vana:managed`, `vana:owner`), trains. Parked cars come back
-from their generators as usual. `vehicletest` checks the occupied and kept cases.
+aren't rebuilt. Never removed: a vehicle with anyone alive in any seat (player or ped), a trailer such
+a vehicle tows, mission and reward cars (`vana:managed`, `vana:owner`), trains. The dead in a removed
+car go with it (left behind, they hung in the air where it was), and with `force` so do its peds;
+players are put out. Parked cars come back from their generators as usual. `vehicletest` checks the
+occupied and kept cases. Bodies elsewhere: `/cleanpeds` (vana-core, [setup.md](setup.md)).
 
 ## Ambient cars' parts (`tuning.lua`)
 
