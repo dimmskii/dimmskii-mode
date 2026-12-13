@@ -2149,7 +2149,7 @@
     <spot id="Games.range.ranges.4.booth" posX="299.45" posY="-166.35" posZ="998.61" interior="6" shape="array" />
     <spot id="Games.dance.floors.1" posX="488" posY="-14.08" posZ="999.68" interior="17" shape="named" />
     <spot id="Games.dance.floors.2" posX="501.98" posY="-72.15" posZ="997.84" interior="11" shape="named" />
-    <spot id="Games.dance.floors.3" posX="-224.03" posY="1404.23" posZ="26.77" interior="18" shape="named" />
+    <spot id="Games.dance.floors.3" posX="-227.8" posY="1404.5" posZ="26.97" interior="18" shape="named" />
     <spot id="Games.lowrider" posX="1793.0676" posY="-1904.2538" posZ="12.3989" interior="0" shape="named" />
     <spot id="Burglary.lockups.1" posX="2741" posY="-2006.81" posZ="14" interior="0" shape="named" />
     <spot id="Burglary.lockups.1.park" posX="2741.24" posY="-2011.27" posZ="13.59" interior="0" shape="array" />

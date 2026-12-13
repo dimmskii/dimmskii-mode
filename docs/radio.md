@@ -58,6 +58,10 @@ a station hears the same moment of it. The game's own radio is switched off for 
   number fails. MTA finds the track by walking the archive's headers on every call.
 - Tracks under 4.5 KB are refused by MTA. No retail track is that small.
 
+**The game's own music** (its audio zones: the bars' techno) is switched off with
+`setInteriorSoundsEnabled` while you're in an interior with one of our speakers near (1.5 times its
+range), and back on when you leave, so the two never play over each other.
+
 ## For other resources
 
 - `getStationNow(id)` (server export): the track ID (or label) playing, ms into it, its kind and

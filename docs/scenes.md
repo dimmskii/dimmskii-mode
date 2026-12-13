@@ -12,8 +12,10 @@ Map data in `[data]/vana-data-scenes` (`scenes.map`, editable in the Map Editor:
 - `scene`: its middle, `radius` (it's there while a player is this near, 2D; vanilla's meet 150 m)
   and `enabled`.
 - `sceneped`: `scene`, `model`, position and heading (script coordinates: the feet), `anims`
-  (block/name, comma-separated, played in turn for 15-30 s each; none: stands), `important`,
-  `tough`, and `car` + `seat` for one seated in a scene car (0 the driver).
+  (block/name, comma-separated, played in turn, `animMs` each or a random 15-30 s; none: stands),
+  `important`, `tough`, `panic`, and `car` + `seat` for one seated in a scene car (0 the driver).
+- `scenestop`: a stop of a ped's round (`ped`, `index`), as a bartender's: it walks from one to the
+  next and back to the first, at each playing its `anims` (each once, the last over and over) for `ms`.
 - `scenecar`: `scene`, `model`, position and heading, `colors` (the game's palette), `hydraulics`,
   `bounce` (its driver works the hydraulics, a new pattern every this many ms; 0: never).
 
@@ -22,6 +24,23 @@ original script sources, [references.md](references.md)) by `tools/seed/seed_sce
 bouncing every 0.5, 2 and 0.3 s), 22 peds (16 standing, 6 seated), every 4th tough (vanilla's
 `tough_dm`), the standing ones' raps, leans and chats; ours: the rival in the middle car is important.
 
+### Bars, strip clubs, casinos
+
+Seeded by the same script. **Vanilla's** (from the game's own scripts): the bar staff of the three bars
+(`bar1` the Alhambra, `bar2` Ten Green Bottles, `ufobar` the Lil' Probe Inn: `misc/bar_ambience.sc`),
+both strip clubs (`lastrip`, `strip2`: `Strip_ambience.sc`) and the casinos (`tricas`, `mafcas`,
+`casino2`: `casino_ambience.sc`), with the clubs' and casinos' bouncers at their posts. A bartender's
+round is `People/Bar_Staff.sc`'s: idle at the middle and ends of the bar, take an order, fetch the
+drink, bring it. They're `important`, and put their hands up when attacked, as vanilla's do.
+
+**Ours:** the crowds of the three bars and the Well Stacked Pizza (`fdpiza`). Vanilla's dancers and
+customers stand at ped attractors, 2d effects inside the interiors' models, which no script names and
+SA:O's 2DFX functions don't return. `tools/seed/seed_attractors.py "<GTA folder>"` lists them all
+(`DANCER`, `BARGUY`, the pizza places' `FBOOTHL` / `FBOOTHR` / `PCHAIR` / `PCUSTOM` ...) with world
+positions; until that's been run, ours stand on floor the scripts show is open. Their animations are
+vanilla's: `DANCER.sc`'s three moves by model, `BARGUY.sc`'s wait and drink. A bar's interior is one
+room shared by every bar with that door name, so each has the same regulars.
+
 ## Behaviour
 
 - **There or not:** the server makes a scene when a player comes within its radius (dimension 0,
@@ -29,7 +48,8 @@ bouncing every 0.5, 2 and 0.3 s), 22 peds (16 standing, 6 seated), every 4th tou
 - **Animations:** every client plays a ped's animation on its own copy while the ped is at its spot
   (within 1.2 m), turned its way.
 - **Attacked** (only players hurt them, as vanilla's `SET_CHAR_ONLY_DAMAGED_BY_PLAYER`): the scene is
-  alarmed; the tough standing ones go for the attacker, the rest flee. 45 s after the last hit
+  alarmed; the tough standing ones go for the attacker, those with `panic` `handsup` stand with their
+  hands up, the rest flee. 45 s after the last hit
   everyone walks back to their spot. The ped's syncer runs these tasks.
 - **Killed:** an `important` one lies 8 s, then gets up where it fell (`getup_front`), or back in its
   seat if its car is fine. Others stay dead until nobody sees the scene.
@@ -38,11 +58,14 @@ bouncing every 0.5, 2 and 0.3 s), 22 peds (16 standing, 6 seated), every 4th tou
   (a new car brings its seated peds back).
 - **Locked cars:** players can't get in (vanilla's `CARLOCK_LOCKOUT_PLAYER_ONLY`).
 
-Rules: `config/scenes.lua`. `scenetest` (console) checks every scene loads whole. Dormant without
+Rules: `config/scenes.lua`. `scenetest` (console) checks every scene loads whole; `scenetest live`
+compares the loaded scenes' peds with their spots as a player's game has them: one well above its spot
+stands on something (or the floor there is higher). Dormant without
 `vana-data-scenes`.
 
 ## Not yet verified in game
 
 - The bouncing: the drivers' `special_control_*` states drive the hydraulics as a player's keys do;
   that AI drivers' do too is untested.
-- Fighting and fleeing, getting up, walking back.
+- Fighting and fleeing, getting up, walking back, hands up.
+- The made-up crowd spots of `bar1`, `bar2` and `fdpiza` (`ufobar`'s were checked with `scenetest live`).

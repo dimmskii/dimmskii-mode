@@ -2,7 +2,7 @@
 -- A scene is a group of static NPCs and parked cars that's there whenever a player comes near
 -- (vanilla's lowrider meet at the Unity Station car park, LOWR): a `scene` (its middle and how near is
 -- near), its `sceneped`s (each standing at its spot playing its animations, or seated in one of the
--- scene's cars) and its `scenecar`s.
+-- scene's cars, or going round its `scenestop`s, as a bartender does) and its `scenecar`s.
 MapDatasets = MapDatasets or {} -- in the game; the converter (tools/convert) has vana-lib's map_data
 MapDatasets.scenes = {
     resource = "vana-data-scenes", file = "scenes.map", definition = "vana-scenes",
@@ -20,12 +20,23 @@ MapDatasets.scenes = {
               { "model", "int", 0, "ped model" },
               { "anims", "string", nil, "its animations at its spot, block/name, comma-separated: played in turn (none: stands)" },
               { "important", "bool", false, "killed, it gets back up after a while (else dead until nobody sees the scene)" },
+              { "animMs", "int", nil, "each of its animations plays this long (ms; none: a random 15-30 s)" },
               { "tough", "bool", false, "attacked, it fights back (else it flees), then goes back to its spot" },
+              { "panic", "string", nil, "handsup: attacked, it stands with its hands up instead of fleeing (vanilla's bar staff)" },
               { "car", "ref", nil, "sits in this scene car instead of standing", "scenecar" },
               { "seat", "int", 0, "its seat in that car (0 the driver)" },
               { "note", "string", nil, "free-form note" },
           },
           rep = '<ped model="0" />' },
+        { element = "scenestop", friendly = "Scene ped's stop", position = true, rotation = "heading", interior = "interior", id = "id",
+          fields = {
+              { "ped", "ref", nil, "the scene ped that goes round its stops instead of standing at its spot", "sceneped" },
+              { "index", "int", 1, "the stop's place in its round (1, 2, 3 ... and back to 1)" },
+              { "anims", "string", nil, "what it does there, block/name, comma-separated: each once, the last over and over" },
+              { "ms", "int", 10000, "how long it stays, once there" },
+              { "note", "string", nil, "free-form note" },
+          },
+          rep = '<marker type="cylinder" size="0.6" color="#80FF8060" />' },
         { element = "scenecar", friendly = "Scene car", position = true, rotation = "heading", interior = "interior", id = "id",
           fields = {
               { "scene", "ref", nil, "the scene it belongs to", "scene" },
@@ -37,9 +48,10 @@ MapDatasets.scenes = {
           },
           rep = '<vehicle model="400" />' },
     },
-    -- Scenes = { [id] = { id, x, y, z, interior, radius, enabled, note, peds = { ... }, cars = { ... } } }
+    -- Scenes = { [id] = { id, x, y, z, interior, radius, enabled, note, peds = { ... }, cars = { ... } } };
+    -- a ped with a round has stops = { { x, y, z, heading, anims, ms }, ... }
     toRecords = function(g)
-        local scenes, peds, cars = {}, {}, {}
+        local scenes, peds, cars, stops = {}, {}, {}, {}
         local ids = {}
         for id in pairs(g.Scenes) do ids[#ids + 1] = id end
         table.sort(ids)
@@ -52,13 +64,32 @@ MapDatasets.scenes = {
             end
             for _, p in ipairs(s.peds) do
                 peds[#peds + 1] = { id = p.id, scene = id, x = p.x, y = p.y, z = p.z, heading = p.heading, interior = s.interior,
-                    model = p.model, anims = p.anims, important = p.important, tough = p.tough, car = p.car, seat = p.seat, note = p.note }
+                    model = p.model, anims = p.anims, animMs = p.animMs, important = p.important, tough = p.tough, panic = p.panic,
+                    car = p.car, seat = p.seat, note = p.note }
+                for i, st in ipairs(p.stops or {}) do
+                    stops[#stops + 1] = { id = p.id .. ".stop." .. i, ped = p.id, index = i, x = st.x, y = st.y, z = st.z, heading = st.heading,
+                        interior = s.interior, anims = st.anims, ms = st.ms, note = st.note }
+                end
             end
         end
-        return { scene = scenes, sceneped = peds, scenecar = cars }
+        return { scene = scenes, sceneped = peds, scenestop = stops, scenecar = cars }
     end,
     fromRecords = function(t)
-        local scenes = {}
+        local scenes, stopsOf = {}, {}
+        for _, r in ipairs(t.scenestop or {}) do
+            if r.ped then
+                stopsOf[r.ped] = stopsOf[r.ped] or {}
+                table.insert(stopsOf[r.ped], r)
+            end
+        end
+        for ped, list in pairs(stopsOf) do
+            table.sort(list, function(a, b) return (a.index or 0) < (b.index or 0) end)
+            local stops = {}
+            for i, r in ipairs(list) do
+                stops[i] = { x = r.x, y = r.y, z = r.z, heading = r.heading, anims = r.anims, ms = r.ms, note = r.note }
+            end
+            stopsOf[ped] = stops
+        end
         for _, r in ipairs(t.scene) do
             scenes[r.id] = { id = r.id, x = r.x, y = r.y, z = r.z, interior = r.interior, radius = r.radius, enabled = r.enabled, note = r.note,
                 peds = {}, cars = {} }
@@ -74,7 +105,8 @@ MapDatasets.scenes = {
             local s = scenes[r.scene]
             if s then
                 table.insert(s.peds, { id = r.id, x = r.x, y = r.y, z = r.z, heading = r.heading, model = r.model, anims = r.anims,
-                    important = r.important, tough = r.tough, car = r.car, seat = r.seat, note = r.note })
+                    animMs = r.animMs, important = r.important, tough = r.tough, panic = r.panic, car = r.car, seat = r.seat, note = r.note,
+                    stops = stopsOf[r.id] })
             end
         end
         return { Scenes = scenes }

@@ -13,11 +13,23 @@
         <data name="model" type="integer" default="0" required="false" description="ped model" />
         <data name="anims" type="string" default="" required="false" description="its animations at its spot, block/name, comma-separated: played in turn (none: stands)" />
         <data name="important" type="selection:true,false" default="false" required="false" description="killed, it gets back up after a while (else dead until nobody sees the scene)" />
+        <data name="animMs" type="integer" default="" required="false" description="each of its animations plays this long (ms; none: a random 15-30 s)" />
         <data name="tough" type="selection:true,false" default="false" required="false" description="attacked, it fights back (else it flees), then goes back to its spot" />
+        <data name="panic" type="string" default="" required="false" description="handsup: attacked, it stands with its hands up instead of fleeing (vanilla's bar staff)" />
         <data name="car" type="element:scenecar" default="" required="false" description="sits in this scene car instead of standing" />
         <data name="seat" type="integer" default="0" required="false" description="its seat in that car (0 the driver)" />
         <data name="note" type="string" default="" required="false" description="free-form note" />
         <ped model="0" />
+    </element>
+    <element name="scenestop" friendlyname="Scene ped's stop">
+        <data name="position" type="coord3d" default="0,0,0" />
+        <data name="rotation" type="coord3d" default="0,0,0" />
+        <data name="ped" type="element:sceneped" default="" required="false" description="the scene ped that goes round its stops instead of standing at its spot" />
+        <data name="index" type="integer" default="1" required="false" description="the stop's place in its round (1, 2, 3 ... and back to 1)" />
+        <data name="anims" type="string" default="" required="false" description="what it does there, block/name, comma-separated: each once, the last over and over" />
+        <data name="ms" type="integer" default="10000" required="false" description="how long it stays, once there" />
+        <data name="note" type="string" default="" required="false" description="free-form note" />
+        <marker type="cylinder" size="0.6" color="#80FF8060" />
     </element>
     <element name="scenecar" friendlyname="Scene car">
         <data name="position" type="coord3d" default="0,0,0" />

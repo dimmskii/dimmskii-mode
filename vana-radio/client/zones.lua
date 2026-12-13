@@ -25,8 +25,37 @@ local function nearestSpeakers(px, py, pz)
     return nearest
 end
 
+-- GTA plays its own music in some interiors (its audio zones: the bars' techno), over our speakers'.
+-- While the player is in an interior with a speaker of ours near, it's off; elsewhere it's the game's.
+local MUTE_MARGIN = 1.5 -- times the speaker's range, so it doesn't come back in a far corner of the room
+local gameMusicOff = false
+
+---@param px number
+---@param py number
+---@param pz number
+local function muteGameMusic(px, py, pz)
+    local interior, off = getElementInterior(localPlayer), false
+    if interior ~= 0 and getElementDimension(localPlayer) == 0 then
+        for _, speaker in ipairs(Radio.speakers) do
+            if speaker.interior == interior and getDistanceBetweenPoints3D(speaker.x, speaker.y, speaker.z, px, py, pz) < speaker.range * MUTE_MARGIN then
+                off = true
+                break
+            end
+        end
+    end
+    if off ~= gameMusicOff then
+        gameMusicOff = off
+        setInteriorSoundsEnabled(not off)
+    end
+end
+
+addEventHandler("onClientResourceStop", resourceRoot, function()
+    if gameMusicOff then setInteriorSoundsEnabled(true) end
+end)
+
 setTimer(function()
     if not Radio.speakers then return end
+    muteGameMusic(getElementPosition(localPlayer))
     local nearest = nearestSpeakers(getElementPosition(localPlayer))
     for speaker, emitter in pairs(playing) do
         if not nearest[speaker] then

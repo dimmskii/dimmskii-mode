@@ -1,6 +1,6 @@
 -- Scenes (docs/scenes.md): static NPCs and parked cars there whenever a player is near, as vanilla's
 -- lowrider meet is (LOWR: loaded within 150 m of the player, gone beyond). The server makes and
--- removes them, decides what they do when attacked (the tough ones fight, the rest flee; all go back
+-- removes them, decides what they do when attacked (the tough ones fight, staff put their hands up, the rest flee; all go back
 -- once it's calm), brings important peds back up after they're killed, and puts back what's broken
 -- (the dead, moved or wrecked cars) once no player sees the scene. Clients play the animations and run
 -- the tasks (client.lua).
@@ -48,16 +48,40 @@ local function makePed(scene, l, i, x, y, z, gettingUp)
     setElementInterior(ped, scene.interior or 0)
     -- What clients need: its spot, its animations (each client plays them on its own copy) and whether
     -- it's getting up. Its order (fight, flee) comes as "vana:sceneOrder" when there is one.
-    setElementData(ped, "vana:scenePed", { scene = scene.id, x = d.x, y = d.y, z = d.z, heading = d.heading or 0, anims = d.anims,
+    setElementData(ped, "vana:scenePed", { scene = scene.id, x = d.x, y = d.y, z = d.z, heading = d.heading or 0, anims = d.anims, animMs = d.animMs,
         seated = d.car ~= nil, gettingUp = gettingUp and getTickCount() or nil })
     local ci = d.car and carIndex(scene, d.car)
     if ci and isElement(l.cars[ci]) then warpPedIntoVehicle(ped, l.cars[ci], d.seat or 0) end
     l.peds[i], l.dead[i] = ped, nil
+    l.round[i] = nil -- a ped on a round starts it over (goRound)
     return ped
 end
 
+-- A ped with stops goes round them: at the current one ("vana:sceneStop", its syncer walks it there) it
+-- stays `ms`, then on to the next. One that can't get there goes on after stopLateMs.
+local function goRound(scene, l, now)
+    for i, d in ipairs(scene.peds) do
+        local ped = d.stops and d.stops[1] and l.peds[i]
+        if ped and isElement(ped) and not isPedDead(ped) then
+            local r = l.round[i]
+            local stop = r and d.stops[r.index]
+            if r and not r.there then
+                local x, y = getElementPosition(ped)
+                if getDistanceBetweenPoints2D(x, y, stop.x, stop.y) <= C.stopRadius + 0.2 then r.there = now end
+            end
+            if not r or (r.there and now - r.there >= (stop.ms or 10000)) or now - r.since > (stop.ms or 10000) + C.stopLateMs then
+                local index = r and r.index % #d.stops + 1 or 1
+                stop = d.stops[index]
+                l.round[i] = { index = index, since = now }
+                setElementData(ped, "vana:sceneStop", { n = index, since = now, x = stop.x, y = stop.y, z = stop.z, heading = stop.heading or 0,
+                    anims = stop.anims })
+            end
+        end
+    end
+end
+
 local function load(scene)
-    local l = { peds = {}, cars = {}, dead = {}, lastSeen = 0 }
+    local l = { peds = {}, cars = {}, dead = {}, round = {}, lastSeen = 0 }
     live[scene.id] = l
     for i in ipairs(scene.cars) do makeCar(scene, l, i) end
     for i in ipairs(scene.peds) do makePed(scene, l, i) end
@@ -118,7 +142,7 @@ local function restore(scene, l)
         if not isElement(ped) or isPedDead(ped) then
             if isElement(ped) then destroyElement(ped) end
             makePed(scene, l, i)
-        elseif not d.car and not l.alarmUntil and getDistanceBetweenPoints2D(d.x, d.y, getElementPosition(ped)) > C.displaced then
+        elseif not d.car and not d.stops and not l.alarmUntil and getDistanceBetweenPoints2D(d.x, d.y, getElementPosition(ped)) > C.displaced then
             setElementPosition(ped, d.x, d.y, d.z + C.pedHeight)
             setElementRotation(ped, 0, 0, d.heading or 0, "default", true)
         end
@@ -137,6 +161,7 @@ setTimer(function()
                     l.alarmUntil = nil
                     for _, ped in pairs(l.peds) do setOrder(ped, false) end -- back to their spots
                 end
+                if not l.alarmUntil then goRound(scene, l, now) end
                 if now - l.lastSeen > C.unseenMs then restore(scene, l) end
             end
         elseif l then
@@ -166,7 +191,7 @@ addEventHandler("vana-scenes:hit", resourceRoot, function(ped, attacker)
     for i, d in ipairs(scene.peds) do
         local p = l.peds[i]
         if isElement(p) and not isPedDead(p) and not d.car then
-            setOrder(p, { mode = d.tough and "fight" or "flee", target = attacker })
+            setOrder(p, { mode = d.tough and "fight" or d.panic == "handsup" and "handsup" or "flee", target = attacker })
         end
     end
 end)
@@ -206,19 +231,38 @@ addEventHandler("onResourceStop", resourceRoot, function()
 end)
 
 -- Console-only: the scenes load with their peds and cars where they belong.
-addCommandHandler("scenetest", function(source)
+--   scenetest live: the loaded scenes' peds against their spots, as their syncers have them: a ped off its
+--   spot or well under / over it stands in something (a made-up spot to move).
+addCommandHandler("scenetest", function(source, _, what)
     if getElementType(source) ~= "console" then return end
+    if what == "live" then
+        for id, l in pairs(live) do
+            for i, d in ipairs(Scenes[id].peds) do
+                local ped, r = l.peds[i], l.round[i]
+                if isElement(ped) and not d.car then
+                    local spot = r and d.stops[r.index] or d
+                    local x, y, z = getElementPosition(ped)
+                    local syncer = getElementSyncer(ped)
+                    outputServerLog(("[scenetest] %s: %.2f m off, %+.2f m high%s%s%s"):format(d.id, getDistanceBetweenPoints2D(x, y, spot.x, spot.y),
+                        z - spot.z - C.pedHeight, r and (", stop " .. r.index .. " of " .. #d.stops .. (r.there and " (there)" or " (on its way)")) or "",
+                        isPedDead(ped) and ", dead" or "", syncer and "" or ", nobody simulates it"))
+                end
+            end
+        end
+        return
+    end
     local ok, lines = true, {}
     for id, scene in pairs(Scenes or {}) do
-        local seated, tough, important = 0, 0, 0
+        local seated, tough, important, rounds = 0, 0, 0, 0
         for _, d in ipairs(scene.peds) do
             if d.car then seated = seated + 1 end
             if d.tough then tough = tough + 1 end
             if d.important then important = important + 1 end
+            if d.stops then rounds = rounds + 1 end
             if d.car and not carIndex(scene, d.car) then ok = false lines[#lines + 1] = d.id .. " sits in a missing car " .. d.car end
         end
-        lines[#lines + 1] = ("%s: %d peds (%d seated, %d tough, %d important), %d cars, radius %d m, %s"):format(id, #scene.peds, seated, tough,
-            important, #scene.cars, scene.radius, live[id] and "loaded" or "not loaded")
+        lines[#lines + 1] = ("%s: %d peds (%d seated, %d on a round, %d tough, %d important), %d cars, radius %d m, %s"):format(id, #scene.peds, seated, rounds,
+            tough, important, #scene.cars, scene.radius, live[id] and "loaded" or "not loaded")
         -- Load it here, count, and remove it again unless a player is near.
         local was = live[id]
         if not was then load(scene) end

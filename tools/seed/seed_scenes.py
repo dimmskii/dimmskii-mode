@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Seeds vana-scenes' first scene, vanilla's lowrider meet at the Unity Station car park, from the
-original script (oddjobs/mini_games/lowr.sc in https://github.com/Almamu/sa_scm_sources: a local clone).
+"""Seeds vana-scenes' scenes from the original scripts (https://github.com/Almamu/sa_scm_sources: a
+local clone): the lowrider meet (oddjobs/mini_games/lowr.sc), and the staff of the bars, strip clubs and
+casinos (misc/bar_ambience.sc, Strip_ambience.sc, casino_ambience.sc, with People/Bar_Staff.sc's round).
 Writes the old-style Lua table that tools/convert/to_maps.lua turns into [data]/vana-data-scenes:
 
   python3 tools/seed/seed_scenes.py /path/to/sa_scm_sources /tmp/seed
@@ -9,8 +10,14 @@ Writes the old-style Lua table that tools/convert/to_maps.lua turns into [data]/
 What's read from lowr.sc: the cars' and standing peds' positions and headings (load_car_* / load_ped_*),
 the cars' models, colours and hydraulics and how often each bounces (meet_jump_timer), the peds'
 models, who sits in which car, the tough ones (tough_dm: every 4th) and each standing ped's
-animations (its CASE in the meet's loop: the LOWRIDER block's raps and leans, PED's chat). Facts
-only: nothing of the script is copied. Ours: the rival in the middle car is `important` (it's the
+animations (its CASE in the meet's loop: the LOWRIDER block's raps and leans, PED's chat). The
+staff: each bar's four ADD_ATTRACTOR points (middle, two ends, the drinks) and the bouncers'. Facts
+only: nothing of the script is copied.
+
+Ours: the crowds (CROWDS below). Vanilla's dancers and bar customers stand at attractors inside the
+interiors' models, which no script names (tools/seed/seed_attractors.py reads them from a game
+folder); until then these are put on floor the scripts show is open. Their animations are vanilla's
+(Attractors/DANCER.sc, BARGUY.sc, PCUSTOM.sc). Ours: the rival in the middle car is `important` (it's the
 contest's opponent), and the chat pairs (TASK_CHAT_WITH_CHAR) play IDLE_chat and their rap in turn.
 """
 import os
@@ -19,6 +26,160 @@ import sys
 
 CAR_MODELS = {"REMINGTN": 534, "SAVANNA": 567}
 PED_MODELS = {"VLA1": 114, "VLA2": 115, "VLA3": 116, "HFYST": 41, "BFYPRO": 63}  # peds.ide ids (VLA: Varrios Los Aztecas)
+
+
+STAFF_MODELS = {"VWFYCRP": 172, "VWFYWAI": 214, "VWFYWA2": 263, "BMYBOUN": 163, "WMYBOUN": 164, "VMAFF1": 124, "VMAFF2": 125, "VMAFF3": 126}
+
+# entry/exit name -> scene id, interior, radius, what it is
+PLACES = {
+    "BAR1": ("bar1", 17, 40, "the Alhambra and the other BAR1 clubs"),
+    "BAR2": ("bar2", 11, 40, "Ten Green Bottles and the other BAR2 bars"),
+    "UFOBAR": ("ufobar", 18, 40, "the Lil' Probe Inn"),
+    "LASTRIP": ("lastrip", 2, 40, "the Pig Pen's staff"),
+    "STRIP2": ("strip2", 3, 40, "the desert and Las Venturas strip clubs' staff"),
+    "TRICAS": ("tricas", 10, 100, "the Four Dragons' bar staff and bouncers"),
+    "MAFCAS": ("mafcas", 1, 100, "Caligula's bar staff and bouncers"),
+    "CASINO2": ("casino2", 12, 60, "the small casinos' bar staff and bouncer"),
+}
+
+# Ours: who else is there. (model, x, y, z, heading, what they do); dance: DANCER's moves for the model.
+# Bar customers stand across the bar from the barkeeper's line (Bar_Staff's fDepthOfBar, 2.5 m).
+BAR1_Z, BAR2_Z, UFO_Z, PIZZA_Z = 999.68, 997.77, 26.77, 1000.53
+CROWDS = {
+    "bar1": [
+        (98, 485.6, -12.9, BAR1_Z, 250, "dance"), (91, 486.3, -16.3, BAR1_Z, 315, "dance"), (22, 488.7, -17.1, BAR1_Z, 10, "dance"),
+        (40, 490.7, -15.3, BAR1_Z, 70, "dance"), (93, 490.4, -11.9, BAR1_Z, 125, "dance"), (46, 487.7, -11.0, BAR1_Z, 175, "dance"),
+        (20, 499.7, -23.2, BAR1_Z, 270, "drink"), (12, 499.7, -21.2, BAR1_Z, 270, "drink"), (101, 499.7, -18.2, BAR1_Z, 270, "drink"),
+    ],
+    "bar2": [
+        (48, 500.0, -71.5, BAR2_Z, 250, "dance"), (41, 499.9, -73.4, BAR2_Z, 300, "dance"), (13, 501.7, -74.3, BAR2_Z, 5, "dance"),
+        (21, 495.2, -75.5, BAR2_Z, 180, "drink"), (100, 498.4, -75.5, BAR2_Z, 180, "drink"),
+        (22, 508.3, -84.8, BAR2_Z, 90, "chat"),
+    ],
+    "ufobar": [
+        (162, -225.8, 1403.0, UFO_Z, 270, "drink"), (202, -225.8, 1404.8, UFO_Z, 270, "drink"), (159, -225.8, 1406.8, UFO_Z, 270, "drink"),
+        (157, -227.6, 1396.4, UFO_Z + 0.59, 270, "chat"), # by the pool table, on its raised floor
+        (151, -227.8, 1406.6, UFO_Z + 0.2, 200, "dance"), (34, -227.8, 1407.7, UFO_Z + 0.2, 190, "dance"), # the low platform by the wall
+    ],
+    "fdpiza": [
+        (101, 372.0, -120.1, PIZZA_Z, 0, "chat"), (41, 375.7, -125.2, PIZZA_Z, 0, "chat"), (22, 376.3, -124.2, PIZZA_Z, 180, "chat"),
+    ],
+}
+# Scenes with no staff of their own here (vana-shops has the counter): name, interior, middle, radius.
+OWN_PLACES = {"fdpiza": (5, 373.5, -122.0, PIZZA_Z, 40, "the Well Stacked Pizza places' customers")}
+FEMALE = {12, 13, 40, 41, 91, 93, 151, 157}
+
+
+def dance(model):
+    """DANCER.sc: which moves and how long each, by the ped's model number."""
+    ms = model * (1500 if model < 10 else 150 if model < 100 else 15)
+    moves = "abc" if model % 2 else "bcd" if model in FEMALE else "cda"
+    return ",".join("DANCING/dnce_M_" + m for m in moves), ms
+
+
+def staff_scenes(root):
+    """{ entry/exit name: [ped, ...] } from the three ambience scripts."""
+    out = {}
+    for name in ("bar_ambience.sc", "Strip_ambience.sc", "casino_ambience.sc"):
+        text = open(os.path.join(root, "main", "misc", name), encoding="latin-1").read()
+        place, points = None, {}
+        for line in text.splitlines():
+            line = line.split("//")[0]
+            m = re.search(r"IF \$\w+ = &(\w+)", line)
+            if m:
+                place, points = m.group(1), {}
+            m = re.search(r"ADD_ATTRACTOR\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+-?[\d.]+\s+(\w+)\s+iScript_Attractor\[(\d+)\]", line)
+            if m:
+                points[int(m.group(6))] = tuple(float(v) for v in m.groups()[:4]) + (m.group(5),)
+            m = re.search(r"CREATE_CHAR_AT_ATTRACTOR\s+\w+\s+(\w+)\s+iScript_Attractor\[(\d+)\]", line)
+            if not m or int(m.group(2)) not in points:
+                continue  # (the later ones put a dead bouncer back)
+            model, at = STAFF_MODELS[m.group(1)], int(m.group(2))
+            peds = out.setdefault(place, [])
+            if "Bouncer" in points[at][4]:
+                peds.append({"role": "bouncer", "model": model, "at": points[at]})
+            else:
+                first = at - at % 4
+                peds.append({"role": "barkeeper", "model": model, "at": points[at],
+                             "middle": points.get(first), "ends": [points[i] for i in (first + 1, first + 2) if i in points],
+                             "drinks": points.get(first + 3)})
+    return out
+
+
+def barkeeper_stops(keeper, customers):
+    """Bar_Staff.sc's round: idle at the middle and the ends; for a customer, take the order across the
+    bar, fetch the drink, bring it. Customers are where along the bar (x, y on the keeper's side)."""
+    idle, stops = ("BAR/Barserve_in,BAR/Barserve_loop", 10000), []
+    places = [p for p in [keeper["middle"]] + keeper["ends"] if p]
+    queue = list(customers)
+    for p in places:
+        stops.append((p, idle[0], idle[1]))
+        if keeper["drinks"]:
+            if queue:
+                x, y = queue.pop(0)
+                at = (x, y, p[2], keeper["at"][3])
+                stops.append((at, "BAR/Barserve_order", 3000))
+                stops.append((keeper["drinks"], "BAR/Barserve_bottle,BAR/Barserve_glass", 4500))
+                stops.append((at, "BAR/Barserve_give", 3000))
+            elif p is places[0]:
+                stops.append((keeper["drinks"], "BAR/Barserve_bottle", 3000))
+    return stops
+
+
+def place_scene(sid, interior, radius, note, x, y, z, peds):
+    out = ["    %s = {" % sid,
+           '        id = "%s", x = %.4f, y = %.4f, z = %.4f, interior = %d, radius = %d, enabled = true,' % (sid, x, y, z, interior, radius),
+           '        note = "%s",' % note, "        cars = {},", "        peds = {"]
+    for i, p in enumerate(peds, 1):
+        fields = ['id = "%s.ped.%d"' % (sid, i), "x = %.4f, y = %.4f, z = %.4f, heading = %.1f" % p["at"][:4], "model = %d" % p["model"],
+                  'anims = %s' % ('"%s"' % p["anims"] if p.get("anims") else "nil"), "animMs = %s" % p.get("animMs", "nil"),
+                  "important = %s" % ("true" if p.get("important") else "false"), "tough = %s" % ("true" if p.get("tough") else "false"),
+                  "panic = %s" % ('"%s"' % p["panic"] if p.get("panic") else "nil"), "seat = 0", 'note = "%s"' % p["note"]]
+        if p.get("stops"):
+            fields.append("stops = { %s }" % ", ".join('{ x = %.4f, y = %.4f, z = %.4f, heading = %.1f, anims = "%s", ms = %d }' % (a[0], a[1], a[2], a[3] % 360, an, ms)
+                                                         for a, an, ms in p["stops"]))
+        out.append("            { %s }," % ", ".join(fields))
+    return out + ["        },", "    },"]
+
+
+def all_places(root):
+    out = []
+    staff = staff_scenes(root)
+    for name, (sid, interior, radius, note) in PLACES.items():
+        crowd, peds = CROWDS.get(sid, []), []
+        for k in staff[name]:
+            if k["role"] == "bouncer":
+                peds.append({"at": k["at"], "model": k["model"], "tough": True, "note": "bouncer (vanilla's post)",
+                             "anims": "COP_AMBIENT/Coplook_loop,COP_AMBIENT/Coplook_think,COP_AMBIENT/Coplook_loop,COP_AMBIENT/Coplook_shake"})
+                continue
+            # The customers' places along the bar, on the keeper's side of it.
+            along_y = len({round(p[0]) for p in [k["middle"]] + k["ends"] if p}) == 1
+            x0, y0 = k["at"][0], k["at"][1]
+            customers = [(x0, c[2]) if along_y else (c[1], y0) for c in crowd if c[5] == "drink"]
+            peds.append({"at": k["at"], "model": k["model"], "important": True, "panic": "handsup", "note": "barkeeper (vanilla's round)",
+                         "stops": barkeeper_stops(k, customers)})
+        peds += crowd_peds(crowd)
+        x = sum(p["at"][0] for p in peds) / len(peds)
+        y = sum(p["at"][1] for p in peds) / len(peds)
+        out += place_scene(sid, interior, radius, note, x, y, peds[0]["at"][2], peds)
+    for sid, (interior, x, y, z, radius, note) in OWN_PLACES.items():
+        out += place_scene(sid, interior, radius, note, x, y, z, crowd_peds(CROWDS[sid]))
+    return out
+
+
+def crowd_peds(crowd):
+    peds = []
+    for model, x, y, z, heading, what in crowd:
+        ped = {"at": (x, y, z, heading), "model": model, "note": "ours: " + what}
+        if what == "dance":
+            ped["anims"], ped["animMs"] = dance(model)
+        elif what == "drink":
+            ped["anims"] = "BAR/Barcustom_loop,BAR/dnk_stnd%s_loop" % ("F" if model in FEMALE else "M")
+            ped["animMs"] = 15000
+        else:
+            ped["anims"] = "PED/IDLE_chat"
+        peds.append(ped)
+    return peds
 
 
 def main():
@@ -108,12 +269,13 @@ def main():
         out.append("            { %s }," % ", ".join(fields))
     out.append("        },")
     out.append("    },")
+    out += all_places(sys.argv[1])
     out.append("}")
     os.makedirs(sys.argv[2], exist_ok=True)
     path = os.path.join(sys.argv[2], "scenes.lua")
     with open(path, "w") as f:
         f.write("\n".join(out) + "\n")
-    print("%s: %d cars, %d peds" % (path, len(car_pos), len(ped_model)))
+    print("%s: the meet (%d cars, %d peds) and %d places" % (path, len(car_pos), len(ped_model), len(PLACES) + len(OWN_PLACES)))
 
 
 if __name__ == "__main__":
