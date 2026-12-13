@@ -1,0 +1,34 @@
+<def name="vana-scenes">
+    <element name="scene" friendlyname="Scene">
+        <data name="position" type="coord3d" default="0,0,0" />
+        <data name="radius" type="number" default="150" required="false" description="it's there while a player is this near (m, 2D: vanilla's meet 150)" />
+        <data name="enabled" type="selection:true,false" default="true" required="false" description="there at all (false: kept for later)" />
+        <data name="note" type="string" default="" required="false" description="free-form note" />
+        <marker type="cylinder" size="3" color="#B0B0FF60" />
+    </element>
+    <element name="sceneped" friendlyname="Scene ped">
+        <data name="position" type="coord3d" default="0,0,0" />
+        <data name="rotation" type="coord3d" default="0,0,0" />
+        <data name="scene" type="element:scene" default="" required="false" description="the scene it belongs to" />
+        <data name="model" type="integer" default="0" required="false" description="ped model" />
+        <data name="anims" type="string" default="" required="false" description="its animations at its spot, block/name, comma-separated: played in turn (none: stands)" />
+        <data name="important" type="selection:true,false" default="false" required="false" description="killed, it gets back up after a while (else dead until nobody sees the scene)" />
+        <data name="tough" type="selection:true,false" default="false" required="false" description="attacked, it fights back (else it flees), then goes back to its spot" />
+        <data name="car" type="element:scenecar" default="" required="false" description="sits in this scene car instead of standing" />
+        <data name="seat" type="integer" default="0" required="false" description="its seat in that car (0 the driver)" />
+        <data name="note" type="string" default="" required="false" description="free-form note" />
+        <ped model="0" />
+    </element>
+    <element name="scenecar" friendlyname="Scene car">
+        <data name="position" type="coord3d" default="0,0,0" />
+        <data name="rotation" type="coord3d" default="0,0,0" />
+        <data name="scene" type="element:scene" default="" required="false" description="the scene it belongs to" />
+        <data name="model" type="integer" default="400" required="false" description="vehicle model" />
+        <data name="colors" type="string" default="" required="false" description="colours from the game's palette (primary, secondary)" />
+        <data name="hydraulics" type="selection:true,false" default="false" required="false" description="fitted with hydraulics" />
+        <data name="bounce" type="integer" default="0" required="false" description="its driver bounces it on the hydraulics: a new pattern every this many ms (0: never)" />
+        <data name="note" type="string" default="" required="false" description="free-form note" />
+        <vehicle model="400" />
+    </element>
+    <script src="edf/edf_lines_client.lua" type="client" />
+</def>

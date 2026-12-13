@@ -357,12 +357,12 @@ addCommandHandler("warptest", function(source)
     local function show(name) local p = places[name] return p and ("%s %.0f,%.0f,%.0f int %d"):format(name, p.x, p.y, p.z, p.interior) or (name .. " missing") end
     outputServerLog(("[warptest] %d places; %s; %s; %s; %s; %s"):format(n, show("cj"), show("carls.in"), show("start"), show("hospital.1"), show("ls")))
     -- Map points by category: every gas pump (vana-vehicles' config) by number and zone.
-    local kinds, pumps = {}, 0
+    local kinds = {}
     for name, p in pairs(places) do
         if p.kind and not kinds[p.kind] then kinds[p.kind] = 0 end
         if p.kind and name:match("^" .. p.kind .. "%.%d+$") then kinds[p.kind] = kinds[p.kind] + 1 end
     end
-    pumps = kinds.gas or 0
+    local pumps = kinds.gas or 0
     local list = {}
     for kind, count in pairs(kinds) do list[#list + 1] = kind .. " " .. count end
     table.sort(list)

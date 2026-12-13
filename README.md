@@ -33,6 +33,7 @@ Start here:
 | [docs/encounters.md](docs/encounters.md) | Creatures and NPCs you may run into at their spots (Bigfoot) |
 | [docs/wildlife.md](docs/wildlife.md) | Animals in the countryside (Myths Maker's animal pack): spawners, models |
 | [docs/libraries.md](docs/libraries.md) | Shared code as services and their exports: `vana-lib` (map data, game files, textures), `vana-text`, `vana-core`, `vana-controls` |
+| [docs/scenes.md](docs/scenes.md) | Static NPCs and parked cars in set places (the lowrider meet) |
 | [docs/todo.md](docs/todo.md) | Dev notes: decided directions not built yet |
 | [docs/debug.md](docs/debug.md) | Debug switches (`/vanadebug`): per-resource checks by topic, the stuck-ped detector, players' errors in the server log |
 | [docs/credits.md](docs/credits.md) | Third-party mods we use (authors, sources, terms) and how mod content is handled |
@@ -56,6 +57,7 @@ Start here:
 | `vana-shops` | Ammu-Nation, fast food, clothes shops, 24/7 counters, gym fighting styles |
 | `vana-gym` | Gym equipment workouts: stamina, muscle, fat |
 | `vana-activities` | Per-player activities: burglary, dating, side jobs, schools, races, minigames |
+| `vana-scenes` | Static NPCs and parked cars there whenever a player is near (docs/scenes.md) |
 | `vana-map` | Map points and radar blips for every resource (categories, icons, ranges) |
 | `vana-vehicles` | Vehicle registry and exact persistence, fuel, each car's radio station |
 | `vana-help` | The manual in the chat: `/?` and `/man`, every resource's commands and topics as each player may use them |

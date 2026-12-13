@@ -94,7 +94,7 @@ convert them again (`tools/convert/flights_to_maps.lua`) copy `data/Paths/carrec
 
 Inside `<config>`, replace the stock `<resource>` lines with these, and only these: the Map Editor
 runs as a server of its own with `editor.conf`, never from this list ([editor.md](editor.md)). The other
-`vana-data-*` resources (player, parked, interiors, encounters, wildlife, radio, trains, air) aren't started at
+`vana-data-*` resources (player, parked, interiors, encounters, wildlife, radio, trains, air, scenes) aren't started at
 all: vana-lib reads their files; they only have to be in `resources/`.
 
 ```xml
@@ -126,6 +126,7 @@ all: vana-lib reads their files; they only have to be in `resources/`.
 <resource src="vana-activities" startup="1" protected="0" />
 <resource src="vana-wildlife" startup="1" protected="0" />
 <resource src="vana-encounters" startup="1" protected="0" />
+<resource src="vana-scenes" startup="1" protected="0" />
 <resource src="vana-player" startup="1" protected="0" />
 ```
 
