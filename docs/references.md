@@ -15,7 +15,11 @@
 ## Vanilla behavior
 
 - **Decompiled `main.scm`:** the reference for missions, side activities, timings and world
-  state.
+  state. The original script sources (PC 1.0, Rockstar's own names and comments) are at
+  <https://github.com/Almamu/sa_scm_sources>: `main/story_missions/<chapter>/` (Cesar Vialpando is
+  `LA1/sweet6.sc`), `main/oddjobs/mini_games/` (`lowr.sc`: the lowrider meet and contest),
+  `main/oddjobs/location/` (the contacts that start them). Read for facts (positions, timings,
+  rules); never copied into the repo.
 - **gta-reversed:** <https://github.com/gta-reversed/gta-reversed>. Reverse-engineered SA engine
   code, for engine-side rules that `main.scm` doesn't contain (for example
   `CTrafficLights::ShouldCarStopForLight`).
