@@ -14,6 +14,9 @@ local ACTIONS = {
       targets = { "player" }, reach = 4,
       params = { { "amount", "number", true }, { "player", "target", false } },
       run = "giveMoneyAction" },
+    { name = "leave", aliases = { "stopactivity", "leaveactivity" }, label = "Stop what you're doing", usage = "",
+      summary = "Stop what you're doing: dancing, a game, a job, a race, a workout",
+      self = true, labelBy = "leaveLabel", available = "leaveAvailable", run = "leaveAction" },
 }
 
 -- vana-controls' own actions (server.lua collects them as everyone else's).
@@ -32,6 +35,36 @@ function giveMoneyAction(_, player, target, args)
     savePlayer(target)
     status(target, ("%s gave you $%d."):format(plainName(player), amount))
     return ("You gave %s $%d."):format(plainName(target), amount)
+end
+
+-- /leave: whatever the player is in the middle of, ended. Any resource that keeps a player busy exports
+--   getDoing(player)    what leaving it is called ("Stop dancing"), or false: they're not busy with it
+--   leaveDoing(player)  ends it: the message to show (or nil), or false and why
+-- and is asked here each time, so nothing has to be reported or cleared.
+local function doing(player)
+    for _, res in ipairs(getResources()) do
+        if getResourceState(res) == "running" then
+            for _, fn in ipairs(getResourceExportedFunctions(res) or {}) do
+                if fn == "getDoing" then
+                    local ok, label = pcall(call, res, "getDoing", player)
+                    if ok and type(label) == "string" then return res, label end
+                end
+            end
+        end
+    end
+end
+
+function leaveLabel(_, player)
+    local _, label = doing(player)
+    return label
+end
+
+function leaveAvailable(_, player) return doing(player) ~= nil end
+
+function leaveAction(_, player)
+    local res = doing(player)
+    if not res then return false, "You're not in the middle of anything." end
+    return call(res, "leaveDoing", player)
 end
 
 addEventHandler("onPlayerQuit", root, function() lastGift[source] = nil end)

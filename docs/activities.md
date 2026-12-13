@@ -284,6 +284,13 @@ All outcomes and money are decided on the server; the client draws the panels.
 - **Basketball** (27 hoops): a minute to score as much as you can, shooting when the meter reaches
   the top; best scores kept; vanilla's jump-shot animations. Ours: the meter.
 
+### Leaving early
+
+`/leave`, or clicking yourself in `/interact` ([controls.md](controls.md)), ends any activity.
+`config/activities.lua`'s `leave` has an entry for each (`activitytest` checks none is missing): what
+it's called, whether it just stops (`quiet`) or is failed with its `cancelText`, whether Backspace does
+it, and what to add while a bet is on it (a stake is lost).
+
 ### Pool, dancing and the lowrider contest
 
 - **Pool** (`POOL2`, at the bars' tables): wager $50-$1000 and play 8-ball against the CPU with

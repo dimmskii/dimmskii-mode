@@ -9,5 +9,7 @@
     <script src="client.lua" type="client" />
     <script src="props.lua" type="client" />
     <script src="help.lua" type="server" />
+    <export function="getDoing" type="server" /> <!-- /leave (vana-controls) -->
+    <export function="leaveDoing" type="server" />
     <export function="getHelpPages" type="server" />
 </meta>

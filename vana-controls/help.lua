@@ -16,7 +16,7 @@ Bound to F and Enter; a third or a pad button can be added in Settings > Binds (
       see = { "controls", "interact" } },
     { name = "interact", usage = "/interact", summary = "Pick something with the cursor, or type a command (F1)",
       text = [[Opens the cursor and a command box at the bottom.
-  Point at a car, a person or a player: it glows. Click it for its menu (the arrow keys and Enter work too).
+  Point at a car, a person, a player or yourself: it glows. Click it for its menu (the arrow keys and Enter work too).
   An entry that needs more (an amount) puts its command in the box: type the rest, Enter.
   Typing offers matching commands: Enter takes the highlighted one, Tab completes it.
   Escape closes the menu, then the box; F1 again closes it.]],
@@ -26,6 +26,11 @@ Bound to F and Enter; a third or a pad button can be added in Settings > Binds (
   HUD > Map: the blip size on the map (F11).
   HUD > Minimap: the radar's rotation, blip size, and how far away nearby icons (shops, gas stations) show.]],
       see = { "controls", "map" } },
+    { name = "leave", aliases = { "stopactivity", "leaveactivity" }, usage = "/leave", summary = "Stop what you're doing",
+      text = [[Ends whatever you're in the middle of: dancing, a game, a workout, a race, a job, a date. Also in /interact: click yourself (or the car you're driving).
+
+At a machine, a table, the dance floor or the shooting range, Backspace does it too. A job or race given up counts as failed, and a bet on it is lost.]],
+      see = { "interact", "activities" } },
     { name = "givemoney", aliases = { "pay" }, usage = "/givemoney <amount> [player or #id]", summary = "Give cash to a player beside you",
       text = [[Hands the amount to the player you name, or the one you're looking at. They must be within 4 m and in sight. Both of you are saved at once.]],
       see = { "controls" } },

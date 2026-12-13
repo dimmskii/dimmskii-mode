@@ -55,5 +55,7 @@
     <script src="games/dance.lua" type="server" />
     <script src="games/dance_client.lua" type="client" />
     <script src="help.lua" type="server" />
+    <export function="getDoing" type="server" /> <!-- /leave (vana-controls): what the player is in the middle of, and ending it -->
+    <export function="leaveDoing" type="server" />
     <export function="getHelpPages" type="server" />
 </meta>

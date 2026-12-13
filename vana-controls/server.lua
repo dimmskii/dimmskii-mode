@@ -5,6 +5,8 @@
 --     label = "Turn the engine on" (the /interact menu entry) or labelBy = "fn" (fn(name, player, target)),
 --     usage = "<amount> [player]", summary = "one line for /help",
 --     targets = { "vehicle", "player", "ped", "marker" } (none: no target),
+--     self = true (no target: something the player does themselves; listed in the menu on clicking
+--     yourself, or the vehicle you sit in),
 --     inside = true (the vehicle the player sits in is the target, wherever they look),
 --     reach = 5 (metres), right = "an ACL right the player needs",
 --     params = { { name, "number" | "string" | "target", required }, ... },
@@ -290,9 +292,13 @@ addEvent("vana-controls:menu", true)
 addEventHandler("vana-controls:menu", resourceRoot, function(target)
     if not isElement(target) then return end
     local items = {}
+    local yourself = target == client or getPedOccupiedVehicle(client) == target
     for _, def in ipairs(listed) do
         local entry = actions[def.name]
-        if def.targets and allowed(client, def) and takes(entry, client, target) and gate(client, def, target, { [target] = true }) then
+        local fits
+        if def.self then fits = yourself and allowed(client, def)
+        else fits = def.targets and allowed(client, def) and takes(entry, client, target) and gate(client, def, target, { [target] = true }) end
+        if fits then
             local shown = true
             if def.available then
                 local ok, yes = callback(entry, "available", client, target)
@@ -336,7 +342,7 @@ addCommandHandler("controlstest", function(source)
     local names = {}
     for _, def in ipairs(listed) do names[#names + 1] = def.name end
     outputServerLog("[controlstest] actions: " .. table.concat(names, ", "))
-    for _, need in ipairs({ "givemoney", "engine", "lights", "lock", "doorfrontleft", "trunk", "buyfood", "buyweapons" }) do
+    for _, need in ipairs({ "givemoney", "engine", "lights", "lock", "doorfrontleft", "trunk", "buyfood", "buyweapons", "leave" }) do
         check("has /" .. need, actions[need] ~= nil)
     end
     if actions.givemoney then

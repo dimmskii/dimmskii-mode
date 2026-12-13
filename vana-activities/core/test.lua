@@ -20,3 +20,8 @@ addCommandHandler("activitytest", function(source)
     end
     outputServerLog("[activitytest] " .. (allOk and "PASS" or "FAIL"))
 end)
+
+Activity.test("leaving", function()
+    local missing, count = Activity.withoutLeave()
+    return #missing == 0, #missing == 0 and ("%d activities can be left"):format(count) or "no leave entry: " .. table.concat(missing, ", ")
+end)

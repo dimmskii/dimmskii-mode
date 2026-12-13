@@ -101,6 +101,7 @@ us in the same place instead.
 | Action | Target | Who | Does |
 | --- | --- | --- | --- |
 | `/givemoney <amount> [player]` (`/pay`) | a player, 4 m | anyone | Moves the cash, saves both, tells both |
+| `/leave` (`/stopactivity`, `/leaveactivity`) | yourself | anyone | Ends what you're in the middle of (below) |
 | `/engine` | your vehicle | its driver | Engine off or on (not with an empty tank) |
 | `/lights` | your vehicle | its driver | On, off, automatic (the game's: night, tunnels), in turn |
 | `/radionext`, `/radioprevious` | your vehicle | its driver | Next or previous station, then off (bound to the radio keys) |
@@ -112,6 +113,21 @@ A shop point's action is its kind's unless its map element names another (`actio
 in `[data]/vana-data-shops/shops.map`, editable in the Map Editor); the target is that shop's keeper.
 Walking onto a shop counter runs its action at once, as vanilla's counters open their menu.
 
+### Leaving what you're doing
+
+One action, `/leave`, ends whatever keeps a player busy, named for what it is ("Stop dancing", "Give up
+the race", "Get off the treadmill"). It's a `self` action: in `/interact`, click yourself, or the
+vehicle you sit in. (Not `/stop`: that's MTA's own, for resources.) Any resource joins in by
+exporting two functions, asked each time, so nothing is reported or cleared:
+
+- `getDoing(player)`: what leaving it is called, or false when the player isn't busy with it.
+- `leaveDoing(player)`: ends it; the message to show (or nil), or false and why.
+
+vana-activities and vana-gym do. How each activity ends is in `vana-activities/config/activities.lua`
+(`leave`): games just stop, jobs and races count as given up. Dancing, the lowrider contest and the
+shooting range also leave on Backspace, as the casino, pool, arcade and gym do; the line at the bottom
+says so. A vehicle job still ends on its own key too.
+
 ## /interact
 
 The cursor comes up and a command box opens at the bottom of the screen (an invisible MTA edit box
@@ -120,6 +136,7 @@ takes the keys, with binds off while it has them; we draw it).
 - **Picking:** what the cursor points at (a ray from the camera through it, `processLineOfSight`)
   glows: a tint shader on its textures (`highlight.fx`) and a green arrow above it. Its name and `#id`
   show by the cursor. Clicking it asks the server for its menu (the actions that take it now, past the gate).
+- **Yourself** can be picked too (not in first person, or in a vehicle: click that): the `self` actions.
 - **The menu:** next to the click. Click, or arrows and Enter. An entry that needs more (an amount)
   fills the box with its command for that target, so typing the rest and Enter runs it.
 - **Typing:** suggestions from the actions and every documented command the player may use

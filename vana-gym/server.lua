@@ -103,6 +103,16 @@ end)
 addEvent("vana-gym:stop", true)
 addEventHandler("vana-gym:stop", resourceRoot, function() stop(client) end)
 
+-- vana-controls' /leave.
+function getDoing(player)
+    local s = sessions[player]
+    if not s or s.leaving then return false end
+    local name = Gym.machines[s.kind].name:lower()
+    return s.kind == "mat" and "Put the dumbbells down" or "Get off the " .. name
+end
+
+function leaveDoing(player) stop(player) end
+
 
 addEventHandler("onResourceStart", resourceRoot, function()
     for index, machine in ipairs(GymEquipment) do

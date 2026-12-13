@@ -12,6 +12,7 @@ local suggest = { list = {}, selected = 1, rows = {} }
 local documented = {} -- { name, usage, summary } from vana-help
 local shader, arrow, shaded
 local previousMode
+local hadControls = true -- the controls were on when it opened (dancing has them off: left so on closing)
 
 local TARGETS = { vehicle = true, ped = true, player = true }
 local GLOW = { 60, 255, 120 }
@@ -27,6 +28,8 @@ local function nameOf(e)
         local names = res and getResourceState(res) == "running" and getElementData(getResourceRootElement(res), "vana:vehicleNames")
         n = type(names) == "table" and names[getElementModel(e)] or getVehicleName(e) or "Vehicle"
         if getPedOccupiedVehicle(localPlayer) == e then n = n .. " (yours)" end
+    elseif e == localPlayer then
+        return "You"
     elseif kind == "player" then
         n = getPlayerName(e):gsub("#%x%x%x%x%x%x", "")
     else
@@ -107,7 +110,7 @@ local function close()
     if edit then destroyElement(edit) edit = nil end
     guiSetInputMode(previousMode or "allow_binds")
     MenuInput.cursor(false)
-    toggleAllControls(true, true, false)
+    if hadControls then toggleAllControls(true, true, false) end
 end
 
 local function openMode()
@@ -121,6 +124,7 @@ local function openMode()
     previousMode = guiGetInputMode()
     guiSetInputMode("no_binds_when_editing")
     MenuInput.cursor(true)
+    hadControls = isControlEnabled("forwards")
     toggleAllControls(false, true, false)
     guiBringToFront(edit)
     guiFocus(edit)
@@ -268,11 +272,17 @@ end)
 addEventHandler("onClientPlayerWasted", localPlayer, close)
 addEventHandler("onClientResourceStop", resourceRoot, close)
 
--- What the cursor points at, through the world (the player's own body doesn't count).
+-- What the cursor points at, through the world: yourself too (what you can stop doing), unless the
+-- camera is in your own head.
 local function underCursor(ax, ay)
     local cx, cy, cz = getCameraMatrix()
     local wx, wy, wz = getWorldFromScreenPosition(ax, ay, 60)
     if not wx then return end
+    local px, py, pz = getElementPosition(localPlayer)
+    if not getPedOccupiedVehicle(localPlayer) and getDistanceBetweenPoints3D(cx, cy, cz, px, py, pz) > 1.2 then
+        local own, _, _, _, element = processLineOfSight(cx, cy, cz, wx, wy, wz, true, true, true, true, false, false, false, false)
+        if own and element == localPlayer then return localPlayer end
+    end
     local hit, _, _, _, element = processLineOfSight(cx, cy, cz, wx, wy, wz, true, true, true, true, false, false, false, false, localPlayer)
     if hit and isElement(element) and TARGETS[getElementType(element)] then return element end
 end
@@ -316,7 +326,7 @@ addEventHandler("onClientRender", root, function()
         if not menu.items then
             dxDrawText("...", x + sx(12), y + h * 1.2, x + w, y + h * 2.2, tocolor(190, 190, 190), sx(1.05), "default-bold", "left", "center")
         elseif #items == 0 then
-            dxDrawText("Nothing to do here.", x + sx(12), y + h * 1.2, x + w, y + h * 2.2, tocolor(190, 190, 190), sx(1.05), "default-bold", "left", "center")
+            dxDrawText(menu.target == localPlayer and "You're not in the middle of anything." or "Nothing to do here.", x + sx(12), y + h * 1.2, x + w, y + h * 2.2, tocolor(190, 190, 190), sx(1.05), "default-bold", "left", "center")
         end
         for i, item in ipairs(items) do
             row(menu.rows, i, x, y + h * (i + 0.2), w, h, item.label, item.needsInput and "..." or nil, i == menu.selected and not text():match("%S"))

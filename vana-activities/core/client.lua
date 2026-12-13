@@ -204,6 +204,35 @@ bindKey("sub_mission", "down", function()
     triggerServerEvent("vana-activities:submission", resourceRoot)
 end)
 
+-- Backspace leaves the ones that hold you in place and have no keys of their own for it (the casino,
+-- pool and arcade do); a line at the bottom says so. The rest: /leave, told once.
+local function leaveRule() return current and ActivityConfig.leave[current] end
+
+addEventHandler("onClientKey", root, function(key, down)
+    local rule = down and key == "backspace" and leaveRule()
+    if not rule or not rule.backspace or isCursorShowing() or isChatBoxInputActive() or isConsoleActive() or isMainMenuActive() then return end
+    cancelEvent()
+    executeCommandHandler("leave")
+end)
+
+addEventHandler("onClientRender", root, function()
+    local rule = leaveRule()
+    if not rule or not rule.backspace then return end
+    local w, h = guiGetScreenSize()
+    dxDrawText("Backspace: " .. rule.label:lower() .. (rule.stake or ""), 0, h * 0.94, w, h * 0.975, tocolor(200, 200, 200), h / 720, "default-bold", "center", "center")
+end)
+
+local toldLeaving = false
+addEventHandler("vana-activities:session", resourceRoot, function(name)
+    local rule = name and ActivityConfig.leave[name]
+    if not rule or rule.quiet or toldLeaving then return end
+    setTimer(function()
+        if current ~= name or toldLeaving then return end
+        toldLeaving = true
+        exports["vana-controls"]:status("To give up: /leave, or click yourself in /interact.")
+    end, 15000, 1)
+end)
+
 function Hud.activity()
     return current
 end

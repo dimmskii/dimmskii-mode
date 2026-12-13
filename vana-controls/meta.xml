@@ -22,6 +22,9 @@
     <export function="getHelpPages" type="server" />
     <export function="getActions" type="server" />
     <export function="runAction" type="server" />
+    <export function="leaveLabel" type="server" />
+    <export function="leaveAvailable" type="server" />
+    <export function="leaveAction" type="server" />
     <export function="addPrompt" type="server" />
     <export function="status" type="server" />
     <export function="status" type="client" />

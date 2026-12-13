@@ -85,6 +85,32 @@ function Session:fail(textKey, ...)
     self:stop("failed")
 end
 
+-- Leaving early (vana-controls' /leave asks and calls these; config/activities.lua says how each ends).
+function getDoing(player)
+    local session = sessions[player]
+    if not session then return false end
+    local rule = ActivityConfig.leave[session.name] or {}
+    local staked = session.data.stake or session.data.wager
+    return (rule.label or "Leave the activity") .. (staked and rule.stake or "")
+end
+
+function leaveDoing(player)
+    local session = sessions[player]
+    if not session then return false, "You're not in the middle of anything." end
+    local rule = ActivityConfig.leave[session.name] or {}
+    if rule.quiet then session:stop("left") else session:fail(session.def.cancelText) end
+end
+
+-- For activitytest: the activities with no leave entry, and how many there are.
+function Activity.withoutLeave()
+    local missing, count = {}, 0
+    for name in pairs(defs) do
+        count = count + 1
+        if not ActivityConfig.leave[name] then missing[#missing + 1] = name end
+    end
+    return missing, count
+end
+
 -- Owned elements (destroyed with the session).
 function Session:own(element)
     if element then self.owned[#self.owned + 1] = element end
