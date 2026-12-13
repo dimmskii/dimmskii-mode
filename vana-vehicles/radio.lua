@@ -14,7 +14,10 @@ function assignRadio(vehicle, driverModel)
     if not isElement(vehicle) or getElementData(vehicle, "vana:radio") ~= false and getElementData(vehicle, "vana:radio") ~= nil then
         return false
     end
-    local info = VehicleRadio[getElementModel(vehicle)]
+    -- An added model (vana-cars) has its vanilla parent's radio, as it has the parent's everything else.
+    local model = getElementModel(vehicle)
+    local info = VehicleRadio[model]
+    if not info and model > 611 then info = VehicleRadio[call("vana-cars", "getParent", model) or model] end
     if not info or info[1] ~= "civilian" then return false end
     local station = info[2]
     if driverModel then

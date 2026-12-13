@@ -68,7 +68,7 @@ VehicleConfig = {
 
     -- Performance parts (ours; performance.lua): sold at the mod garages next to vanilla's parts, kept
     -- with the car (`vana:tune`: category -> level). A level's `mul` scales the model's own handling
-    -- (getOriginalHandling), so every car stays itself, only better; `set` replaces a value. Levels in
+    -- (getModelHandling: an added model's own), so every car stays itself, only better; `set` replaces a value. Levels in
     -- a category replace each other; categories stack (mass from armour and the lightweight kit
     -- multiply).
     performance = {

@@ -59,7 +59,7 @@ local function snapshot(vehicle)
     end
     for i = 0, 3 do s.lights[i + 1] = getVehicleLightState(vehicle, i) end
     -- Only handling that differs from the model's (tuning, scripts).
-    local original = getOriginalHandling(s.model)
+    local original = getModelHandling(s.model) -- an added model's own (vana-cars), not its parent's
     for key, value in pairs(getVehicleHandling(vehicle)) do
         if type(value) ~= "table" and value ~= original[key] then s.handling[key] = value end
     end

@@ -33,6 +33,7 @@ Start here:
 | [docs/encounters.md](docs/encounters.md) | Creatures and NPCs you may run into at their spots (Bigfoot) |
 | [docs/wildlife.md](docs/wildlife.md) | Animals in the countryside (Myths Maker's animal pack): spawners, models |
 | [docs/libraries.md](docs/libraries.md) | Shared code as services and their exports: `vana-lib` (map data, game files, textures), `vana-text`, `vana-core`, `vana-controls` |
+| [docs/todo.md](docs/todo.md) | Dev notes: decided directions not built yet |
 | [docs/debug.md](docs/debug.md) | Debug switches (`/vanadebug`): per-resource checks by topic, the stuck-ped detector, players' errors in the server log |
 | [docs/credits.md](docs/credits.md) | Third-party mods we use (authors, sources, terms) and how mod content is handled |
 

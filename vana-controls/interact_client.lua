@@ -22,7 +22,10 @@ local function nameOf(e)
     local kind = getElementType(e)
     local n
     if kind == "vehicle" then
-        n = getVehicleName(e) or "Vehicle"
+        -- The name players read (vana-vehicles' names.lua: an added model's own, not its parent's).
+        local res = getResourceFromName("vana-vehicles")
+        local names = res and getResourceState(res) == "running" and getElementData(getResourceRootElement(res), "vana:vehicleNames")
+        n = type(names) == "table" and names[getElementModel(e)] or getVehicleName(e) or "Vehicle"
         if getPedOccupiedVehicle(localPlayer) == e then n = n .. " (yours)" end
     elseif kind == "player" then
         n = getPlayerName(e):gsub("#%x%x%x%x%x%x", "")

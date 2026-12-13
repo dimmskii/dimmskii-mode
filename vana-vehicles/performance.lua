@@ -1,7 +1,9 @@
 -- Performance parts (config/vehicles.lua `performance`): a car's tune is element data `vana:tune`
 -- (category -> level, synced: the turbo's whine is played by clients), kept with the car like its
--- colours. Its handling is always worked out from the model's original handling with the tune's
--- levels on top, so levels never compound and a rebalanced config applies to every car.
+-- colours. Its handling is always worked out from the model's handling with the tune's levels on top,
+-- so levels never compound and a rebalanced config applies to every car. The model's handling is
+-- getModelHandling's: an added model's own (vana-cars sets it), not its vanilla parent's, which
+-- getOriginalHandling would give (a fast added car tuned dropped back to its parent's speed).
 local P = VehicleConfig.performance
 local touched = {} -- every handling property any level changes
 for _, cat in pairs(P.categories) do
@@ -24,7 +26,7 @@ end
 -- The handling the tune gives this car: the original values of everything any level touches, then
 -- each level's multipliers and settings.
 local function applyTune(vehicle, tune)
-    local original = getOriginalHandling(getElementModel(vehicle))
+    local original = getModelHandling(getElementModel(vehicle))
     if not original then return end
     local values = {}
     for prop in pairs(touched) do values[prop] = original[prop] end
@@ -80,7 +82,7 @@ end
 addCommandHandler("performancetest", function(source)
     if getElementType(source) ~= "console" then return end
     local v = createVehicle(411, 0, 0, -60)
-    local original = getOriginalHandling(411)
+    local original = getModelHandling(411)
     setTuneTable(v, { engine = 3, turbo = 1, brakes = 2, drivetrain = 1, armour = 2, lightweight = 1 })
     local h = getVehicleHandling(v)
     local accel = original.engineAcceleration * 1.32 * 1.25
@@ -95,5 +97,25 @@ addCommandHandler("performancetest", function(source)
         end
     end
     destroyElement(v)
+    -- An added model (vana-cars) tunes from its own handling, not its vanilla parent's: stage 1
+    -- engine raises its own acceleration, and stock gives it back.
+    local cars = getResourceFromName("vana-cars")
+    local added = cars and getResourceState(cars) == "running" and (exports["vana-cars"]:getAddedVehicles() or {})[1]
+    if added then
+        local own, parent = getModelHandling(added.model), getOriginalHandling(added.parent)
+        local car = createVehicle(added.model, 0, 0, -60)
+        if car and own then
+            setTuneTable(car, { engine = 1 })
+            local tuned = getVehicleHandling(car).engineAcceleration
+            setTuneTable(car, {})
+            local stock = getVehicleHandling(car).engineAcceleration
+            local fine = tuned > own.engineAcceleration and math.abs(stock - own.engineAcceleration) < 1e-4
+            outputServerLog(("[performancetest] added %s (%d on %d): own acceleration %.2f (parent's %.2f), engine 1 %.2f, stock %.2f: %s")
+                :format(added.name, added.model, added.parent, own.engineAcceleration, parent and parent.engineAcceleration or -1, tuned, stock,
+                fine and "ok" or "FAIL"))
+            ok = ok and fine
+            destroyElement(car)
+        end
+    end
     outputServerLog("[performancetest] " .. (ok and "PASS" or "FAIL"))
 end)

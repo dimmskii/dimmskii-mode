@@ -36,6 +36,10 @@ higher-resolution set, as the pack does.
 
 ## Where they appear
 
+- **Their names:** the vehicle name text on getting in, and `/interact`, say the added model's own
+  name, not its parent's ([vehicles.md](vehicles.md), Names).
+- **Their handling** is theirs through tuning too: performance parts build on it, not the parent's.
+
 - **Traffic and parked cars:** vana-population adds each to the car groups the pack puts it in
   (`groups`, the popcycle groups of `cargrp.dat`: taxis with workers, business people, park and
   beach folk; delivery vans with workers; beaters with the poor), whenever vana-cars (re)starts.
@@ -103,7 +107,6 @@ reuses a vanilla label (Taxi, Ambulance, Securicar, Ranger...).
 
 - **In game:** every model as it looks (and a check for real-world branding on each), siren
   positions, handling, the HD shared textures.
-- **Names in the game's own HUD** (entering a vehicle shows its parent's name).
 - **The Flame Jester:** a paintjob TXD, which the game applies to the car's remap materials from
   its paintjob slots, not the model's TXD; needs its own handling.
 - **Tuning parts and paintjobs** the pack gives some cars (bumpers, spoilers, paintjob TXDs).

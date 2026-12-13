@@ -2,6 +2,7 @@
     <info author="ProjectVana" name="Vana vehicles" description="Vehicle registry and persistence, fuel, radio stations per car" version="0.1.0" type="script" />
     <include resource="vana-lib" />
     <include resource="vana-controls" />
+    <include resource="vana-text" />
     <script src="config/vehicles.lua" type="shared" />
     <script src="config/radio.lua" type="shared" />
     <script src="config/dashboards.lua" type="shared" />
@@ -12,10 +13,12 @@
     <script src="performance.lua" type="server" />
     <script src="actions.lua" type="server" />
     <script src="spawn.lua" type="server" />
+    <script src="names.lua" type="server" />
     <script src="client.lua" type="client" />
     <script src="dashboard_client.lua" type="client" />
     <script src="turbo_client.lua" type="client" />
     <script src="pumps_client.lua" type="client" />
+    <script src="name_client.lua" type="client" />
     <file src="icons/radar_gasstn.png" /> <!-- ours (vanilla has no fuel icon); the .pdn next to each is its Paint.NET source -->
     <file src="mods/gasoline/gasoline.txd" />
     <export function="isKept" type="server" />
@@ -29,6 +32,7 @@
     <export function="getVehicleFuel" type="server" />
     <export function="setVehicleFuel" type="server" />
     <script src="help.lua" type="server" />
+    <export function="getVehicleDisplayName" type="server" />
     <export function="getHelpPages" type="server" />
     <export function="getActions" type="server" /> <!-- vana-controls' actions; it calls these back by name: -->
     <export function="vehicleActionAccepts" type="server" />

@@ -44,7 +44,7 @@ function tuneRandomly(vehicle)
     if not isElement(vehicle) or getElementType(vehicle) ~= "vehicle" then return false end
     dressAdded(vehicle)
     local model = getElementModel(vehicle)
-    local handling = getOriginalHandling(model)
+    local handling = getModelHandling(model)
     if handling and handling.handlingFlags and math.floor(handling.handlingFlags / 0x10000) % 2 == 1 and math.random() < T.hydraulicGeom then
         addVehicleUpgrade(vehicle, 1087)
     end

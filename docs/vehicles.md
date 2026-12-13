@@ -90,13 +90,29 @@ gauge above the radar stands in.
   were measured on the textures, as the mod's formulas don't fit this dial; checked by rendering the
   dial offline at 0, 60, 140 and 260 km/h, but still to confirm in game.
 
+## Names (`names.lua`, `name_client.lua`)
+
+The game names a car after the model it builds it from, so an added model said its vanilla parent's
+name ("Admiral"). Ours: the server works out every model's name and publishes it on vana-vehicles'
+root (`vana:vehicleNames`, model -> name; `getVehicleDisplayName(vehicleOrModel)` on the server):
+vanilla models as the game names them (`vehicles.ide`'s game name in `american.gxt`: "Police", not
+MTA's "Police LS"), added ones by their label's game text, else their `display`. Rebuilt when
+vana-cars or vana-text restarts.
+
+The vehicle name text is ours too: GTA's is hidden (`vehicle_name`) and the client draws the name as
+`CHud::DrawVehicleName` does, through SA:O's native text (`drawText`: the game's menu font, HUD green,
+right-aligned at script 608, 344), fading in 1 s, shown 3 s, fading out 1 s, a new name fading the
+old one out first; on getting into any seat, gone on getting out. `/interact` names cars from the
+same table. `nametest` (console) checks it.
+
 ## Radio
 
 - **Station per car** (`vana:radio`: a `vana-radio` station ID, 1 Playback FM .. 11 WCTR, 0 off),
   first picked as vanilla (`CPed::SetRadioStation`): one of the driver's two favourites from
   `peds.ide`, else the model's default (engine vehicle audio settings, via gta-reversed). Police and
-  other emergency vehicles, and vehicles without a radio, get no station. The station is persisted
-  with the car.
+  other emergency vehicles, and vehicles without a radio, get no station; an added model (vana-cars)
+  has its vanilla parent's radio. The station is persisted with the car. (Planned: the radio and
+  sirens as server actions, [todo.md](todo.md).)
 - **Playing it, switching and the outside radio** are `vana-radio`'s: see [radio.md](radio.md).
 
 ## Performance parts (`performance.lua`)
@@ -104,8 +120,10 @@ gauge above the radar stands in.
 Ours, sold at the mod garages after the vanilla parts (any car the garages take). A car's tune is
 element data `vana:tune` (category -> level, synced), kept with it like its colours (snapshot
 `tune`, also for a car saved mid-visit to a garage). Its handling is always worked out from the
-model's original handling (`getOriginalHandling`) with the levels' multipliers on top, so levels
-never compound and a rebalanced config reaches every car.
+model's handling (`getModelHandling`) with the levels' multipliers on top, so levels never compound
+and a rebalanced config reaches every car. For an added model that is its own handling (vana-cars
+sets it), not its vanilla parent's, which `getOriginalHandling` gives: built from that, a fast added
+car got slower with every part.
 
 | Category | Levels (price) | Scales the car's own |
 | --- | --- | --- |
@@ -179,12 +197,16 @@ Traffic, parked cars and random-event cars get parts as they're made (`tuneRando
 - `vehicletest` (console): snapshot/rebuild round trip, list rules (size, most recent first,
   re-entering, release), persistence in the database, rebuilding a destroyed kept car, fuel bands
   and radio picks.
+- `performancetest` (console): a tuned car's handling and stock again, and an added model tuning
+  from its own handling.
 - `vehicletest keep`, then restart (or stop and start) `vana-vehicles`, then `vehicletest check`:
   one kept car survives the restart exactly.
 
 ## Not yet verified in game
 
 - The fuel gauge's position at other resolutions; the refuel hold at each pump.
+- The vehicle name text: its exact size and place against vanilla's (scaleY 3.0 is the script
+  equivalent of the HUD's 1.5), and that SA:O takes `width = 0` for right-aligned text.
 
 ## Not yet done / known gaps
 
