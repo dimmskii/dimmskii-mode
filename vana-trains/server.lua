@@ -60,8 +60,14 @@ local function playerAboard(l)
     return false
 end
 
+-- setTrainTrack and getDefaultTrack exist only in custom builds (MTA's CLuaShared::CustomTrainTracks:
+-- work in progress upstream); release servers, the official SA:O ones included, don't have them. There a
+-- train stays on the track the game put it on when it was made, the one nearest its spot: ours, as it's
+-- made at its rail point (materialize), so the position along it is all we set.
+local canSetTrack = type(setTrainTrack) == "function" and type(getDefaultTrack) == "function"
+
 local function railPlace(vehicle, track, s, forward)
-    setTrainTrack(vehicle, getDefaultTrack(track))
+    if canSetTrack then setTrainTrack(vehicle, getDefaultTrack(track)) end
     setTrainPosition(vehicle, s)
     setTrainDirection(vehicle, forward == clockwiseGrows)
 end
