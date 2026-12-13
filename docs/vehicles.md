@@ -132,7 +132,8 @@ car got slower with every part.
 | Brakes | sport ($2000), race with ABS ($5000) | braking x1.2 / x1.4 |
 | Suspension | sport ($3000), race ($7000) | stiffness, damping, anti-dive; race also steering lock x1.05 |
 | Tyres | sport ($2500), race ($6000) | grip x1.08 / 1.16, sliding grip x1.04 / 1.08 |
-| Armour | armour ($8000), heavy ($18000) | damage taken x0.7 / 0.45, weight x1.05 / 1.12 |
+| Armour | armour ($8000), heavy ($18000), military grade ($45000) | crash damage x0.7 / 0.45 / 0.12, the same share of gunfire gets through, weight x1.05 / 1.12 / 1.2 |
+| Tyre armour | armoured ($4000), heavy ($10000), military grade ($25000) | each tyre takes 3 / 8 hits before it bursts; military grade never bursts |
 | Lightweight | kit ($7000) | weight x0.88, turn mass x0.9, drag x0.95 |
 | Drivetrain | AWD conversion ($9000) | all-wheel drive |
 
@@ -147,6 +148,11 @@ car got slower with every part.
   car a ped drives (traffic's autopilot sets no controls to read) only drops to 45% between
   speed-ups, so traffic keeps its whine. `/turbosound <bank> <sound>` auditions another, `off`
   silences it (per player). The game's own engine sound is untouched.
+- **Gunfire and tyres** (`armour_client.lua`) are beyond handling: `collisionDamageMultiplier` is crashes
+  only. Of the shots that hit an armoured car, each client lets its level's share through, counted out
+  evenly, and cancels the rest (guns only: explosions and fire hurt as ever). Armoured tyres never burst
+  by the game's own rule: the shooter's client reports the hit, the server counts and flattens the tyre
+  when its armour gives out, so everyone sees the same one go. New tyre armour starts the count over.
 - **Traffic:** tuned street racers also roll performance parts (engine 1-2, a turbo now and then,
   tyres, brakes).
 - `performancetest` (console): a car tuned fully and back gets exactly its model's handling again.
@@ -206,6 +212,7 @@ Traffic, parked cars and random-event cars get parts as they're made (`tuneRando
 
 ## Not yet verified in game
 
+- Armour against gunfire, and armoured tyres taking their hits (with another player shooting, too).
 - The fuel gauge's position at other resolutions; the refuel hold at each pump.
 - The vehicle name text: its exact size and place against vanilla's (scaleY 3.0 is the script
   equivalent of the HUD's 1.5), and that SA:O takes `width = 0` for right-aligned text.

@@ -17,6 +17,7 @@
     <script src="client.lua" type="client" />
     <script src="dashboard_client.lua" type="client" />
     <script src="turbo_client.lua" type="client" />
+    <script src="armour_client.lua" type="client" />
     <script src="pumps_client.lua" type="client" />
     <script src="name_client.lua" type="client" />
     <file src="icons/radar_gasstn.png" /> <!-- ours (vanilla has no fuel icon); the .pdn next to each is its Paint.NET source -->

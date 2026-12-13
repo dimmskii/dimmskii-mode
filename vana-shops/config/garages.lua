@@ -27,6 +27,15 @@ GarageConfig = {
     -- Ours: every vehicle MTA can upgrade gets in, at any garage (vanilla turns away aircraft, boats,
     -- big and emergency vehicles, sends lowriders to Loco Low Co. and street racers to Wheel Arch
     -- Angels). Each garage shows its whole stock; parts the vehicle can't take are greyed out.
+    -- The menu's submenus, in order, each the categories it holds by their names: a vanilla upgrade slot
+    -- or one of vana-vehicles' performance categories. Slots named in none go in the first (body). A
+    -- submenu holding a single category opens straight into it.
+    menus = {
+        { name = "Body" },
+        { name = "Wheels", categories = { "Wheels" } },
+        { name = "Performance", categories = { "Engine", "Turbo", "Nitro", "Brakes", "Suspension", "Hydraulics", "Tyres", "Armour",
+            "Tyre armour", "Lightweight", "Drivetrain" } },
+    },
     vehicleTypes = { Automobile = true, ["Monster Truck"] = true, Quad = true },
 
     -- Ours: sold at every garage on top of its own stock, as MTA fits them to any car: all wheels,

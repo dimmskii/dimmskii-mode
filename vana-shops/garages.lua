@@ -160,7 +160,20 @@ local function menuFor(s)
         end
         categories[#categories + 1] = { name = cat.name, items = items, performance = true }
     end
-    return { title = s.garage.name, categories = categories, palette = CarPalette, paintPrice = G.paintPrice,
+    -- Which submenu each is in (config/garages.lua `menus`), and in what order; Repair is in none.
+    local place = {}
+    for m, menu in ipairs(G.menus) do
+        for i, name in ipairs(menu.categories or {}) do place[name] = { m, i } end
+    end
+    local order = {}
+    for i, c in ipairs(categories) do
+        local at = c.name ~= "Repair" and (place[c.name] or { c.performance and #G.menus or 1, 100 }) or { 0, 0 }
+        c.menu, order[c] = at[1], at[1] * 100000 + at[2] * 100 + i
+    end
+    table.sort(categories, function(a, b) return order[a] < order[b] end)
+    local menus = {}
+    for m, menu in ipairs(G.menus) do menus[m] = menu.name end
+    return { title = s.garage.name, categories = categories, menus = menus, palette = CarPalette, paintPrice = G.paintPrice,
              paintjobs = paintjobsOf(getElementModel(s.vehicle)), paintjob = s.base.paintjob,
              colours = s.base.colours }
 end
@@ -428,7 +441,15 @@ addCommandHandler("garagetest", function(source)
     local s = { garage = G.garages[4], vehicle = car, base = stateOf(car) }
     local m = menuFor(s)
     local fit, total = 0, 0
-    for _, c in ipairs(m.categories) do for _, item in ipairs(c.items) do total = total + 1 if item.fits then fit = fit + 1 end end end
+    local inMenu = {}
+    for _, c in ipairs(m.categories) do
+        for _, item in ipairs(c.items) do total = total + 1 if item.fits then fit = fit + 1 end end
+        if c.menu > 0 then inMenu[c.menu] = (inMenu[c.menu] and inMenu[c.menu] .. ", " or "") .. c.name end
+    end
+    -- Every performance category is in its submenu, and Wheels alone in its own.
+    local menusOk = inMenu[2] == "Wheels"
+    for _, c in ipairs(m.categories) do if c.performance and c.menu ~= 3 then menusOk = false end end
+    for i, name in ipairs(m.menus) do outputServerLog(("[garagetest] %s: %s"):format(name, inMenu[i] or "nothing")) end
     local copFits = 0
     for _, id in ipairs(getVehicleCompatibleUpgrades(cop)) do if id == 1087 or id == 1010 or id == 1025 then copFits = copFits + 1 end end
     -- Spoilers only where the model has somewhere to put one: a Sentinel takes the Win, a police car none.
@@ -440,5 +461,5 @@ addCommandHandler("garagetest", function(source)
     outputServerLog(("[garagetest] stock: %s; unresolved: %s"):format(table.concat(counts, ", "), #missing == 0 and "none" or table.concat(missing, " ")))
     outputServerLog(("[garagetest] Blade at Loco Low Co.: %d categories, %d of %d items fit, %d paintjobs; police car takes hydraulics, nitro, wheels: %s; spoilers by model: %s")
         :format(#m.categories, fit, total, m.paintjobs, copFits == 3 and "yes" or "no", spoilersOk and "yes" or "no"))
-    outputServerLog("[garagetest] " .. ((#missing == 0 and fit > 0 and copFits == 3 and spoilersOk) and "PASS" or "FAIL"))
+    outputServerLog("[garagetest] " .. ((#missing == 0 and fit > 0 and copFits == 3 and spoilersOk and menusOk) and "PASS" or "FAIL"))
 end)

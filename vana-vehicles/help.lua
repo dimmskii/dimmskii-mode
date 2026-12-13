@@ -14,7 +14,9 @@ HelpPages = {
       text = [[Opens that door, or closes it if it's open. Sitting in a car: only that car, and only your own seat's door; the hood and trunk are the driver's. On foot: the car you're beside and looking at, when it isn't locked. Rear doors only on cars with four seats or more; a door that's come off is gone.]],
       see = { "lock", "controls" } },
     { name = "performance", topic = true, summary = "Performance parts: engine stages, turbo, brakes, suspension...",
-      text = [[Sold at every mod garage after the vanilla parts, for any car: Engine stage 1-3, Turbo, Brakes (sport, race with ABS), Suspension (sport, race), Tyres (sport, race), Armour (armour, heavy), Lightweight kit, AWD conversion. Each one scales your car's own stats (torque, top speed, grip, braking, damage taken, weight...), so every car stays itself, only better. Levels in a category replace each other; categories stack.
+      text = [[Sold at every mod garage under Performance, for any car: Engine stage 1-3, Turbo, Brakes (sport, race with ABS), Suspension (sport, race), Tyres (sport, race), Armour (armour, heavy, military grade), Tyre armour (armoured, heavy, military grade), Lightweight kit, AWD conversion. Each one scales your car's own stats (torque, top speed, grip, braking, damage taken, weight...), so every car stays itself, only better. Levels in a category replace each other; categories stack.
+
+Armour cuts crash damage and the gunfire that gets through. Armoured tyres take 3 hits each before they burst, heavy ones 8; military grade tyres never burst.
 
 They stay with the car like its colours and parts. A turbo also whines on top of the engine, rising with speed and throttle (/turbosound off silences it for you).]],
       see = { "garages", "turbosound" } },

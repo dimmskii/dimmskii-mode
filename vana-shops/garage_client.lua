@@ -1,9 +1,11 @@
--- The mod garage menu, in the shop menu's style (vana-controls' menus): categories (upgrade slots, then
--- colours and paintjobs), their items (greyed out where this vehicle can't take them), and a colour grid
--- of its own. Arrow keys (or the pad, or the mouse) choose, Enter (or a click) buys, Backspace (or a
+-- The mod garage menu, in the shop menu's style (vana-controls' menus): submenus (Body, Wheels,
+-- Performance) of categories, their items (greyed out where this vehicle can't take them), colours,
+-- paintjobs, and a colour grid of its own. Arrow keys (or the pad, or the mouse) choose, Enter (or a click) buys, Backspace (or a
 -- right click) goes back or drives out. What's highlighted is tried on the car (the server does it);
 -- the camera frames the part of the car the category is about.
-local menu -- { data, level ("top", "items", "colours", "paintjobs", "grid"), category, slot, cell, previewed, rects, leaving }
+-- { data, level ("top", "group", "items", "colours", "paintjobs", "grid"), group (a submenu's number), category
+--   (its name), topRow, groupRow (the rows to go back to), slot, cell, previewed, rects, leaving }
+local menu
 local C = exports["vana-controls"]
 local list = C:createMenu{ x = 40, y = 120, width = 380, rows = 12, footer = "%money%" }
 local shown, selected = {}, 1 -- the entries shown now (with what each does), the highlighted one
@@ -22,22 +24,43 @@ local VIEW_OF = {
     Hood = "front", Vent = "front", ["Front Bullbars"] = "front", Headlights = "front", ["Front Bumper"] = "front",
     Spoiler = "rear", ["Rear Bullbars"] = "rear", Exhaust = "rear", ["Rear Bumper"] = "rear", Nitro = "rear",
     Sideskirt = "side", Wheels = "side", Hydraulics = "side", Roof = "top",
-    Repair = "default", Engine = "front", Turbo = "front", Brakes = "side", Suspension = "side", Tyres = "side", Drivetrain = "side",
+    Repair = "default", Engine = "front", Turbo = "front", Brakes = "side", Suspension = "side", Tyres = "side", Drivetrain = "side", ["Tyre armour"] = "side",
+    Body = "default", Performance = "front",
 }
 local GRID_COLUMNS = 16
 local ARROW, OWNED, PRICE, GREY = tocolor(172, 203, 241), tocolor(172, 203, 241), tocolor(110, 190, 110), tocolor(110, 110, 110)
+
+local function categoryNamed(name)
+    for _, c in ipairs(menu.data.categories) do if c.name == name then return c end end
+end
+
+-- The categories in a submenu (0: those on the first page, Repair).
+local function inGroup(group)
+    local out = {}
+    for _, c in ipairs(menu.data.categories) do if c.menu == group then out[#out + 1] = c end end
+    return out
+end
 
 -- The rows the menu shows at its current level (the garage's own fields; entries() makes menu items).
 local function rows()
     local d = menu.data
     if menu.level == "top" then
         local out = {}
-        for i, c in ipairs(d.categories) do out[#out + 1] = { label = c.name, open = "items", category = i } end
+        for _, c in ipairs(inGroup(0)) do out[#out + 1] = { label = c.name, open = "items", category = c.name } end
+        for i, name in ipairs(d.menus) do
+            local within = inGroup(i)
+            if #within == 1 then out[#out + 1] = { label = name, open = "items", category = within[1].name }
+            elseif #within > 1 then out[#out + 1] = { label = name, open = "group", group = i, view = name } end
+        end
         out[#out + 1] = { label = "Colors", open = "colours" }
         if d.paintjobs > 0 then out[#out + 1] = { label = "Paintjobs", open = "paintjobs" } end
         return out
+    elseif menu.level == "group" then
+        local out = {}
+        for _, c in ipairs(inGroup(menu.group)) do out[#out + 1] = { label = c.name, open = "items", category = c.name } end
+        return out
     elseif menu.level == "items" then
-        return d.categories[menu.category].items
+        return categoryNamed(menu.category).items
     elseif menu.level == "colours" then
         return { { label = "Color 1", slot = 1 }, { label = "Color 2", slot = 2 } }
     elseif menu.level == "paintjobs" then
@@ -70,18 +93,19 @@ local function preview()
 end
 
 local function view()
-    if menu.level == "items" then return VIEW_OF[menu.data.categories[menu.category].name] or "default" end
-    if menu.level == "top" then
+    if menu.level == "items" then return VIEW_OF[menu.category] or "default" end
+    if menu.level == "top" or menu.level == "group" then
         local item = shown[selected]
         local r = item and item.row
-        return r and r.category and VIEW_OF[menu.data.categories[r.category].name] or "default"
+        return r and VIEW_OF[r.category or r.view] or "default"
     end
     return "default"
 end
 
 local function titleOf()
     local title = menu.data.title
-    if menu.level == "items" then title = title .. ": " .. menu.data.categories[menu.category].name
+    if menu.level == "items" then title = title .. ": " .. menu.category
+    elseif menu.level == "group" then title = title .. ": " .. menu.data.menus[menu.group]
     elseif menu.level == "colours" or menu.level == "grid" then title = title .. ": Colors"
     elseif menu.level == "paintjobs" then title = title .. ": Paintjobs" end
     return title
@@ -90,6 +114,7 @@ end
 local refresh
 local function choose(r)
     if r.open then
+        if menu.level == "top" then menu.topRow, menu.group = selected, r.group else menu.groupRow = selected end
         menu.level, menu.category = r.open, r.category
         refresh(1)
     elseif r.slot then
@@ -127,7 +152,8 @@ end
 
 function refresh(index)
     C:setMenuTitle(list, titleOf())
-    C:setMenuHint(list, menu.leaving and "Driving out..." or (menu.level == "top" and "Enter: open   Backspace: drive out" or "Enter: buy   Backspace: back"))
+    C:setMenuHint(list, menu.leaving and "Driving out..." or (menu.level == "top" and "Enter: open   Backspace: drive out"
+        or (menu.level == "group" and "Enter: open   Backspace: back" or "Enter: buy   Backspace: back")))
     shown = entries()
     local data = {}
     for i, e in ipairs(shown) do data[i] = { label = e.label, right = e.right, rightColour = e.rightColour, greyed = e.greyed } end
@@ -136,15 +162,12 @@ end
 
 -- Back: up a level, on the row you came from; at the top, drive out.
 local function back()
-    if menu.level == "items" then
-        local was = menu.category -- its row at the top: the categories come first, in order
-        menu.level, menu.category = "top", nil
-        refresh(was)
-    elseif menu.level == "colours" or menu.level == "paintjobs" then
-        -- Back on its row: after the categories, Colors then Paintjobs.
-        local index = #menu.data.categories + (menu.level == "colours" and 1 or 2)
-        menu.level = "top"
-        refresh(index)
+    if menu.level == "items" and menu.group then
+        menu.level, menu.category = "group", nil
+        refresh(menu.groupRow)
+    elseif menu.level ~= "top" then
+        menu.level, menu.category, menu.group = "top", nil, nil
+        refresh(menu.topRow)
     else
         menu.leaving = true
         C:setMenuLocked(list, true)
@@ -170,8 +193,16 @@ end, false)
 addEvent("vana-garage:open", true)
 addEventHandler("vana-garage:open", resourceRoot, function(data, refreshOnly)
     if refreshOnly and menu then
+        -- Bought or taken off: on the same item still (a Remove row comes and goes above it). A category
+        -- with nothing left in it is gone: up a level.
+        local was = shown[selected] and shown[selected].row
         menu.data = data
-        if menu.level ~= "grid" then refresh(selected) end
+        if menu.level == "items" and not categoryNamed(menu.category) then return back() end
+        if menu.level ~= "grid" then
+            local index = selected
+            for i, r in ipairs(rows()) do if was and was.key and r.key == was.key then index = i end end
+            refresh(index)
+        end
         return
     end
     menu = { data = data, level = "top" }

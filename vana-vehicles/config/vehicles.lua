@@ -70,9 +70,11 @@ VehicleConfig = {
     -- with the car (`vana:tune`: category -> level). A level's `mul` scales the model's own handling
     -- (getModelHandling: an added model's own), so every car stays itself, only better; `set` replaces a value. Levels in
     -- a category replace each other; categories stack (mass from armour and the lightweight kit
-    -- multiply).
+    -- multiply). Armour besides handling (armour_client.lua): `gunfire`, the share of shots that still
+    -- hurt the car (collisionDamageMultiplier is crashes only); `tyreHits`, how many hits each tyre takes
+    -- before it bursts; `tyreProof`, tyres that never do.
     performance = {
-        order = { "engine", "turbo", "brakes", "suspension", "tyres", "armour", "lightweight", "drivetrain" },
+        order = { "engine", "turbo", "brakes", "suspension", "tyres", "armour", "tyrearmour", "lightweight", "drivetrain" },
         categories = {
             engine = { name = "Engine", levels = {
                 { name = "Engine stage 1", price = 2500, mul = { engineAcceleration = 1.10, maxVelocity = 1.04, engineInertia = 0.95 } },
@@ -97,8 +99,14 @@ VehicleConfig = {
                 { name = "Race tyres", price = 6000, mul = { tractionMultiplier = 1.16, tractionLoss = 1.08 } },
             } },
             armour = { name = "Armour", levels = {
-                { name = "Armour", price = 8000, mul = { collisionDamageMultiplier = 0.7, mass = 1.05 } },
-                { name = "Heavy armour", price = 18000, mul = { collisionDamageMultiplier = 0.45, mass = 1.12, turnMass = 1.1 } },
+                { name = "Armour", price = 8000, gunfire = 0.7, mul = { collisionDamageMultiplier = 0.7, mass = 1.05 } },
+                { name = "Heavy armour", price = 18000, gunfire = 0.45, mul = { collisionDamageMultiplier = 0.45, mass = 1.12, turnMass = 1.1 } },
+                { name = "Military grade armour", price = 45000, gunfire = 0.12, mul = { collisionDamageMultiplier = 0.12, mass = 1.2, turnMass = 1.18 } },
+            } },
+            tyrearmour = { name = "Tyre armour", levels = {
+                { name = "Armoured tyres", price = 4000, tyreHits = 3 },
+                { name = "Heavy armoured tyres", price = 10000, tyreHits = 8 },
+                { name = "Military grade tyres", price = 25000, tyreProof = true },
             } },
             lightweight = { name = "Lightweight", levels = {
                 { name = "Lightweight kit", price = 7000, mul = { mass = 0.88, turnMass = 0.9, dragCoeff = 0.95 } },

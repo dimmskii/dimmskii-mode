@@ -44,6 +44,33 @@ local function applyTune(vehicle, tune)
     end
 end
 
+-- Tyre armour: the level fitted, or nil.
+local function tyreArmour(vehicle)
+    local tune = getElementData(vehicle, "vana:tune")
+    local cat = P.categories.tyrearmour
+    return cat and type(tune) == "table" and cat.levels[tune.tyrearmour] or nil
+end
+
+-- Armoured tyres: every client stops them bursting on its own and reports the hits (armour_client.lua);
+-- they're counted here, so everyone sees the same tyre go, on the hit its armour gives out.
+local tyreHits = {} -- vehicle -> { [tyre 0-3] = hits }
+addEvent("vana-vehicles:tyreHit", true)
+addEventHandler("vana-vehicles:tyreHit", resourceRoot, function(vehicle, tyre)
+    if not isElement(vehicle) or getElementType(vehicle) ~= "vehicle" or type(tyre) ~= "number" or tyre < 0 or tyre > 3 or tyre % 1 ~= 0 then return end
+    local armour = tyreArmour(vehicle)
+    if not armour or not armour.tyreHits then return end
+    local states = { getVehicleWheelStates(vehicle) }
+    if states[tyre + 1] ~= 0 then return end
+    local hits = tyreHits[vehicle] or {}
+    tyreHits[vehicle] = hits
+    hits[tyre] = (hits[tyre] or 0) + 1
+    if hits[tyre] <= armour.tyreHits then return end
+    hits[tyre] = nil
+    states[tyre + 1] = 1 -- flat
+    setVehicleWheelStates(vehicle, unpack(states))
+end)
+addEventHandler("onElementDestroy", root, function() tyreHits[source] = nil end)
+
 -- The whole tune at once (the garages' try-on and restore, rebuilding a kept car). Unknown categories
 -- and levels are dropped; level 0 is stock.
 function setTuneTable(vehicle, tune)
@@ -54,8 +81,10 @@ function setTuneTable(vehicle, tune)
         level = tonumber(level)
         if cat and level and cat.levels[level] then clean[name] = level end
     end
+    local before = getTune(vehicle).tyrearmour
     setElementData(vehicle, "vana:tune", next(clean) and clean or nil)
     applyTune(vehicle, clean)
+    if before ~= clean.tyrearmour then tyreHits[vehicle] = nil end -- new tyres
     return true
 end
 
@@ -96,6 +125,16 @@ addCommandHandler("performancetest", function(source)
             outputServerLog("[performancetest] " .. prop .. " not restored: " .. tostring(back[prop]) .. " vs " .. tostring(original[prop]))
         end
     end
+    -- Armour: crash damage by level, and each level says what it does to gunfire and tyres.
+    setTuneTable(v, { armour = 3, tyrearmour = 3 })
+    local hard = math.abs(getVehicleHandling(v).collisionDamageMultiplier - original.collisionDamageMultiplier * 0.12) < 0.01
+    local told = getTune(v).tyrearmour == 3 and tyreArmour(v).tyreProof == true
+    for _, l in ipairs(P.categories.armour.levels) do told = told and type(l.gunfire) == "number" end
+    for _, l in ipairs(P.categories.tyrearmour.levels) do told = told and (l.tyreProof or type(l.tyreHits) == "number") end
+    setTuneTable(v, {})
+    told = told and tyreArmour(v) == nil
+    outputServerLog(("[performancetest] military grade: crash damage x0.12 %s, levels complete %s"):format(tostring(hard), tostring(told)))
+    ok = ok and hard and told
     destroyElement(v)
     -- An added model (vana-cars) tunes from its own handling, not its vanilla parent's: stage 1
     -- engine raises its own acceleration, and stock gives it back.
