@@ -504,8 +504,8 @@ addCommandHandler("vehicletest", function(source, _, mode)
     end
     -- Admin spawning's names (spawn.lua): IDs, GTA's names, aliases, unique starts; ambiguity refused.
     do
-        local cases = { ["411"] = 411, Infernus = 411, inf = 411, ["NRG-500"] = 522, nrg = 522, police = 596, ["police lv"] = 598, hydra = 520 }
-        for what, model in pairs(cases) do check(spawnResolve(what) == model, "spawn name " .. what) end
+        local cases = { ["411"] = 411, Infernus = 411, infernu = 411, inf = false, ["NRG-500"] = 522, nrg = 522, police = 596, ["police lv"] = 598, hydra = 520 }
+        for what, model in pairs(cases) do check((spawnResolve(what) or false) == model, "spawn name " .. what) end -- false: ambiguous (inf: Infernus, vana-cars' infernfl)
         check(not spawnResolve("399") and not spawnResolve("zzz") and not spawnResolve("s"), "spawn names: bad and ambiguous refused")
     end
     -- Fuel bands (gasoline.cs at 25 fps) and radio picks (peds.ide favourites, model defaults).
