@@ -160,8 +160,11 @@ addCommandHandler("radiovolume", function(_, value)
 end)
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
-    bindKey("radio_next", "down", "radionext")
-    bindKey("radio_previous", "down", "radioprevious")
+    -- A control name binds only to a function (a command bind needs a real key, and failed silently):
+    -- the radio controls, wherever the player has them, run the actions' commands, in a vehicle only
+    -- (on foot the same wheel switches weapons).
+    bindKey("radio_next", "down", function() if getPedOccupiedVehicle(localPlayer) then executeCommandHandler("radionext") end end)
+    bindKey("radio_previous", "down", function() if getPedOccupiedVehicle(localPlayer) then executeCommandHandler("radioprevious") end end)
     loadVolume()
     hudWasVisible = isPlayerHudComponentVisible("radio")
     setPlayerHudComponentVisible("radio", false)
