@@ -29,6 +29,10 @@ says what's in it and builds each track's tables from it.
 - **Distances** along a track are the game's: node to node in 2D, the last node joined back to the
   first, so they are the rail distances `getTrainPosition` and `setTrainPosition` use (the
   mainland line comes out at 18,107 m, as the game has it).
+- **Which track:** a train is put on its track with `setTrainTrack` where the server has it, which
+  only custom builds do (MTA's train-track API is still work in progress upstream). Release servers,
+  the official SA:O ones included, leave a train on the track nearest where it's made: ours, since
+  it's made at its rail point.
 - **Stops:** the DAT files' last column is 1 on exactly six nodes of the mainland line, at the
   stations. Trains that stop halt with their middle there (ours: the platforms' extent isn't in the data).
 - **Converting:** `lua5.1 tools/convert/tracks_to_maps.lua [folder with tracks*.dat]` (from
