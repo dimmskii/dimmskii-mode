@@ -25,3 +25,6 @@
 
 # Mod assets we use (not Rockstar's): committed, credited in docs/credits.md
 !vana-*/mods/**
+
+# Pictures made from Rockstar's own (CJ's face): kept on the server, sent by it
+vana-appearance/local/

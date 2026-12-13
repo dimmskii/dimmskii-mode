@@ -37,7 +37,8 @@ Decided directions not built yet. Each entry: what, why, and where it starts.
 
 ## Player appearance (`vana-appearance`): skins, hair, beards, colours
 
-The user's sources are in `/mnt/shared/gtacharacter` (scanned 2026-12-13). Nothing built yet.
+The user's sources are in `/mnt/shared/gtacharacter` (scanned 2026-12-13). The in-game test is built ([appearance.md](appearance.md), `/appearance`); the
+barber, saving and the separate beard and hair meshes aren't.
 
 - **What:** every player is CJ (model 0) wearing any clothes, with a **face** of their own (what is left of a
   "skin" once hair, beard and colour are separate), and a skin colour. Haircuts and facial hair are separate, each with a colour. All of it kept per

@@ -478,3 +478,19 @@ In `gtaref/mta_modded`, with their readmes' credits:
 - **License:** none stated.
 - **In the project:** `vana-cars/mods/bigboys_monster/`: `monstbbt.txd` (the mod's `monsterb.txd`),
   on a model of its own built on the vanilla Monster (557); the readmes.
+
+### Player appearance (`vana-appearance/mods/`)
+
+Hair, beards, a face and a body made from these (hair cut out and greyed, the body greyed and scaled down).
+Sources: the user's downloads (`gtacharacter`), from gtainside.com, libertycity.ru and others. Licenses: none stated
+except where noted.
+
+- **White CJ HD (DFFs Reworked):** author not given (no readme). The white face, 13 vanilla cuts' models and
+  hair, the painted beard, goatee and moustache, the body (`player_torso.txd`).
+- **Rugged class** (`rugged`): DIMASSSS ("may be posted with the author named").
+- **CJ Long Hair v1.5** (`longhair`): MИХАЛЫ4.
+- **Loc Dog's Hair** (`locdog`): Valmorie, 2013.
+- **Irokese** (`irokese`): Bobi, converted by Masel.
+- **Caine's Fade** (`caine`): endochronic ("modify and upload as you please", with credit).
+- **Long Cornrows v2** (`longcornrows`): Alfred (Binco Mods).
+- **New hairstyle** (`newwedge`): author not given.
