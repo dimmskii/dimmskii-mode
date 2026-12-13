@@ -77,7 +77,7 @@ local function markKept(s)
     local g, base, list = s.garage, s.base, {}
     for id in pairs(base.upgrades) do list[#list + 1] = id end
     setElementData(s.vehicle, "vana:garage", { pos = { g.x, g.y, g.z + 0.5 }, heading = g.exit, upgrades = list,
-        paintjob = base.paintjob, colors = base.colours, locked = s.lock, tune = base.tune }, false)
+        paintjob = base.paintjob, colors = base.colours, locked = s.lock, tune = base.tune, look = base.look }, false)
 end
 
 local function say(player, text, ok)
@@ -89,7 +89,62 @@ local function stateOf(vehicle)
     local upgrades = {}
     for _, id in ipairs(getVehicleUpgrades(vehicle)) do upgrades[id] = true end
     return { upgrades = upgrades, paintjob = getVehiclePaintjob(vehicle), colours = { getVehicleColor(vehicle, true) },
-             tune = vehicles("getTune", vehicle) or {} }
+             tune = vehicles("getTune", vehicle) or {}, look = vehicles("getLook", vehicle) or {} }
+end
+
+-- The colours a car has besides its paint (vana-vehicles' look.lua): any of them may be standard (nil).
+local LOOKS = { "head", "tail", "wheel" }
+local PAINT = { primary = 1, secondary = 2 } -- which of getVehicleColor's four
+local function sameColour(a, b)
+    if not a or not b then return a == b end
+    return a[1] == b[1] and a[2] == b[2] and a[3] == b[3]
+end
+local function sameLook(a, b)
+    for _, k in ipairs(LOOKS) do if not sameColour(a[k], b[k]) then return false end end
+    return true
+end
+
+-- What the car (its state `base`) has in a colour target; nil: the standard one.
+local function colourOf(base, target)
+    local i = PAINT[target]
+    if i then return { base.colours[i * 3 - 2], base.colours[i * 3 - 1], base.colours[i * 3] } end
+    return base.look[target]
+end
+
+-- `base`'s colours and look with a target changed (colour nil: standard), as new tables.
+local function withColour(base, target, colour)
+    local colours, look = { unpack(base.colours) }, {}
+    for _, k in ipairs(LOOKS) do look[k] = base.look[k] end
+    local i = PAINT[target]
+    if i then
+        colours[i * 3 - 2], colours[i * 3 - 1], colours[i * 3] = colour[1], colour[2], colour[3]
+    else
+        look[target] = colour
+    end
+    return colours, look
+end
+
+-- A colour asked for by a client, { target, index in its palette (0: standard, not for paint) }: the
+-- target and the colour (nil: standard), or nothing if there's no such thing.
+local function askedColour(value)
+    if type(value) ~= "table" then return end
+    local target, index = value[1], tonumber(value[2])
+    if PAINT[target] then
+        local c = CarPalette[index]
+        if c then return target, c end
+    elseif G.colourPrices[target] then
+        if index == 0 then return target end
+        local palette = target == "wheel" and CarPalette or vehicles("getLightColours") or {}
+        if palette[index] then return target, palette[index] end
+    end
+end
+
+-- Whether the model shows each of the two paint colours (config/paint_data.lua; unlisted: both).
+local function showsPaint(vehicle)
+    local model = getElementModel(vehicle)
+    local paint = CarPaint[model] or (model > 611 and CarPaint[tostring(engineGetModelName(model)):lower()])
+    if paint then return { primary = paint[1], secondary = paint[2] } end
+    return { primary = true, secondary = true }
 end
 
 -- Back to the state it had (before the item tried on).
@@ -101,6 +156,7 @@ local function restore(vehicle, base)
     if getVehiclePaintjob(vehicle) ~= base.paintjob then setVehiclePaintjob(vehicle, base.paintjob) end
     setVehicleColor(vehicle, unpack(base.colours))
     if not sameTune(vehicles("getTune", vehicle) or {}, base.tune) then vehicles("setTuneTable", vehicle, base.tune) end
+    if not sameLook(vehicles("getLook", vehicle) or {}, base.look) then vehicles("setLook", vehicle, base.look) end
 end
 
 -- Ours: taking a part off, free, first in its category when the car has one there. value: the upgrade
@@ -109,8 +165,9 @@ local function removeItem(value, label)
     return { key = "remove:" .. value, kind = "remove", value = value, label = "Remove " .. label, fits = true }
 end
 
--- The garage's menu for this vehicle: categories (upgrade slots, in slot order) of items, each
--- { key = ID, label, price, fits, owned }, then colours and paintjobs.
+-- The garage's menu for this vehicle, a tree (config/garages.lua `menus`). A row of it is a page
+-- { name, rows, [category], [fits = false, reason] }, a colour grid { name, target, price, current
+-- (nil: standard), fits, reason }, or an item { key, kind, value, label, price, fits, owned }.
 local function menuFor(s)
     local fits, seen, bySlot = fitsOf(s.vehicle), {}, {}
     local names = {}
@@ -127,8 +184,12 @@ local function menuFor(s)
         end
     end
     -- Ours: a repair, as a Pay 'n' Spray does it, only when there's something to fix.
-    local categories = { { name = "Repair", items = { { key = "repair", kind = "repair", value = 1, label = "Repair the vehicle",
-        price = SprayConfig.price, fits = isVehicleDamaged(s.vehicle), reason = "Nothing to repair." } } } }
+    local repair = { name = "Repair", category = "Repair", rows = { { key = "repair", kind = "repair", value = 1, label = "Repair the vehicle",
+        price = SprayConfig.price, fits = isVehicleDamaged(s.vehicle), reason = "Nothing to repair." } } }
+    local categories, byName = {}, {}
+    local function add(category)
+        categories[#categories + 1], byName[category.name] = category, category
+    end
     -- What it has, even where this garage doesn't sell it (a tuned car off the street).
     local fitted = {} -- slot name -> true
     for id in pairs(s.base.upgrades) do
@@ -147,7 +208,7 @@ local function menuFor(s)
         if bySlot[name] then
             table.sort(bySlot[name], function(a, b) return a.price < b.price end)
             if fitted[name] then table.insert(bySlot[name], 1, removeItem(slot, name)) end
-            categories[#categories + 1] = { name = name, items = bySlot[name] }
+            add({ name = name, rows = bySlot[name] })
         end
     end
     -- Ours: performance parts, a category each; a level replaces the one before it.
@@ -158,24 +219,60 @@ local function menuFor(s)
             items[#items + 1] = { key = cat.key .. ":" .. level, kind = "tune", value = { cat.key, level }, label = l.name, price = l.price,
                                   fits = true, owned = s.base.tune[cat.key] == level }
         end
-        categories[#categories + 1] = { name = cat.name, items = items, performance = true }
+        add({ name = cat.name, rows = items, performance = true })
     end
-    -- Which submenu each is in (config/garages.lua `menus`), and in what order; Repair is in none.
-    local place = {}
-    for m, menu in ipairs(G.menus) do
-        for i, name in ipairs(menu.categories or {}) do place[name] = { m, i } end
+    -- The tree. Categories the config doesn't name are added to its `rest` pages afterwards.
+    local shows, look = showsPaint(s.vehicle), vehicles("getLook", s.vehicle) ~= nil
+    local placed, rest = {}, {}
+    local function categoryPage(name, label)
+        local c = byName[name]
+        if not c then return nil end
+        placed[name] = true
+        return { name = label or name, category = name, rows = c.rows }
     end
-    local order = {}
-    for i, c in ipairs(categories) do
-        local at = c.name ~= "Repair" and (place[c.name] or { c.performance and #G.menus or 1, 100 }) or { 0, 0 }
-        c.menu, order[c] = at[1], at[1] * 100000 + at[2] * 100 + i
+    local function colourRow(def)
+        local target = def.colour
+        local row = { name = def.name, target = target, price = G.colourPrices[target] or G.paintPrice, current = colourOf(s.base, target), fits = true }
+        if PAINT[target] and not shows[target] then
+            row.fits, row.reason = false, "This vehicle doesn't show that color."
+        elseif not PAINT[target] and not look then
+            row.fits, row.reason = false, "Not available."
+        end
+        return row
     end
-    table.sort(categories, function(a, b) return order[a] < order[b] end)
-    local menus = {}
-    for m, menu in ipairs(G.menus) do menus[m] = menu.name end
-    return { title = s.garage.name, categories = categories, menus = menus, palette = CarPalette, paintPrice = G.paintPrice,
-             paintjobs = paintjobsOf(getElementModel(s.vehicle)), paintjob = s.base.paintjob,
-             colours = s.base.colours }
+    local function skinPage(def)
+        local rows = {}
+        local n = paintjobsOf(getElementModel(s.vehicle))
+        if n > 0 and s.base.paintjob ~= 3 then rows[1] = removeItem("skin", "skin") end
+        for i = 0, n - 1 do
+            rows[#rows + 1] = { key = "paintjob:" .. i, kind = "paintjob", value = i, label = "Skin " .. (i + 1), price = G.paintPrice, fits = true,
+                                owned = s.base.paintjob == i }
+        end
+        return { name = def.name, rows = rows, fits = n > 0, reason = "No skins for this vehicle." }
+    end
+    local function page(def)
+        local out = { name = def.name, rows = {} }
+        for _, entry in ipairs(def) do
+            local row
+            if type(entry) == "string" then row = categoryPage(entry)
+            elseif entry.category then row = categoryPage(entry.category, entry.name)
+            elseif entry.colour then row = colourRow(entry)
+            elseif entry.skins then row = skinPage(entry)
+            else row = page(entry) end
+            out.rows[#out.rows + 1] = row
+        end
+        if def.rest then rest.parts = out end
+        if def.restPerformance then rest.performance = out end
+        return out
+    end
+    local rows = { repair }
+    for _, def in ipairs(G.menus) do rows[#rows + 1] = page(def) end
+    for _, c in ipairs(categories) do
+        local to = c.performance and rest.performance or rest.parts
+        if not placed[c.name] and to then to.rows[#to.rows + 1] = categoryPage(c.name) end
+    end
+    for i = #rows, 1, -1 do if #rows[i].rows == 0 then table.remove(rows, i) end end
+    return { title = s.garage.name, rows = rows }
 end
 
 -- Vanilla's spots are points on the ground (set_car_coordinates puts the wheels there); MTA puts a
@@ -228,7 +325,7 @@ local function enter(player, vehicle, index)
         setVehicleLocked(vehicle, true)
         s.base, s.entering = stateOf(vehicle), nil
         markKept(s)
-        triggerClientEvent(player, "vana-garage:open", resourceRoot, menuFor(s))
+        triggerClientEvent(player, "vana-garage:open", resourceRoot, menuFor(s), false, { paint = CarPalette, lights = vehicles("getLightColours") or {} })
         fadeCamera(player, true, 1)
     end, 1000, 1)
 end
@@ -259,14 +356,19 @@ local function leave(player, now)
     setTimer(out, 1000, 1)
 end
 
--- Takes off what the car has in an upgrade slot (value: a number) or a performance category (its
--- key), from `base` (the car's state; nil: just the car, for a try-on). True if there was something.
+-- Takes off what the car has in an upgrade slot (value: a number), its skin ("skin") or a performance
+-- category (its key), from `base` (the car's state; nil: just the car, for a try-on). True if there was something.
 local function removePart(vehicle, value, base)
     if type(value) == "number" then
         local id = getVehicleUpgradeOnSlot(vehicle, value)
         if not id or id == 0 then return false end
         removeVehicleUpgrade(vehicle, id)
         if base then base.upgrades[id] = nil end
+        return true
+    elseif value == "skin" then
+        if getVehiclePaintjob(vehicle) == 3 then return false end
+        setVehiclePaintjob(vehicle, 3)
+        if base then base.paintjob = 3 end
         return true
     elseif type(value) == "string" then
         local tune = {}
@@ -280,7 +382,7 @@ local function removePart(vehicle, value, base)
     return false
 end
 
--- Trying an item on: kind "part" (ID), "colour" ({ slot 1 or 2, palette index }), "paintjob" (0-2),
+-- Trying an item on: kind "part" (ID), "colour" (see askedColour), "paintjob" (0-2),
 -- "tune" ({ category, level }), "remove" (see removePart); nil: back to what the car has.
 addEvent("vana-garage:preview", true)
 addEventHandler("vana-garage:preview", resourceRoot, function(kind, value)
@@ -289,14 +391,11 @@ addEventHandler("vana-garage:preview", resourceRoot, function(kind, value)
     restore(s.vehicle, s.base)
     if kind == "part" and type(value) == "number" then
         addVehicleUpgrade(s.vehicle, value)
-    elseif kind == "colour" and type(value) == "table" then
-        local c = CarPalette[(tonumber(value[2]) or -1) + 1]
-        local slot = tonumber(value[1])
-        if c and (slot == 1 or slot == 2) then
-            local cols = { unpack(s.base.colours) }
-            cols[slot * 3 - 2], cols[slot * 3 - 1], cols[slot * 3] = c[1], c[2], c[3]
-            setVehicleColor(s.vehicle, unpack(cols))
-        end
+    elseif kind == "colour" then
+        local target, colour = askedColour(value)
+        if not target then return end
+        local colours, look = withColour(s.base, target, colour)
+        if PAINT[target] then setVehicleColor(s.vehicle, unpack(colours)) else vehicles("setLook", s.vehicle, look) end
     elseif kind == "paintjob" and type(value) == "number" then
         setVehiclePaintjob(s.vehicle, value)
     elseif kind == "tune" and type(value) == "table" then
@@ -322,7 +421,7 @@ addEventHandler("vana-garage:buy", resourceRoot, function(kind, value)
         say(client, "Removed.", true)
         return triggerClientEvent(client, "vana-garage:open", resourceRoot, menuFor(s), true)
     end
-    local price
+    local price, target, colour
     if kind == "part" then
         local name = nameOf[value]
         local p = name and prices[name]
@@ -330,7 +429,14 @@ addEventHandler("vana-garage:buy", resourceRoot, function(kind, value)
         if not fitsOf(v)[value] then return say(client, exports["vana-text"]:plainText("MODNO2") or "You cannot mod this vehicle.") end
         if base.upgrades[value] then return say(client, exports["vana-text"]:plainText("CLTHNO2") or "You have already bought this item!") end
         price = p[2]
-    elseif kind == "colour" or kind == "paintjob" then
+    elseif kind == "colour" then
+        target, colour = askedColour(value)
+        if not target or PAINT[target] and not showsPaint(v)[target] then return end
+        if sameColour(colourOf(base, target), colour) then
+            return say(client, PAINT[target] and exports["vana-text"]:plainText("COLORNO") or "It's already this color.")
+        end
+        price = colour and (G.colourPrices[target] or G.paintPrice) or 0
+    elseif kind == "paintjob" then
         price = G.paintPrice
     elseif kind == "repair" then
         if not isVehicleDamaged(v) then return say(client, "Nothing to repair.") end
@@ -352,15 +458,8 @@ addEventHandler("vana-garage:buy", resourceRoot, function(kind, value)
         -- A part in a slot replaces the one there.
         base.upgrades = stateOf(v).upgrades
     elseif kind == "colour" then
-        local c = type(value) == "table" and CarPalette[(tonumber(value[2]) or -1) + 1]
-        local slot = type(value) == "table" and tonumber(value[1])
-        if not c or (slot ~= 1 and slot ~= 2) then return end
-        local i = slot * 3 - 2
-        if base.colours[i] == c[1] and base.colours[i + 1] == c[2] and base.colours[i + 2] == c[3] then
-            return say(client, exports["vana-text"]:plainText("COLORNO") or "Your vehicle is already this color.")
-        end
-        base.colours[i], base.colours[i + 1], base.colours[i + 2] = c[1], c[2], c[3]
-        setVehicleColor(v, unpack(base.colours))
+        base.colours, base.look = withColour(base, target, colour)
+        if PAINT[target] then setVehicleColor(v, unpack(base.colours)) else vehicles("setLook", v, base.look) end
     elseif kind == "repair" then
         fixVehicle(v)
     elseif kind == "tune" then
@@ -375,7 +474,7 @@ addEventHandler("vana-garage:buy", resourceRoot, function(kind, value)
     end
     takePlayerMoney(client, price)
     markKept(s)
-    say(client, ("Bought for $%d."):format(price), true)
+    say(client, price > 0 and ("Bought for $%d."):format(price) or "Back to standard.", true)
     triggerClientEvent(client, "vana-garage:open", resourceRoot, menuFor(s), true)
 end)
 
@@ -441,15 +540,51 @@ addCommandHandler("garagetest", function(source)
     local s = { garage = G.garages[4], vehicle = car, base = stateOf(car) }
     local m = menuFor(s)
     local fit, total = 0, 0
-    local inMenu = {}
-    for _, c in ipairs(m.categories) do
-        for _, item in ipairs(c.items) do total = total + 1 if item.fits then fit = fit + 1 end end
-        if c.menu > 0 then inMenu[c.menu] = (inMenu[c.menu] and inMenu[c.menu] .. ", " or "") .. c.name end
+    local outline, at = {}, {} -- each page's rows, in words; and by name
+    local function walk(page, path)
+        local names = {}
+        for _, r in ipairs(page.rows) do
+            if r.kind then
+                total = total + 1
+                if r.fits then fit = fit + 1 end
+            else
+                names[#names + 1] = r.name .. (r.fits == false and " (grey)" or "")
+                at[path .. r.name] = r
+            end
+        end
+        if #names > 0 then outline[#outline + 1] = (path == "" and "menu" or path) .. ": " .. table.concat(names, ", ") end
+        for _, r in ipairs(page.rows) do if r.rows then walk(r, path .. r.name .. " > ") end end
     end
-    -- Every performance category is in its submenu, and Wheels alone in its own.
-    local menusOk = inMenu[2] == "Wheels"
-    for _, c in ipairs(m.categories) do if c.performance and c.menu ~= 3 then menusOk = false end end
-    for i, name in ipairs(m.menus) do outputServerLog(("[garagetest] %s: %s"):format(name, inMenu[i] or "nothing")) end
+    walk(m, "")
+    for _, line in ipairs(outline) do outputServerLog("[garagetest] " .. line) end
+    local roots = {}
+    for i, r in ipairs(m.rows) do roots[i] = r.name end
+    local menusOk = table.concat(roots, "|"):gsub("^Repair|", "") == "Body|Wheels|Performance|Lights|Paint Job & Color"
+        and at["Wheels > Wheel Type"] ~= nil and at["Wheels > Wheel Color"] ~= nil and at["Lights > Lights Color > Headlights"] ~= nil
+        and at["Lights > Lights Color > Taillights"] ~= nil and at["Paint Job & Color > Color 2"].fits and at["Paint Job & Color > Skin"].fits
+        and at["Performance > Tyre armour"] ~= nil and at["Body > Wheels"] == nil
+    -- The police car has no skins: greyed out. An added car that only shows one colour: Color 2 greyed out.
+    local paintRows = {}
+    for _, r in ipairs(menuFor({ garage = G.garages[1], vehicle = cop, base = stateOf(cop) }).rows) do
+        if r.name == "Paint Job & Color" then paintRows = r.rows end
+    end
+    menusOk = menusOk and paintRows[3] and paintRows[3].fits == false
+    local adder = engineGetModelIDFromName("adder")
+    if adder then
+        local one = createVehicle(adder, 15, 0, -50)
+        menusOk = menusOk and showsPaint(one).primary and not showsPaint(one).secondary
+        destroyElement(one)
+    end
+    -- Colours: a light colour goes on, and restoring the car takes it off; nonsense is refused.
+    local target, colour = askedColour({ "tail", 6 })
+    local _, look = withColour(s.base, target, colour)
+    vehicles("setLook", car, look)
+    local on = sameLook(vehicles("getLook", car) or {}, look) and not sameLook(look, s.base.look)
+    restore(car, s.base)
+    local coloursOk = on and sameLook(vehicles("getLook", car) or {}, s.base.look) and not askedColour({ "primary", 0 })
+        and not askedColour({ "boot", 1 }) and not askedColour({ "head", 9999 }) and askedColour({ "wheel", 0 }) == "wheel"
+    outputServerLog(("[garagetest] menu tree as configured: %s; light colours on and off: %s"):format(tostring(menusOk), tostring(coloursOk)))
+    menusOk = menusOk and coloursOk
     local copFits = 0
     for _, id in ipairs(getVehicleCompatibleUpgrades(cop)) do if id == 1087 or id == 1010 or id == 1025 then copFits = copFits + 1 end end
     -- Spoilers only where the model has somewhere to put one: a Sentinel takes the Win, a police car none.
@@ -459,7 +594,7 @@ addCommandHandler("garagetest", function(source)
     destroyElement(car)
     destroyElement(cop)
     outputServerLog(("[garagetest] stock: %s; unresolved: %s"):format(table.concat(counts, ", "), #missing == 0 and "none" or table.concat(missing, " ")))
-    outputServerLog(("[garagetest] Blade at Loco Low Co.: %d categories, %d of %d items fit, %d paintjobs; police car takes hydraulics, nitro, wheels: %s; spoilers by model: %s")
-        :format(#m.categories, fit, total, m.paintjobs, copFits == 3 and "yes" or "no", spoilersOk and "yes" or "no"))
+    outputServerLog(("[garagetest] Blade at Loco Low Co.: %d of %d items fit; police car takes hydraulics, nitro, wheels: %s; spoilers by model: %s")
+        :format(fit, total, copFits == 3 and "yes" or "no", spoilersOk and "yes" or "no"))
     outputServerLog("[garagetest] " .. ((#missing == 0 and fit > 0 and copFits == 3 and spoilersOk and menusOk) and "PASS" or "FAIL"))
 end)

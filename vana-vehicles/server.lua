@@ -39,7 +39,7 @@ local function snapshot(vehicle)
         interior = getElementInterior(vehicle), dimension = getElementDimension(vehicle),
         variant = { v1, v2 }, plate = getVehiclePlateText(vehicle),
         colors = { getVehicleColor(vehicle, true) }, paintjob = getVehiclePaintjob(vehicle),
-        upgrades = getVehicleUpgrades(vehicle), headlights = { getVehicleHeadLightColor(vehicle) },
+        upgrades = getVehicleUpgrades(vehicle), look = getLook(vehicle),
         health = getElementHealth(vehicle), blown = isVehicleBlown(vehicle),
         panels = {}, doors = {}, doorRatios = {}, lights = {}, wheels = { getVehicleWheelStates(vehicle) },
         engine = getVehicleEngineState(vehicle), overrideLights = getVehicleOverrideLights(vehicle),
@@ -71,7 +71,7 @@ local function snapshot(vehicle)
     if type(garage) == "table" then
         s.pos, s.rot, s.interior, s.dimension, s.frozen = garage.pos, { 0, 0, garage.heading }, 0, 0, false
         s.upgrades, s.paintjob, s.colors, s.locked = garage.upgrades, garage.paintjob, garage.colors, garage.locked
-        s.tune = garage.tune
+        s.tune, s.look = garage.tune, garage.look
     end
     return s
 end
@@ -94,7 +94,7 @@ local function build(s)
     dressAdded(vehicle, true)
     if s.paintjob and s.paintjob ~= 3 then setVehiclePaintjob(vehicle, s.paintjob) end
     for _, upgrade in ipairs(s.upgrades or {}) do addVehicleUpgrade(vehicle, upgrade) end
-    setVehicleHeadLightColor(vehicle, unpack(s.headlights))
+    setLook(vehicle, s.look or { head = s.headlights }) -- headlights: cars saved before there was a look
     for key, value in pairs(s.handling or {}) do setVehicleHandling(vehicle, key, value) end
     -- Performance parts: worked out again from the model (performance.lua), over the saved handling.
     if s.tune then setTuneTable(vehicle, s.tune) end
@@ -534,6 +534,7 @@ addCommandHandler("vehicletest", function(source, _, mode)
     setElementHealth(a, 437)
     setVehicleColor(a, 10, 20, 30, 40, 50, 60)
     addVehicleUpgrade(a, 1010)
+    setLook(a, { head = { 0, 90, 255 }, tail = { 170, 0, 255 }, wheel = { 1, 2, 3 } })
     setElementData(a, "vana:fuel", 12345)
     setElementData(a, "vana:radio", 4)
     local s = snapshot(a)
@@ -543,6 +544,9 @@ addCommandHandler("vehicletest", function(source, _, mode)
         and toJSON(s.wheels) == toJSON(t.wheels), "damage states round trip")
     check(math.abs(s.health - t.health) < 0.5, "health round trip")
     check(toJSON(s.colors) == toJSON(t.colors) and toJSON(s.upgrades) == toJSON(t.upgrades), "colours and upgrades round trip")
+    check(t.look.head and t.look.head[3] == 255 and t.look.tail and t.look.tail[1] == 170 and t.look.wheel and t.look.wheel[3] == 3, "light and wheel colours round trip")
+    setLook(b, {})
+    check(not next(getLook(b)) and not getElementData(b, "vana:look"), "standard lights and wheels again")
     check(t.fuel == 12345 and t.radio == 4, "fuel and radio round trip")
     -- Performance parts survive the round trip, and the handling comes back with them.
     do

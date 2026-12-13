@@ -12,7 +12,7 @@ In /interact, click the keeper for the same.]],
     { name = "spraytest", console = true, usage = "spraytest", summary = "Self-test: Pay 'n' Sprays",
       text = [[Every spray's box holds its own middle, and a dented car counts as damaged until fixed.]] },
     { name = "garages", topic = true, summary = "Mod garages: Transfender, Loco Low Co., Wheel Arch Angels",
-      text = [[Drive in and stop on the marker inside a mod garage's door to go in. Any car, monster truck or quad, at any garage. Parts that don't fit your car are greyed out; the highlighted one is tried on, and leaving takes off what you didn't buy. Colours and paintjobs are $150. The menu: Repair, Body (spoilers, bumpers, exhausts and the rest), Wheels (their design), Performance (our engine, turbo, brakes, suspension, tyres, armour, tyre armour, lightweight and AWD parts, with vanilla's nitro and hydraulics), Colors, Paintjobs.
+      text = [[Drive in and stop on the marker inside a mod garage's door to go in. Any car, monster truck or quad, at any garage. Parts that don't fit your car are greyed out; the highlighted one is tried on, and leaving takes off what you didn't buy. Colours and paintjobs are $150. The menu: Repair, Body (spoilers, bumpers, exhausts and the rest), Wheels (type and color), Performance (our engine, turbo, brakes, suspension, tyres, armour, tyre armour, lightweight and AWD parts, with vanilla's nitro and hydraulics), Lights (headlight and taillight color), Paint Job & Color (two colors and the skin). Wheel color is $300, each end's lights $500; the crossed-out square puts the standard color back, free.
 
 Up/Down choose, Enter buys or opens, Backspace goes back or drives out.]],
       see = { "warp" },

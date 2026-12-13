@@ -291,3 +291,10 @@ Each model's spoilers (`vana-shops/config/spoilers_data.lua`) come from the San 
 ```sh
 python3 tools/seed/seed_spoilers.py "/path/to/san-andreas-online/Server/mods/deathmatch/logic/CVehicleUpgrades.cpp" "vana-shops/config"
 ```
+
+Which paint colours each model shows (`vana-shops/config/paint_data.lua`) comes from the models; without
+the GTA folder, only vana-cars' are read:
+
+```sh
+python3 tools/seed/seed_paint.py . "/path/to/GTA San Andreas"
+```

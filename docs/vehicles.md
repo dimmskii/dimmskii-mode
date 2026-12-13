@@ -29,7 +29,7 @@ created it stopping, it is rebuilt from a snapshot straight away.
 Everything the server knows about the car, in `vehicles.db` (sqlite, not committed):
 
 - model, position, rotation, interior, dimension, variant, plate
-- colours (all four, RGB), paintjob, upgrades, headlight colour, handling that differs from the model's
+- colours (all four, RGB), paintjob, upgrades, light and wheel colours, handling that differs from the model's
 - health and every damage state: panels (7), doors (6) and their open ratios, lights (4), wheels (4), blown
 - engine, lights override, locked, sirens, taxi light, landing gear, damage proof, frozen, alpha
 - fuel, radio station, the trailer it tows
@@ -157,6 +157,29 @@ car got slower with every part.
   tyres, brakes).
 - `performancetest` (console): a car tuned fully and back gets exactly its model's handling again.
 
+## Light and wheel colours (`look.lua`)
+
+Ours: headlights, tail lights and wheels in other colours, sold at the mod garages
+([shops.md](shops.md)), seen by everyone and kept with the car. `getLook` / `setLook` (server
+exports) take `{ head, tail, wheel }`, each `{ r, g, b }`, or nil for standard.
+
+- **Headlights** are the game's own property (`setVehicleHeadLightColor`: beam, glow, light on the
+  road); the lit glass is ours. **Tail lights** and **wheels** are element data `vana:look`.
+- **Drawing** (`look_client.lua`): shaders on the car's own textures, only on cars that have a colour.
+  All lamps share one picture, so `lights.fx` tells them by colour: red glass is a tail light, white
+  lit glass a headlight (reversing lights, white too, take the headlights' colour); orange
+  indicators stay. `wheels.fx` colours the metal and leaves the dark tyre.
+- **The tail lights' glow** is red in the game, whatever the car: on a car with other ones its light
+  points (`setVehicleDummyPosition`) are moved far behind it and small coronas of ours shine there
+  instead, from behind only, brighter on the brakes (a traffic driver's brakes only light the glass:
+  its autopilot sets no controls to read).
+- **Wheels that can't be coloured** (`canColourWheels`, client): ones made only of the textures all
+  vehicles share (`vehiclegeneric256`, `vehicletyres128`), which are on the body too. A car's own
+  wheels are told by their texture's name (`admiral92wheel64`), upgrade wheels by having any of their
+  own.
+- **Traffic:** now and then a car has lights of another colour (config `tuning.lights`): 1.5% of
+  ordinary cars, 12% of lowriders, 20% of street racers; never emergency or army vehicles.
+
 ## Admin spawning (`/car`, `/spawncar`)
 
 Admin (`command.car`, `command.spawncar`, granted to `Admin` by vana-player; `spawn.lua`):
@@ -196,7 +219,7 @@ Traffic, parked cars and random-event cars get parts as they're made (`tuneRando
   the lowriders) get hydraulics one time in four.
 - **Ours:** 15% of taxis have nitro (after vanilla's "all taxis have nitro" cheat); 35% of street
   racers and 30% of lowriders are tuned (random parts they fit in 2-6 / 1-4 slots, and a random
-  paintjob 40% of the time where the model has them); 3% of anything else has other wheels.
+  paintjob 40% of the time where the model has them); 3% of anything else has other wheels. Some have coloured lights (above).
 - `tuningtest` (console): builds 400 each of a Voodoo, a taxi, an Elegy and an Admiral and logs the
   rates (Voodoo hydraulics ~25%, taxi nitro ~15%).
 

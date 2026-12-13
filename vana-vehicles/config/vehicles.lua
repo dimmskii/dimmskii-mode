@@ -58,12 +58,26 @@ VehicleConfig = {
             { models = { [558] = true, [559] = true, [560] = true, [561] = true, [562] = true, [565] = true }, -- street racers
               chance = 0.35, slots = { 2, 6 }, paintjob = 0.4,
               -- and performance parts: the chance of each category, and the levels it's drawn from
-              performance = { engine = { 0.6, 1, 2 }, turbo = { 0.12, 1, 1 }, tyres = { 0.3, 1, 2 }, brakes = { 0.2, 1, 1 } } },
+              performance = { engine = { 0.6, 1, 2 }, turbo = { 0.12, 1, 1 }, tyres = { 0.3, 1, 2 }, brakes = { 0.2, 1, 1 } },
+              lights = 0.2 }, -- and lights of another colour (below)
             { models = { [412] = true, [534] = true, [535] = true, [536] = true, [566] = true, [567] = true,
                          [575] = true, [576] = true }, -- lowriders
-              chance = 0.3, slots = { 1, 4 }, paintjob = 0.4 },
+              chance = 0.3, slots = { 1, 4 }, paintjob = 0.4, lights = 0.12 },
             { chance = 0.03, slots = { 1, 1 }, wheelsOnly = true }, -- anything else: now and then, other wheels
         },
+        -- Ours: lights of another colour (look.lua): the chance for any car (a tuned group's own `lights`
+        -- instead, above), then whether both ends match, or only the headlights, or only the tail lights.
+        -- Never on police, fire, ambulance and army vehicles (an added one counts as its parent).
+        lights = { chance = 0.015, both = 0.4, headOnly = 0.35,
+            never = { [407] = true, [416] = true, [427] = true, [432] = true, [433] = true, [470] = true, [490] = true, [528] = true,
+                [544] = true, [596] = true, [597] = true, [598] = true, [599] = true, [601] = true } },
+    },
+
+    -- Light colours (look.lua): what the mod garages sell and traffic draws from.
+    lightColours = {
+        { 255, 244, 200 }, { 255, 225, 130 }, { 255, 200, 40 }, { 255, 150, 0 }, { 255, 90, 0 }, { 255, 30, 0 }, { 255, 0, 40 }, { 255, 0, 110 },
+        { 215, 235, 255 }, { 150, 200, 255 }, { 80, 150, 255 }, { 0, 90, 255 }, { 30, 0, 255 }, { 110, 0, 255 }, { 170, 0, 255 }, { 255, 0, 220 },
+        { 180, 255, 235 }, { 0, 255, 230 }, { 0, 200, 255 }, { 0, 255, 150 }, { 0, 255, 50 }, { 120, 255, 0 }, { 200, 255, 0 }, { 255, 130, 220 },
     },
 
     -- Performance parts (ours; performance.lua): sold at the mod garages next to vanilla's parts, kept

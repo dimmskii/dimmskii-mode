@@ -27,14 +27,22 @@ GarageConfig = {
     -- Ours: every vehicle MTA can upgrade gets in, at any garage (vanilla turns away aircraft, boats,
     -- big and emergency vehicles, sends lowriders to Loco Low Co. and street racers to Wheel Arch
     -- Angels). Each garage shows its whole stock; parts the vehicle can't take are greyed out.
-    -- The menu's submenus, in order, each the categories it holds by their names: a vanilla upgrade slot
-    -- or one of vana-vehicles' performance categories. Slots named in none go in the first (body). A
-    -- submenu holding a single category opens straight into it.
+    -- The menu, a tree of pages, in order (Repair comes first, on its own). A page has a `name` and
+    -- holds, in order:
+    --   "Engine" or { category = "Wheels", name = "Wheel Type" }: the parts of a vanilla upgrade slot or
+    --       one of vana-vehicles' performance categories, by its name (shown as `name`);
+    --   { colour = "primary", name = "Color 1" }: a colour grid (primary, secondary, wheel, head, tail);
+    --   { skins = true, name = "Skin" }: the model's paintjobs;
+    --   another page.
+    -- Categories named nowhere go on the page marked `rest`, performance ones on `restPerformance`.
     menus = {
-        { name = "Body" },
-        { name = "Wheels", categories = { "Wheels" } },
-        { name = "Performance", categories = { "Engine", "Turbo", "Nitro", "Brakes", "Suspension", "Hydraulics", "Tyres", "Armour",
-            "Tyre armour", "Lightweight", "Drivetrain" } },
+        { name = "Body", rest = true },
+        { name = "Wheels", { category = "Wheels", name = "Wheel Type" }, { colour = "wheel", name = "Wheel Color" } },
+        { name = "Performance", restPerformance = true, "Engine", "Turbo", "Nitro", "Brakes", "Suspension", "Hydraulics", "Tyres",
+            "Armour", "Tyre armour", "Lightweight", "Drivetrain" },
+        { name = "Lights", { name = "Lights Color", { colour = "head", name = "Headlights" }, { colour = "tail", name = "Taillights" } } },
+        { name = "Paint Job & Color", { colour = "primary", name = "Color 1" }, { colour = "secondary", name = "Color 2" },
+            { skins = true, name = "Skin" } },
     },
     vehicleTypes = { Automobile = true, ["Monster Truck"] = true, Quad = true },
 
@@ -51,6 +59,8 @@ GarageConfig = {
 
     -- Vanilla: a colour or a paintjob costs $150. (Which models have paintjobs: vana-vehicles.)
     paintPrice = 150,
+    -- Ours: the other colours (vana-vehicles' look.lua). Back to the standard ones is free.
+    colourPrices = { wheel = 300, head = 500, tail = 500 },
 
     -- One customer per garage at a time: anyone else is told it's busy. Off: each customer gets their
     -- own copy of the garage (a dimension) and any number can be in at once.

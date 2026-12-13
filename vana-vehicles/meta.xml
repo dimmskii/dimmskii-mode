@@ -11,6 +11,7 @@
     <script src="radio.lua" type="server" />
     <script src="tuning.lua" type="server" />
     <script src="performance.lua" type="server" />
+    <script src="look.lua" type="server" />
     <script src="actions.lua" type="server" />
     <script src="spawn.lua" type="server" />
     <script src="names.lua" type="server" />
@@ -18,6 +19,9 @@
     <script src="dashboard_client.lua" type="client" />
     <script src="turbo_client.lua" type="client" />
     <script src="armour_client.lua" type="client" />
+    <script src="look_client.lua" type="client" />
+    <file src="lights.fx" />
+    <file src="wheels.fx" />
     <script src="pumps_client.lua" type="client" />
     <script src="name_client.lua" type="client" />
     <file src="icons/radar_gasstn.png" /> <!-- ours (vanilla has no fuel icon); the .pdn next to each is its Paint.NET source -->
@@ -30,6 +34,10 @@
     <export function="setTune" type="server" />
     <export function="setTuneTable" type="server" />
     <export function="getTuneOptions" type="server" />
+    <export function="getLook" type="server" />
+    <export function="setLook" type="server" />
+    <export function="getLightColours" type="server" />
+    <export function="canColourWheels" type="client" />
     <export function="getVehicleFuel" type="server" />
     <export function="setVehicleFuel" type="server" />
     <script src="help.lua" type="server" />

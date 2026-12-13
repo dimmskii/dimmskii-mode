@@ -184,14 +184,23 @@ Low Co. (LS) and Wheel Arch Angels (SF), all open.
 - **Trying on:** the highlighted part, colour or paintjob is put on the car (server-side, so the car
   really changes); leaving takes off whatever wasn't bought. The camera frames the category's part
   of the car (front, rear, side, roof).
-- **Submenus (ours; `menus` in `config/garages.lua`):** Repair, then **Body** (every upgrade slot not
-  named below), **Wheels** (their design; a submenu of one category opens straight into it),
+- **Submenus (ours; a tree of pages, `menus` in `config/garages.lua`):** Repair, then **Body** (every
+  upgrade slot not named below), **Wheels** (Wheel Type: the design; Wheel Color),
   **Performance** (vana-vehicles' parts, [vehicles.md](vehicles.md): Engine, Turbo, Brakes, Suspension,
   Tyres, Armour, Tyre armour, Lightweight, Drivetrain, with vanilla's Nitro and Hydraulics among them;
-  tried on like the rest), Colors, Paintjobs.
+  tried on like the rest), **Lights** (Lights Color: Headlights, Taillights), **Paint Job & Color**
+  (Color 1, Color 2, Skin: the paintjobs).
 - **Colours and paintjobs:** $150 each (vanilla). Colour 1 and 2 from the 127-colour palette
   (`carcols.dat`, seeded) in a grid; paintjobs for the 13 models that have them (vana-vehicles'
-  `paintjobs`).
+  `paintjobs`), with Remove skin, free (ours); Skin is greyed out on the rest. Color 1 or 2 is greyed out on a model that has no
+  part in it (`config/paint_data.lua`, seeded by `tools/seed/seed_paint.py` from the models'
+  materials: vana-cars' ones; the vanilla ones too when it's given a GTA folder, else both are
+  offered).
+- **Wheel and light colours (ours):** wheels $300, headlights and tail lights $500 each
+  (`colourPrices`), from the same palette or vana-vehicles' light colours (`lightColours`); the
+  crossed-out first cell is the standard colour, free. How they're drawn and which wheels can't take
+  one (Wheel Color is greyed out then): [vehicles.md](vehicles.md). The lights come on while you
+  choose theirs.
 - **Messages:** the game's: "You don't have enough money to buy this item." (`SHOPNO`), "Your
   vehicle is already this color." (`COLORNO`), "You have already bought this item!" (`CLTHNO2`).
 - **Kept:** bought parts, colours and paintjobs stay on the car, and `vana-vehicles` persists them
@@ -201,7 +210,7 @@ Low Co. (LS) and Wheel Arch Angels (SF), all open.
   is seeded by `tools/seed/seed_carmods.py`; stock and prices are read from `data/shopping.dat`.
   `config/spoilers_data.lua` (each model's spoilers) is seeded by `tools/seed/seed_spoilers.py` from
   the San Andreas Online branch's `Server/mods/deathmatch/logic/CVehicleUpgrades.cpp`.
-- `garagetest` (console): the stock resolves, a Blade's menu builds, a police car takes the
+- `garagetest` (console): the stock resolves, a Blade's menu builds as configured, light colours go on and off, a police car takes the
   universal parts, and spoilers go by model (a Sentinel takes one, a police car and a Blade none). Warp names for the doorways: `transfender`, `transfender.sf`, `transfender.lv`,
   `locolow`, `waa`.
 - **Not done:** the door closing behind you as vanilla's does, vanilla's per-part camera moves, the bonnet ornaments 1111/1112
