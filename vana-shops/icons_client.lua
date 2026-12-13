@@ -1,8 +1,9 @@
 -- The radar icons, drawn upright in the mod garages' and Pay 'n' Sprays' markers, always facing you:
--- vanilla's own sprites (radar_modGarage, radar_spray) from hud.txd (data/hud.txd, copied at setup).
+-- vanilla's own sprites (radar_modGarage, radar_spray) from hud.txd (vana-gametextures, copied at setup).
 local SIZE, RANGE = 1.5, 80 -- metres across; how far away they show
 local points = {}           -- { x, y, z (the icon's middle), sprite }
-local textures              -- name -> texture, false if hud.txd didn't load
+local textures              -- name -> texture once hud.txd has loaded
+local triedAt = -math.huge  -- without vana-gametextures (yet): asked again every few seconds
 
 for _, g in ipairs(GarageConfig.garages) do points[#points + 1] = { g.x, g.y, g.z + 1.0, "radar_modgarage" } end
 for _, g in ipairs(SprayConfig.garages) do
@@ -11,9 +12,9 @@ end
 
 addEventHandler("onClientRender", root, function()
     if getElementInterior(localPlayer) ~= 0 or getElementDimension(localPlayer) ~= 0 then return end
-    if textures == nil then
-        textures = SATxd.load("data/hud.txd") or false
-        if not textures then outputDebugString("[vana-shops] data/hud.txd didn't load (see docs/setup.md): no icons in the garage markers", 2) end
+    if not textures and getTickCount() - triedAt > 5000 then
+        triedAt = getTickCount()
+        textures = exports["vana-lib"]:loadGameTxd("hud.txd")
     end
     if not textures then return end
     local cx, cy, cz = getCameraMatrix()

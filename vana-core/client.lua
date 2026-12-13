@@ -52,7 +52,7 @@ local function describe(ped)
 end
 
 setTimer(function()
-    if not Debug.on("stuck") then
+    if not switchOn(resource, "stuck") then
         watched = {}
         return
     end
@@ -80,3 +80,19 @@ setTimer(function()
     end
     for ped in pairs(watched) do if not seen[ped] then watched[ped] = nil end end
 end, CHECK_MS, 0)
+
+-- Debug switches for the resource calling (server.lua has the same on the server): the switch is
+-- on its resource root as "vana:debug" ("all" or "topic,topic"). sourceResource is only right during
+-- an export call (after one, MTA's call() leaves it holding a stale value), so this resource's own
+-- checks use switchOn(resource, topic).
+function switchOn(res, topic)
+    local rootOf = res and getResourceRootElement(res)
+    local v = rootOf and getElementData(rootOf, "vana:debug")
+    return v == "all" or (type(v) == "string" and type(topic) == "string" and ("," .. v .. ","):find("," .. topic .. ",", 1, true) ~= nil)
+end
+
+function debugOn(topic) return switchOn(sourceResource, topic) end
+
+function debugLog(topic, text)
+    triggerServerEvent("vana-core:debug", localPlayer, getResourceName(sourceResource), tostring(topic), tostring(text))
+end

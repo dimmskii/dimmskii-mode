@@ -1,4 +1,4 @@
--- Menu input (client): one way through every menu, by keyboard, joystick or mouse. Import on the client.
+-- Menu input (client): one way through every menu, by keyboard, joystick or mouse (menu_client.lua serves it to other resources).
 --   MenuInput.action(key)       what an onClientKey key means in a menu: "up", "down", "left", "right",
 --                               "accept", "back" or nil. Arrows / D-pad / mouse wheel move; Enter, the
 --                               pad's sprint button (else joy1) accept; Backspace, Escape, the pad's

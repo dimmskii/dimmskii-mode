@@ -66,4 +66,4 @@ Activity.register("freight", {
     end,
 })
 
-Activity.test("freight", function() return Gxt.raw("FREI_04", "FTRAIN") ~= nil and #F.stations == 5, "5 stations" end)
+Activity.test("freight", function() return exports["vana-text"]:rawText("FREI_04", "FTRAIN") ~= nil and #F.stations == 5, "5 stations" end)

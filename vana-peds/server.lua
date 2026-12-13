@@ -20,7 +20,22 @@ local CONFIG = {
     maxHoldMs = 60000,  -- the longest a ped waits at a kerb before walking somewhere else
     followLost = 25,    -- a follower this far (m) from its slot leaves the group and walks on alone
 }
-Settings.bind(CONFIG, { density = "number", maxPerPlayer = "number" }) -- meta.xml settings (/vanaset)
+-- meta.xml settings (/vanaset, vana-core's bindSettings)
+for name, value in pairs(exports["vana-core"]:bindSettings({ density = "number", maxPerPlayer = "number" })) do CONFIG[name] = value end
+addEventHandler("onVanaSettingChange", resourceRoot, function(name, value) if value ~= nil then CONFIG[name] = value end end)
+
+-- Level crossings (vana-trains, docs/trains.md): the path links that cross the rails (RailCrossings,
+-- for the planner) and the ones closed now (a train coming or passing). None without vana-trains.
+RailCrossings = nil -- "area.id|area.id" -> { crossing, ... }
+local function refreshCrossings()
+    local trains = getResourceFromName("vana-trains")
+    if not trains or getResourceState(trains) ~= "running" then
+        RailCrossings = nil -- fetched again when it's back
+        return {}
+    end
+    RailCrossings = RailCrossings or exports["vana-trains"]:getCrossingIndex("ped") or nil
+    return exports["vana-trains"]:getClosedCrossings() or {}
+end
 
 local walkers = {}    -- ped -> walker
 local released = {}
@@ -409,7 +424,7 @@ setTimer(function()
     local signal = paths:getPedSignal()
     local _, _, walkMsLeft = exports["vana-lights"]:getPhase()
     if signal ~= "walk" then walkMsLeft = 0 end
-    local closedCrossings = TrainCrossings.refresh() -- level crossings closed for a train (vana-trains)
+    local closedCrossings = refreshCrossings() -- level crossings closed for a train (vana-trains)
     for _, walker in pairs(walkers) do updateWalker(walker, players, signal, walkMsLeft or 0, closedCrossings) end
     challengePlayers(players)
 
@@ -459,7 +474,7 @@ addCommandHandler("peds", function(source, _, action, value)
         for _, walker in pairs(walkers) do removeWalker(walker) end
         reply(("Removed %d pedestrians."):format(count))
     elseif action == "density" and tonumber(value) then
-        Settings.set("density", math.max(0, math.min(300, tonumber(value))) / 100) -- kept across restarts
+        set("@density", tostring(math.max(0, math.min(300, tonumber(value))) / 100)) -- kept across restarts (onVanaSettingChange applies it)
         reply(("Pedestrian density set to %d%% of vanilla."):format(CONFIG.density * 100))
     else
         reply(("Pedestrians are %s: %d walking, density %d%% of vanilla. Usage: /peds on|off|clear|density <percent>")

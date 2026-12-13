@@ -71,7 +71,8 @@ addEventHandler("onResourceStart", resourceRoot, function()
     for i, r in ipairs(G.ranges) do
         local m = createMarker(r.entry[1], r.entry[2], r.entry[3] - 0.1, "cylinder", 1.2, 255, 200, 0, 120)
         setElementInterior(m, r.interior)
-        Prompts.add(m, { text = "use the shooting range", use = function(player)
+        exports["vana-controls"]:addPrompt(m, "use the shooting range")
+        addEventHandler("onVanaPromptUse", m, function(player)
             if Activity.of(player) then return end
             local items = {}
             for wi, w in ipairs(G.weapons) do
@@ -82,10 +83,10 @@ addEventHandler("onResourceStart", resourceRoot, function()
             Activity.menu(player, Activity.text("ANR_1"), items, function(p, wi)
                 if not Activity.of(p) then Activity.start(p, "range", i, wi) end
             end)
-        end })
+        end, false)
     end
 end)
 
 Activity.test("range", function()
-    return Gxt.raw("ANR_7") ~= nil and #G.ranges == 4, "4 ranges, 4 weapons"
+    return exports["vana-text"]:rawText("ANR_7") ~= nil and #G.ranges == 4, "4 ranges, 4 weapons"
 end)

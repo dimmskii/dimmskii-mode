@@ -104,5 +104,5 @@ Activity.register("vigilante", {
 })
 
 Activity.test("vigilante", function()
-    return Gxt.raw("C_BREIF", "COPCAR") ~= nil and Gxt.raw("COP_M") ~= nil, ("%d police vehicles"):format(#V.vehicles)
+    return exports["vana-text"]:rawText("C_BREIF", "COPCAR") ~= nil and exports["vana-text"]:rawText("COP_M") ~= nil, ("%d police vehicles"):format(#V.vehicles)
 end)

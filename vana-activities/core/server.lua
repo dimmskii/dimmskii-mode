@@ -30,8 +30,8 @@ end
 
 -- Text by GXT key (this activity's table, then MAIN) with ~1~ numbers filled in; plain text passes through.
 function Activity.text(key, tableName, ...)
-    local s = Gxt.raw(key, tableName)
-    return Gxt.format(s or key, ...)
+    local s = exports["vana-text"]:rawText(key, tableName)
+    return exports["vana-text"]:formatText(s or key, ...)
 end
 
 function Activity.start(player, name, ...)
@@ -284,8 +284,8 @@ addEventHandler("onPlayerQuit", root, function()
 end)
 
 addEventHandler("onResourceStart", resourceRoot, function()
-    if not Gxt.load() then
-        outputServerLog("[vana-activities] data/american.gxt missing: activity text falls back to keys (see docs/setup.md)")
+    if not exports["vana-text"]:isReady() then
+        outputServerLog("[vana-activities] no game text (vana-text has no american.gxt): activity text falls back to keys")
     end
 end)
 

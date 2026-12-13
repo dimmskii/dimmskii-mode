@@ -1,9 +1,8 @@
 <meta>
     <info author="ProjectVana" name="Vana activities" description="Per-player activities: burglary, dating, side jobs, schools, races, minigames" version="0.1.0" type="script" edf:definition="edf/vana-activities.edf" />
-    <aclrequest>
-        <right name="function.loadstring" access="true" /> <!-- importing shared code from vana-lib -->
-    </aclrequest>
-    <script src="core/lib.lua" type="shared" />
+    <include resource="vana-lib" />
+    <include resource="vana-text" />
+    <include resource="vana-controls" />
     <script src="config/activities.lua" type="shared" />
     <script src="config/maps.lua" type="shared" />
     <script src="config/burglary.lua" type="shared" />
@@ -52,7 +51,6 @@
     <script src="games/pool.lua" type="server" />
     <script src="games/pool_client.lua" type="client" />
     <script src="games/rhythm_client.lua" type="client" />
-    <file src="data/LD_BEAT.txd" /> <!-- the beat display's sprites: copied from your game at setup -->
     <script src="games/dance.lua" type="server" />
     <script src="games/dance_client.lua" type="client" />
     <script src="help.lua" type="server" />

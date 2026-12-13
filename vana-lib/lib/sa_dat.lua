@@ -1,4 +1,4 @@
--- GTA:SA's line-based data files. Needs sa_reader.lua. Copied into resources by tools/sync-libs.sh.
+-- GTA:SA's line-based data files. Needs sa_reader.lua.
 SADat = SADat or {}
 
 -- Every non-empty line without its comment, as fields (commas and whitespace separate them).

@@ -1,5 +1,17 @@
--- Actions (docs/controls.md): every running resource's actions (vana-lib's actions module), made
--- commands on every client, run here. A command names its target (a player's name or a #id), or
+-- Actions (docs/controls.md): what a player does to something in the world, each one a command.
+-- Every running resource that exports getActions() lists its own there, as data, naming its exported
+-- functions for the parts that decide something; they're made commands on every client and run here:
+--   { name = "engine" (the command, lowercase), aliases = { ... },
+--     label = "Turn the engine on" (the /interact menu entry) or labelBy = "fn" (fn(name, player, target)),
+--     usage = "<amount> [player]", summary = "one line for /help",
+--     targets = { "vehicle", "player", "ped", "marker" } (none: no target),
+--     inside = true (the vehicle the player sits in is the target, wherever they look),
+--     reach = 5 (metres), right = "an ACL right the player needs",
+--     params = { { name, "number" | "string" | "target", required }, ... },
+--     accepts = "fn"    fn(name, target, player): this element is one it acts on
+--     available = "fn"  fn(name, player, target): listed in the menu right now
+--     run = "fn" }      fn(name, player, target, args): the message to show, or false and why
+-- Each fn is an exported function of that resource (its meta.xml); `name` lets one serve several. A command names its target (a player's name or a #id), or
 -- the client says what was clicked and what the player can see, nearest the middle of the view
 -- first; the first of those the action takes is the target. Every action passes the same gate:
 -- same dimension and interior, within its reach, in view, alive.
@@ -21,6 +33,7 @@ local function rebuild()
             if ok and type(defs) == "table" then
                 for _, def in ipairs(defs) do
                     if type(def.name) == "string" and not actions[def.name] then
+                        def.reach = def.reach or 5
                         local entry = { def = def, res = res }
                         actions[def.name] = entry
                         for _, a in ipairs(def.aliases or {}) do actions[a] = actions[a] or entry end
@@ -96,9 +109,41 @@ local function allowed(player, def)
     return not def.right or hasObjectPermissionTo(player, def.right, false)
 end
 
+-- One of an action's named functions (see the top), in the resource that added it: ok, results...
+local function callback(entry, field, ...)
+    local fn = entry.def[field]
+    if type(fn) ~= "string" then return false end
+    local ok, a, b
+    if entry.res == resource then
+        if type(_G[fn]) ~= "function" then return false end
+        ok, a, b = pcall(_G[fn], entry.def.name, ...)
+    else
+        ok, a, b = pcall(call, entry.res, fn, entry.def.name, ...)
+    end
+    if not ok then outputDebugString(("[actions] %s %s (%s): %s"):format(entry.def.name, field, fn, tostring(a)), 1) end
+    return ok, a, b
+end
+
+-- The element is one the action acts on: its type, then its accepts.
 local function takes(entry, player, target)
-    local ok, yes = pcall(call, entry.res, "checkActionTarget", entry.def.name, player, target)
+    local def = entry.def
+    if not def.targets then return target == nil end
+    if not isElement(target) then return false end
+    local kind, typed = getElementType(target), false
+    for _, t in ipairs(def.targets) do typed = typed or t == kind end
+    if not typed then return false end
+    if not def.accepts then return true end
+    local ok, yes = callback(entry, "accepts", target, player)
     return ok and yes == true
+end
+
+-- Runs it: true and the message to show (or nil), or false and why.
+local function runEntry(entry, player, target, args)
+    if entry.def.targets and not takes(entry, player, target) then return false, "You can't do that here." end
+    local ok, message, why = callback(entry, "run", player, target, args or {})
+    if not ok then return false end
+    if message == false then return false, why end
+    return true, message
 end
 
 -- The fixed gate every target passes. `seen`: the elements the player's client can see.
@@ -184,9 +229,9 @@ local function run(player, name, words, picked, seenList)
     local seenOrder, seen = asElements(seenList, 24)
     if isElement(picked) then seen[picked] = true end
     if def.targets then
-        local trace = Debug.on("targets") and {} or nil
+        local trace = exports["vana-core"]:debugOn("targets") and {} or nil
         if target then
-            if trace then Debug.log("targets", ("%s /%s: named %s, %s"):format(plainName(player), def.name, nameOf(target), takes(entry, player, target) and "taken" or "refused")) end
+            if trace then exports["vana-core"]:debugLog("targets", ("%s /%s: named %s, %s"):format(plainName(player), def.name, nameOf(target), takes(entry, player, target) and "taken" or "refused")) end
             if not takes(entry, player, target) then return status(player, "You can't do that to " .. (getElementType(target) == "player" and plainName(target) or "that") .. ".") end
         else
             local vehicle = def.inside and getPedOccupiedVehicle(player)
@@ -206,7 +251,7 @@ local function run(player, name, words, picked, seenList)
                 end
             end
             if trace then
-                Debug.log("targets", ("%s /%s: %d seen, clicked %s, inside %s; %s"):format(plainName(player), def.name, #seenOrder,
+                exports["vana-core"]:debugLog("targets", ("%s /%s: %d seen, clicked %s, inside %s; %s"):format(plainName(player), def.name, #seenOrder,
                     nameOf(picked), nameOf(vehicle), #trace > 0 and table.concat(trace, "; ") or "no candidates"))
             end
             if not target then return status(player, firstWhy or "There's nothing here for that.") end
@@ -214,9 +259,16 @@ local function run(player, name, words, picked, seenList)
         local ok, reason = gate(player, def, target, seen)
         if not ok then return status(player, reason) end
     end
-    local pok, _, message = pcall(call, entry.res, "runAction", def.name, player, target, args)
-    if not pok then return end
-    if message then status(player, message) end
+    local _, message = runEntry(entry, player, target, args)
+    if type(message) == "string" then status(player, message) end
+end
+
+-- For a resource's own prompts and menus: an action run by name, as if typed with that target.
+function runAction(name, player, target, args)
+    local entry = type(name) == "string" and actions[name]
+    if not entry or not isElement(player) then return false end
+    if not allowed(player, entry.def) then return false, "You can't use that." end
+    return runEntry(entry, player, target, args)
 end
 
 addEvent("vana-controls:run", true)
@@ -237,17 +289,24 @@ end)
 addEvent("vana-controls:menu", true)
 addEventHandler("vana-controls:menu", resourceRoot, function(target)
     if not isElement(target) then return end
-    local items, done = {}, {}
+    local items = {}
     for _, def in ipairs(listed) do
         local entry = actions[def.name]
-        if not done[entry.res] then
-            done[entry.res] = true
-            local ok, list = pcall(call, entry.res, "getTargetActions", client, target)
-            for _, item in ipairs(ok and type(list) == "table" and list or {}) do
-                local own = actions[item.name]
-                if own and allowed(client, own.def) and gate(client, own.def, target, { [target] = true }) then
-                    items[#items + 1] = item
+        if def.targets and allowed(client, def) and takes(entry, client, target) and gate(client, def, target, { [target] = true }) then
+            local shown = true
+            if def.available then
+                local ok, yes = callback(entry, "available", client, target)
+                shown = ok and yes == true
+            end
+            if shown then
+                local label = def.label
+                if def.labelBy then
+                    local ok, text = callback(entry, "labelBy", client, target)
+                    label = ok and type(text) == "string" and text or label
                 end
+                local needsInput = false
+                for _, p in ipairs(def.params or {}) do needsInput = needsInput or (p[3] and p[2] ~= "target") end
+                items[#items + 1] = { name = def.name, label = label or def.name, needsInput = needsInput }
             end
         end
     end
@@ -309,8 +368,8 @@ addCommandHandler("controlstest", function(source)
         if actions.hood and warpPedIntoVehicle(ped, v, 1) then
             check("from inside, the hood of your own car", takes(actions.hood, ped, v))
             check("from inside, not another car's hood", not takes(actions.hood, ped, v2))
-            local pok, _, why = pcall(call, actions.hood.res, "runAction", "hood", ped, v, {})
-            check("a passenger can't open the hood", pok and why == "Only the driver can do that.")
+            local _, why = runEntry(actions.hood, ped, v, {})
+            check("a passenger can't open the hood", why == "Only the driver can do that.")
         end
     end
     for _, e in ipairs({ v, v2, ped }) do if isElement(e) then destroyElement(e) end end

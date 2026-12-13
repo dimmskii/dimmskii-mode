@@ -21,7 +21,7 @@ local closedCrossings = {}    -- id -> true while closed (traffic and peds ask: 
 -- (once: a second flip would mean the check is wrong, not the flag).
 local clockwiseGrows, flipped = true, false
 
-local function sync(text) if Debug.on("sync") then Debug.log("sync", text) end end
+local function sync(text) if exports["vana-core"]:debugOn("sync") then exports["vana-core"]:debugLog("sync", text) end end
 
 local function serviceCounts()
     local out = {}
@@ -89,7 +89,7 @@ local function setOwner(train, l, owner)
 end
 
 -- A model, or an added vehicle's name (vana-cars); `fallback` when that isn't there.
--- local function modelOf(model, fallback) -- Waiting on MTA Neon fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
+-- local function modelOf(model, fallback) -- Waiting on a San Andreas Online branch fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
 --     if type(model) ~= "string" then return model end
 --     local res = getResourceFromName("vana-cars")
 --     if res and getResourceState(res) == "running" then
@@ -101,11 +101,11 @@ end
 
 local function materialize(train, owner)
     local t = Tracks[train.track]
-    -- local service = CONFIG.services[train.service] -- Waiting on MTA Neon fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
+    -- local service = CONFIG.services[train.service] -- Waiting on a San Andreas Online branch fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
     local x, y, z, heading = TracksData.pointAt(t, train.s)
     if not train.forward then heading = (heading + 180) % 360 end
     local engine = createVehicle(train.engine, x, y, z + 1, 0, 0, heading)
-    -- local engine = createVehicle(modelOf(train.engine, service.engine), x, y, z + 1, 0, 0, heading) -- Waiting on MTA Neon fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
+    -- local engine = createVehicle(modelOf(train.engine, service.engine), x, y, z + 1, 0, 0, heading) -- Waiting on a San Andreas Online branch fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
     if not engine then return false end
     local l = { engine = engine, cars = {}, sent = -1, sentAt = 0, lastS = train.s, stillTicks = 0, wrongWay = 0 }
     local dir = train.forward and 1 or -1
@@ -113,7 +113,7 @@ local function materialize(train, owner)
     for k, model in ipairs(train.cars) do
         local cx, cy, cz = TracksData.pointAt(t, train.s - dir * k * CONFIG.carSpacing)
         local car = createVehicle(model, cx, cy, cz + 1, 0, 0, heading)
-        -- local car = createVehicle(modelOf(model, service.cars[1]), cx, cy, cz + 1, 0, 0, heading) -- Waiting on MTA Neon fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
+        -- local car = createVehicle(modelOf(model, service.cars[1]), cx, cy, cz + 1, 0, 0, heading) -- Waiting on a San Andreas Online branch fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
         if car then
             l.cars[#l.cars + 1] = car
             attachTrailerToVehicle(prev, car)
@@ -380,7 +380,12 @@ local function rebuild()
     trains, lastId = Schedule.build(serviceCounts())
 end
 
-Settings.bind(counts, { freight = "number", passenger = "number", trams = "number" }, rebuild)
+-- meta.xml settings (/vanaset, vana-core's bindSettings)
+for name, value in pairs(exports["vana-core"]:bindSettings({ freight = "number", passenger = "number", trams = "number" })) do counts[name] = value end
+addEventHandler("onVanaSettingChange", resourceRoot, function(name, value)
+    if value ~= nil then counts[name] = value end
+    rebuild(name, value)
+end)
 rebuild()
 setTimer(tick, CONFIG.tick, 0)
 
@@ -391,7 +396,7 @@ addEventHandler("vana-trains:hurt", resourceRoot, function(ped, attacker)
     Platforms.hurt(ped, attacker, live)
 end)
 
--- For vana-traffic and vana-peds (vana-lib's train_crossings): every level crossing, and the closed ones.
+-- For vana-traffic and vana-peds (their refreshCrossings): every level crossing, by link (getCrossingIndex), and the closed ones.
 function getCrossings()
     local out = {}
     for i, c in ipairs(crossings) do out[i] = { id = c.id, x = c.x, y = c.y, z = c.z, a = c.a, b = c.b, kind = c.kind, track = c.track } end
@@ -399,6 +404,21 @@ function getCrossings()
 end
 
 function getClosedCrossings() return closedCrossings end
+
+-- The crossings of one kind ("vehicle" or "ped") by the path link they're on, either way round:
+-- { ["area.id|area.id"] = { crossing, ... } }, for vana-traffic's and vana-peds' route planners.
+function getCrossingIndex(kind)
+    local index = {}
+    for _, c in ipairs(getCrossings()) do
+        if c.kind == kind then
+            for _, key in ipairs({ c.a .. "|" .. c.b, c.b .. "|" .. c.a }) do
+                index[key] = index[key] or {}
+                table.insert(index[key], c)
+            end
+        end
+    end
+    return index
+end
 
 addEventHandler("onPlayerQuit", root, function()
     for _, l in pairs(live) do if l.owner == source then l.owner = nil end end
@@ -430,7 +450,7 @@ addCommandHandler("trains", function(source, _, action, value)
         reply("Train debug " .. (value == "on" and "on: train lines in the server log." or "off.") .. " (as /vanadebug trains sync)")
     elseif CONFIG.services[action] and tonumber(value) then
         local service = CONFIG.services[action]
-        Settings.set(service.setting, math.max(0, math.min(8, math.floor(tonumber(value))))) -- kept across restarts
+        set("@" .. service.setting, tostring(math.max(0, math.min(8, math.floor(tonumber(value)))))) -- kept across restarts
         reply(("%d %s trains (all trains reset)."):format(counts[service.setting], action))
     else
         local lines = {}

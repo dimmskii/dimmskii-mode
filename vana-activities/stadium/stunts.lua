@@ -55,6 +55,6 @@ addEventHandler("onResourceStart", resourceRoot, function()
 end)
 
 Activity.test("stunts", function()
-    return #S.bmx.coronas == 19 and #S.nrg.coronas >= 18 and Gxt.raw("STUNT_6", "STUNT") ~= nil,
+    return #S.bmx.coronas == 19 and #S.nrg.coronas >= 18 and exports["vana-text"]:rawText("STUNT_6", "STUNT") ~= nil,
         ("BMX %d, NRG %d coronas"):format(#S.bmx.coronas, #S.nrg.coronas)
 end)

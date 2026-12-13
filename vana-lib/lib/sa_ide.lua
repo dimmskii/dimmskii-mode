@@ -1,6 +1,6 @@
 -- GTA:SA item definitions (.ide): sections (objs, tobj, cars, peds, weap, ...) of comma-separated
 -- fields, each closed by "end". Like the engine's loader, commas count as whitespace (a few retail
--- lines miss them). Needs sa_reader.lua. Copied into resources by tools/sync-libs.sh.
+-- lines miss them). Needs sa_reader.lua.
 SAIde = SAIde or {}
 
 -- { [section] = { fields, ... } } for the wanted sections (all when nil), in file order.

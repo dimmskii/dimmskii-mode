@@ -28,7 +28,7 @@ out of sight, belly scraping). The resting height is what the game's suspension 
 it): the first time a model stands parked, its owner's client drops it from 3 m onto its wheels,
 lets it settle and keeps the height (shared with every client, logged for `rests` in
 `config/air.lua`; measured so far: AT-400 0.99 m, Andromada 2.23 m, Shamal 1.93 m). Until then: the model's wheel
-positions less their radius. This is ours, not Neon's native recording playback:
+positions less their radius. This is ours, not SA:O's native recording playback:
 that can't start partway through or move to another client. A
 new owner gets the leg and how far into it the aircraft is, and carries on. Without a pilot (shot,
 pulled out) the flying stops and the game's physics has it: what's in the air comes down.

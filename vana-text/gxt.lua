@@ -1,9 +1,20 @@
 -- GTA:SA text (american.gxt): TABL lists the tables (MAIN and the mission tables); each table's TKEY
 -- maps JAMCRC32(key) to an offset into its TDAT strings. Tables are read when first used.
--- Needs sa_reader.lua. Copied into resources by tools/sync-libs.sh.
+-- vana-text's own reader: other resources ask vana-text (server.lua) for the text.
 Gxt = Gxt or {}
 
-local u32, band, bxor, rshift = SA.u32, SA.band, SA.bxor, SA.rshift
+local byte = string.byte
+local band, bxor, rshift = bitAnd, bitXor, bitRShift
+local function u32(s, o) local a, b, c, d = byte(s, o, o + 3) return a + b * 256 + c * 65536 + d * 16777216 end
+local function fixed(s, o, length) return (s:sub(o, o + length - 1):gsub("%z.*", "")) end
+local function readFile(path)
+    if not fileExists(path) then return nil end
+    local f = fileOpen(path, true)
+    if not f then return nil end
+    local s = fileRead(f, fileGetSize(f))
+    fileClose(f)
+    return s
+end
 
 local crcTable = {}
 for i = 0, 255 do
@@ -45,13 +56,13 @@ end
 
 -- Loads the file (default data/american.gxt). False if it's missing or not a GXT.
 function Gxt.load(path)
-    text, tableAt, loaded = SA.readFile(path or "data/american.gxt"), {}, {}
+    text, tableAt, loaded = readFile(path or "data/american.gxt"), {}, {}
     if not text or text:sub(5, 8) ~= "TABL" then text = nil return false end
     -- 12-byte entries: an 8-byte name and an offset. MAIN's offset points at its TKEY; mission tables
     -- repeat their 8-byte name first.
     for i = 0, u32(text, 9) / 12 - 1 do
         local entry = 13 + i * 12
-        local name = SA.fixed(text, entry, 8)
+        local name = fixed(text, entry, 8)
         tableAt[name] = u32(text, entry + 8) + 1 + (name == "MAIN" and 0 or 8)
     end
     return readTable("MAIN") ~= nil

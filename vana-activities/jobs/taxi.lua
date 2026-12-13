@@ -186,6 +186,6 @@ end)
 Activity.test("taxi", function()
     local x, y, z = Activity.streetSpot(2495, -1665, 13, 300, 1500, "vehicle", { 2495, -1665, 13 })
     local px = Activity.streetSpot(2495, -1665, 13, 60, 180, "ped")
-    local ok = x ~= nil and px ~= nil and Gxt.raw("TX_PKUP", "TAXI1") ~= nil
+    local ok = x ~= nil and px ~= nil and exports["vana-text"]:rawText("TX_PKUP", "TAXI1") ~= nil
     return ok, x and ("a destination from Grove Street: %.0f, %.0f"):format(x, y) or "no street spot found"
 end)

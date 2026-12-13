@@ -163,6 +163,6 @@ Activity.register("paramedic", {
 })
 
 Activity.test("paramedic", function()
-    local ok = #Jobs.paramedic.hospitals == 8 and Gxt.raw("ALEVEL", "AMBULAE") ~= nil and Gxt.raw("REWARD") ~= nil
+    local ok = #Jobs.paramedic.hospitals == 8 and exports["vana-text"]:rawText("ALEVEL", "AMBULAE") ~= nil and exports["vana-text"]:rawText("REWARD") ~= nil
     return ok, ("%d hospitals, %d levels"):format(#Jobs.paramedic.hospitals, Jobs.paramedic.levels)
 end)

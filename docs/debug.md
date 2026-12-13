@@ -28,12 +28,13 @@ Restricted (`command.vanadebug`; vana-player grants it to `Admin`). Works at the
   so they survive restarts. vana-core puts each resource's switch on its root element as element data
   `vana:debug` (`"all"` or `"topic,topic"`) whenever that resource starts, so its server and its
   clients both see it.
-- **Reading one:** vana-lib's `debug` module (`Debug.on(topic)`, either side), or the element data
-  directly where a resource imports nothing on that side (vana-traffic's server).
-- **Output:** `Debug.log(topic, text)` writes `[debug <resource>:<topic>] ...` to the server log; on
-  a client it goes through vana-core (60 lines a minute per player, only while that switch is on).
+- **Reading one:** `exports["vana-core"]:debugOn(topic)` (either side; the switch of the resource
+  calling), or the element data directly.
+- **Output:** `exports["vana-core"]:debugLog(topic, text)` writes `[debug <resource>:<topic>] ...` to
+  the server log; from a client it goes through vana-core's server (60 lines a minute per player,
+  only while that switch is on).
 - **A new check:** add the topic to `TOPICS` in `vana-core/server.lua` (it lists them and refuses
-  unknown ones), guard it with `Debug.on`, and say what it does here.
+  unknown ones), guard it with `debugOn`, and say what it does here.
 
 ## Topics
 

@@ -81,7 +81,7 @@ In `gtaref/mta_modded`, with their readmes' credits:
 - **gta-reversed** (<https://github.com/gta-reversed/gta-reversed>): engine behaviour and tables
   (vehicle audio settings, lane width, radio IDs), recorded as data in our configs.
 - **Sanny Builder**'s opcode database (`SASCM.INI`), used to read compiled CLEO scripts.
-- **MTA Neon** (<https://github.com/Dryxio/mtasa-neon>): the engine fork, and the API lists in
+- **San Andreas Online branch** of MTA:SA, formerly MTA Neon (<https://github.com/Dryxio/san-andreas-online>): the engine fork, and the API lists in
   `tools/luacheck/`.
 
 ### Extended Vanilla Vehicles Pack Reboot 2.0 (EVVPR)

@@ -134,7 +134,7 @@ setTimer(function()
             if o.mode == "attack" or not o.given then
                 local ok = run(ped, o, now)
                 o.given = o.given or ok
-                if Debug.on("brains") and not ok then Debug.log("brains", ("refused %s for %s"):format(o.mode, tostring(getElementData(ped, "vana:animal")))) end
+                if exports["vana-core"]:debugOn("brains") and not ok then exports["vana-core"]:debugLog("brains", ("refused %s for %s"):format(o.mode, tostring(getElementData(ped, "vana:animal")))) end
             end
         end
     end

@@ -138,7 +138,7 @@ addEventHandler("onResourceStart", resourceRoot, function()
     local m = F.pumpMarker
     for i, p in ipairs(F.pumps) do
         createMarker(p[1], p[2], p[3] - 0.6, "cylinder", m.size, m.colour[1], m.colour[2], m.colour[3], m.colour[4])
-        MapPoints.set("gasstation:" .. i, { category = "gasstation", x = p[1], y = p[2], z = p[3] })
+        setElementData(resourceRoot, "vana:map:gasstation:" .. i, { category = "gasstation", x = p[1], y = p[2], z = p[3] }, false)
     end
     for _, p in ipairs(F.pumpProps or {}) do createObject(F.pumpModel, p[1], p[2], p[3], 0, 0, p[4]) end
 end)

@@ -35,7 +35,7 @@ local function serve(player, vehicle, index)
     if not isVehicleDamaged(vehicle) then return tell(player, S.nothingText) end
     if getPlayerMoney(player) < S.price then
         -- Vanilla's "No more freebies / $100 to respray!" and its no-cash sound.
-        return tell(player, Gxt.get("GA_3") or ("$" .. S.price .. " to repair!"), 14)
+        return tell(player, exports["vana-text"]:plainText("GA_3") or ("$" .. S.price .. " to repair!"), 14)
     end
     busy[index] = player
     setElementFrozen(vehicle, true)
@@ -92,7 +92,7 @@ addEventHandler("onResourceStart", resourceRoot, function()
         setGarageOpen(g.door, true)
         local cx = g.corner[1] + (g.a[1] + g.b[1]) / 2
         local cy = g.corner[2] + (g.a[2] + g.b[2]) / 2
-        MapPoints.set("spray:" .. i, { category = "spray", x = cx, y = cy, z = g.corner[3] })
+        setElementData(resourceRoot, "vana:map:spray:" .. i, { category = "spray", x = cx, y = cy, z = g.corner[3] }, false)
         local m = S.marker
         createMarker(cx, cy, g.corner[3] - 0.1, "cylinder", m.size, m.colour[1], m.colour[2], m.colour[3], m.colour[4])
     end

@@ -2,7 +2,7 @@
 -- the game reads the tracks from map data (tracks_data.lua).
 -- Text: the node count, then one node a line, "x y z flag". flag 1 marks the six station stops (all
 -- on the mainland line). The game numbers the tracks in the order it loads the files, which is not
--- the files' own numbering (checked against Neon's copy of the default tracks, Shared/gta/TrackNodes.h).
+-- the files' own numbering (checked against SA:O's copy of the default tracks, Shared/gta/TrackNodes.h).
 TracksFormat = {}
 
 TracksFormat.files = { [0] = "tracks.dat", [1] = "tracks3.dat", [2] = "tracks2.dat", [3] = "tracks4.dat" }

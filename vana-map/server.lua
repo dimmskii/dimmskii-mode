@@ -1,7 +1,12 @@
 -- The map: permanent points other resources publish (shops, schools, races ...), drawn as radar blips
--- on each client (client.lua), so per-player legends, filters and GPS can live here later. Providers call
--- setPoint / removePoint; their points go when they stop. Clients get the whole set on join and changes
--- as they happen. Point: { category | tag, x, y, z, interior (0), label }.
+-- on each client (client.lua), so per-player legends, filters and GPS can live here later.
+-- A provider puts each point on its own resource root as element data (server-only), any time, in
+-- any start order:
+--   setElementData(resourceRoot, "vana:map:" .. id, { category | tag, x, y, z, interior (0), label }, false)
+--   removeElementData(resourceRoot, "vana:map:" .. id)
+-- Its points go when it stops; this resource picks them all up again when it (re)starts. Clients get
+-- the whole set on join and changes as they happen. Ids are shared by everyone: prefix them.
+local PREFIX = "vana:map:"
 local points = {} -- id -> point (with .owner)
 local ready = {} -- players whose client has said hello
 
@@ -20,23 +25,48 @@ local function resolve(p)
     end
 end
 
-function setPoint(id, p)
-    if type(id) ~= "string" or type(p) ~= "table" or not tonumber(p.x) then return false end
+-- A point as given (false: gone) -> the change to send, or nil when it's no point of ours.
+local function take(owner, id, p)
+    if p == nil or p == false then
+        if not points[id] then return nil end
+        points[id] = nil
+        return false
+    end
+    if type(p) ~= "table" or not tonumber(p.x) then return nil end
     local category = resolve(p)
-    if not category then return false end
-    local point = { category = category, x = p.x, y = p.y, z = p.z or 0, interior = p.interior or 0, label = p.label,
-                    owner = sourceResource and getResourceName(sourceResource) or "vana-map" }
+    if not category then return nil end
+    local point = { category = category, x = p.x, y = p.y, z = p.z or 0, interior = p.interior or 0, label = p.label, owner = owner }
     points[id] = point
-    send({ [id] = point })
-    return true
+    return point
 end
 
-function removePoint(id)
-    if not points[id] then return false end
-    points[id] = nil
-    send({ [id] = false })
-    return true
+local function ownerOf(element)
+    for _, res in ipairs(getResources()) do
+        if getResourceState(res) == "running" and getResourceRootElement(res) == element then return getResourceName(res) end
+    end
 end
+
+addEventHandler("onElementDataChange", root, function(key, _, new)
+    if type(key) ~= "string" or key:sub(1, #PREFIX) ~= PREFIX or client then return end
+    local owner = ownerOf(source)
+    if not owner then return end
+    local id = key:sub(#PREFIX + 1)
+    local change = take(owner, id, new)
+    if change ~= nil then send({ [id] = change }) end
+end)
+
+-- Every running resource's points (this one starting late, or again).
+local function collect()
+    for _, res in ipairs(getResources()) do
+        if getResourceState(res) == "running" then
+            local rootOf = getResourceRootElement(res)
+            for key, value in pairs(rootOf and getAllElementData(rootOf) or {}) do
+                if type(key) == "string" and key:sub(1, #PREFIX) == PREFIX then take(getResourceName(res), key:sub(#PREFIX + 1), value) end
+            end
+        end
+    end
+end
+addEventHandler("onResourceStart", resourceRoot, collect)
 
 addEvent("vana-map:hello", true)
 addEventHandler("vana-map:hello", resourceRoot, function()
@@ -47,18 +77,13 @@ end)
 addEventHandler("onPlayerQuit", root, function() ready[source] = nil end)
 
 -- A provider stopping takes its points with it.
-addEventHandler("onResourceStop", root, function(resource)
-    local name = getResourceName(resource)
+addEventHandler("onResourceStop", root, function(res)
+    local name = getResourceName(res)
     local gone = {}
     for id, p in pairs(points) do
         if p.owner == name then points[id], gone[id] = nil, false end
     end
     if next(gone) then send(gone) end
-end)
-
--- Providers that started first publish again when the map starts.
-addEventHandler("onResourceStart", resourceRoot, function()
-    triggerEvent("vana-map:ready", root)
 end)
 
 addCommandHandler("maptest", function(source)

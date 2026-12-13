@@ -1,5 +1,6 @@
 -- Map data (vana-lib's map_data): the speakers music zones are heard from, in vana-data-radio. Placed
 -- by hand in the Map Editor (no seed).
+MapDatasets = MapDatasets or {} -- in the game; the converter (tools/convert) has vana-lib's map_data
 MapDatasets.radio = {
     resource = "vana-data-radio", file = "radio.map", definition = "vana-radio",
     types = {
@@ -17,6 +18,6 @@ MapDatasets.radio = {
 }
 
 -- In the game (not the converter): the tables the code uses.
-if MapData.load then
-    Speakers = MapData.load(MapDatasets.radio).Speakers
+if getElementsByType then -- in the game (the converter loads this file too): vana-lib reads the data
+    Speakers = MapDatasets.radio.fromRecords((exports["vana-lib"]:loadMapData(MapDatasets.radio.resource, MapDatasets.radio.types, MapDatasets.radio.clients))).Speakers
 end

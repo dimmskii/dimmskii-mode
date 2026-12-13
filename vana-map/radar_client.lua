@@ -1,4 +1,4 @@
--- The radar, ours in place of GTA's (hidden): where GTA's would be (Neon's radar layout: position and
+-- The radar, ours in place of GTA's (hidden): where GTA's would be (SA:O's radar layout: position and
 -- size in pixels), the radar tiles around you in a disc on the stock radar's water (#738AAF), turned
 -- with the camera or north up (preferences), vanilla's ring round it, every point and blip (draw_client.lua)
 -- at the preferred size, the GPS route, north and you. Like vanilla: nearby icons (shops, gas stations)

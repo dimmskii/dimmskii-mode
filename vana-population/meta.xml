@@ -1,9 +1,6 @@
 <meta>
     <info author="ProjectVana" name="Vana population" description="Vanilla population rules: zones, popcycle, ped/car groups, gangs" version="0.1.0" type="script" />
-    <aclrequest>
-        <right name="function.loadstring" access="true" /> <!-- importing shared code from vana-lib -->
-    </aclrequest>
-    <script src="lib.lua" type="server" />
+    <include resource="vana-lib" />
     <script src="config/zones.lua" type="server" />
     <script src="config/gangs.lua" type="server" />
     <script src="config/groups.lua" type="server" />

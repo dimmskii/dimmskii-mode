@@ -114,7 +114,7 @@ addEventHandler("onResourceStart", resourceRoot, function()
     for i, city in ipairs(C.cities) do
         local b = city.base
         local m = createMarker(b[1], b[2], b[3] - 0.5, "cylinder", 2.5, 255, 200, 0, 110)
-        MapPoints.set("courier:" .. i, { category = "courier", x = b[1], y = b[2], z = b[3] })
+        setElementData(resourceRoot, "vana:map:courier:" .. i, { category = "courier", x = b[1], y = b[2], z = b[3] }, false)
         addEventHandler("onMarkerHit", m, function(player, matching)
             local bike = isElement(player) and getElementType(player) == "player" and getPedOccupiedVehicle(player)
             if matching and bike and getElementModel(bike) == city.bike and not Activity.of(player) then
@@ -137,5 +137,5 @@ end)
 Activity.test("courier", function()
     local drops = 0
     for _, c in ipairs(C.cities) do drops = drops + #c.drops end
-    return drops > 40 and Gxt.raw("BCOU_4", "BCOU") ~= nil, ("%d drop-offs in 3 cities"):format(drops)
+    return drops > 40 and exports["vana-text"]:rawText("BCOU_4", "BCOU") ~= nil, ("%d drop-offs in 3 cities"):format(drops)
 end)

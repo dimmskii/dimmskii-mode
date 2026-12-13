@@ -40,17 +40,14 @@ local TRACK = { x = 265, y = 390, width = 355, arrow = 32, ring = 64, future = 4
 local FLASH = { perfect = { 255, 25 }, good = { 190, 80 }, other = { 90, 100 } }
 local FLASH_FADE_MS = 270 -- vanilla fades per frame; this is its fade at the game's 30 fps
 
-local sprites -- LD_BEAT's textures (data/LD_BEAT.txd, copied at setup), or false if they didn't load
+local sprites -- LD_BEAT's textures (vana-gametextures, copied at setup); nil until they load: plain arrows
 
 local function textures()
-    if sprites == nil then
-        sprites = SATxd.load("data/LD_BEAT.txd") or false
-        if not sprites or not sprites.cring then
-            outputDebugString("[vana-activities] data/LD_BEAT.txd didn't load (see docs/setup.md): plain arrows", 2)
-            sprites = false
-        end
+    if not sprites then
+        local loaded = exports["vana-lib"]:loadGameTxd("LD_BEAT.txd")
+        sprites = loaded and loaded.cring and loaded or nil
     end
-    return sprites
+    return sprites or false
 end
 
 local function sx(v) return v * (select(2, guiGetScreenSize()) / 720) end

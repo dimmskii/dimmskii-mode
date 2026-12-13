@@ -12,11 +12,11 @@ higher-resolution set, as the pack does.
 
 ## How
 
-- **Models:** at start the server asks Neon for a model per vehicle (`engineRequestModel("vehicle",
+- **Models:** at start the server asks SA:O for a model per vehicle (`engineRequestModel("vehicle",
   parent, name)`: IDs from 42341 up, the same on every client), and sets its handling from the
   pack's `handling.cfg` line (`setModelHandling`; the value and lights' shapes aren't settable and
   stay the parent's). Clients load its TXD and DFF onto that model only (`client.lua`).
-- **IDs change** each time vana-cars starts (Neon doesn't reuse freed IDs), so other resources ask
+- **IDs change** each time vana-cars starts (SA:O doesn't reuse freed IDs), so other resources ask
   it by name (`getModel`), and kept cars are saved by model name (`modelName` in vana-vehicles'
   snapshot) and rebuilt by it.
 - **Dressing:** a vehicle of an added model made by any resource gets one of the model's own colour
@@ -30,7 +30,7 @@ higher-resolution set, as the pack does.
   time a vehicle of it streams in (it shows as its parent until then), and the service vehicles'
   variants in the background, two at a time. MTA keeps them for next time. The shared textures
   (14 MB) come at join.
-- **The ID budget:** Neon never reuses a model ID while the server runs (so a late packet can't be
+- **The ID budget:** SA:O never reuses a model ID while the server runs (so a late packet can't be
   mistaken for a new model), and IDs go up to 65534: vana-cars can be restarted about 60 times
   (365 models each) before the server itself must be. Allocation failures are a warning in the log.
 
@@ -55,10 +55,10 @@ higher-resolution set, as the pack does.
 | Securicar (428) | in Las Venturas only the casino Securicar |
 
 - **Trains:** none for now. **On hold (commented out):** the added train models (Streakliner, Mastodon and its wagons) crash
-the client: Neon's `CPoolsSA::AddTrain` only creates the six vanilla train models, and an added one
+the client: SA:O's `CPoolsSA::AddTrain` only creates the six vanilla train models, and an added one
 reaches `CTrain::CreateMissionTrain` with no model (2026-10-23). Their entries in
 `config/vehicles.lua`, their files in `meta.xml` and vana-trains' use of them are commented out,
-waiting on a fix in Neon.
+waiting on a fix in the San Andreas Online branch.
 - **Aircraft** (vana-air): Little Willy and the Armadillo among the helicopters passing by, the
   Baron and AT-20 among the small planes overhead and the airliner among the big ones; the Blimp
   drifts over now and then.

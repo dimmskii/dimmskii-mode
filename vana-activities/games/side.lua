@@ -119,5 +119,5 @@ addEventHandler("vana-side:done", resourceRoot, function(score)
 end)
 
 Activity.test("side games", function()
-    return Gxt.raw("HORS__1", "OTB") ~= nil and Gxt.raw("HORS149", "OTB") ~= nil, "betting, arcade, basketball"
+    return exports["vana-text"]:rawText("HORS__1", "OTB") ~= nil and exports["vana-text"]:rawText("HORS149", "OTB") ~= nil, "betting, arcade, basketball"
 end)

@@ -514,11 +514,11 @@ Activity.test("dating", function()
     local ok, missing = true, {}
     for _, g in ipairs(D.girls) do
         for _, key in ipairs({ g.reply.yes, g.reply.no, g.keys }) do
-            if not Gxt.raw(key) then ok = false missing[#missing + 1] = key end
+            if not exports["vana-text"]:rawText(key) then ok = false missing[#missing + 1] = key end
         end
     end
     for _, key in ipairs({ "GF_0004", "GF_0014", "GF_0026", "GF_0027", "GF_0028", "GF_0029", "GF_0033", "GF_0036", "GF_H006", "GF_H017" }) do
-        if not Gxt.raw(key) then ok = false missing[#missing + 1] = key end
+        if not exports["vana-text"]:rawText(key) then ok = false missing[#missing + 1] = key end
     end
     local alive = 0
     for _, ped in pairs(meetPeds) do if isElement(ped) and not isPedDead(ped) then alive = alive + 1 end end

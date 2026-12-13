@@ -1,4 +1,4 @@
--- The shop menu, in the vanilla style (vana-lib's menu_list): a box top-left, arrow keys (or the pad,
+-- The shop menu, in the vanilla style (vana-controls' menus): a box top-left, arrow keys (or the pad,
 -- or the mouse) to choose, Enter (or a click) to buy, Backspace (or a right click) to go back or leave.
 -- Clothes are grouped by apparel category; owned clothes say OWNED. Purchases are only requests; the
 -- server decides. The highlighted item is reported as you move through the menu: wearables are tried
@@ -6,7 +6,8 @@
 local TITLES = { weapons = "Ammu-Nation", food = "Order", clothes = "Clothes", misc = "24/7", closet = "Closet", fighting = "Fighting style", hair = "Barber", tattoo = "Tattoos" }
 local ARROW, OWNED, PRICE = tocolor(172, 203, 241), tocolor(172, 203, 241), tocolor(110, 190, 110)
 local menu -- { title, items, categories, category, previewed }
-local list
+local list = exports["vana-controls"]:createMenu{ x = 40, y = 120, width = 360, rows = 12, footer = "%money%" }
+local shown = {} -- the rows the menu shows now (with what each does)
 
 -- Tells the server what's highlighted (nil: nothing, e.g. back at the categories).
 local function preview(row)
@@ -54,57 +55,60 @@ local function rows()
 end
 
 function rebuild(index)
-    list:setTitle(menu.category and (menu.title .. ": " .. (categoryName(menu.category) or "")) or menu.title)
-    list:setItems(rows(), index)
+    local C = exports["vana-controls"]
+    C:setMenuTitle(list, menu.category and (menu.title .. ": " .. (categoryName(menu.category) or "")) or menu.title)
+    C:setMenuHint(list, menu.category and "Enter: choose   Backspace: back"
+        or (menu.categories and "Enter: open   Backspace: leave" or "Enter: buy   Backspace: leave"))
+    shown = rows()
+    local data = {}
+    for i, r in ipairs(shown) do data[i] = { label = r.label, right = r.right, rightColour = r.rightColour } end
+    C:setMenuItems(list, data, index)
 end
 
-list = MenuList.new{ x = 40, y = 120, width = 360, rows = 12,
-    onSelect = function(row) preview(row) end,
-    -- Back from a category goes up to the categories, on the one you were in.
-    onBack = function()
-        if not menu or not menu.category then return false end
-        local was = menu.category
-        menu.category = nil
-        local index = 1
-        for i, row in ipairs(rows()) do if row.category == was then index = i end end
-        rebuild(index)
-        return true
-    end,
-    onClose = function()
-        if not menu then return end
-        menu = nil
-        triggerServerEvent("vana-shops:close", resourceRoot)
-    end,
-    footer = function() return ("$%d"):format(getPlayerMoney()) end,
-    hint = function()
-        if not menu then return "" end
-        return menu.category and "Enter: choose   Backspace: back" or (menu.categories and "Enter: open   Backspace: leave" or "Enter: buy   Backspace: leave")
-    end,
-}
+addEventHandler("onClientVanaMenuSelect", list, function(index) preview(shown[index]) end, false)
+addEventHandler("onClientVanaMenuRun", list, function(index)
+    local row = shown[index]
+    if row and row.run then row.run() end
+end, false)
+-- Back from a category goes up to the categories, on the one you were in.
+addEventHandler("onClientVanaMenuBack", list, function()
+    if not menu or not menu.category then return end
+    local was = menu.category
+    menu.category = nil
+    local index = 1
+    for i, row in ipairs(rows()) do if row.category == was then index = i end end
+    rebuild(index)
+    cancelEvent()
+end, false)
+addEventHandler("onClientVanaMenuClose", list, function()
+    if not menu then return end
+    menu = nil
+    triggerServerEvent("vana-shops:close", resourceRoot)
+end, false)
 
 addEvent("vana-shops:open", true)
 addEventHandler("vana-shops:open", resourceRoot, function(shopName, kind, items, categories, title)
     local grouped = kind == "clothes" or kind == "closet" or kind == "tattoo"
     menu = { title = title or TITLES[kind] or shopName, items = items, categories = grouped and categories or nil }
     rebuild(1)
-    list:open()
+    exports["vana-controls"]:openMenu(list)
 end)
 
 addEvent("vana-shops:result", true)
 addEventHandler("vana-shops:result", resourceRoot, function(ok, text, key, owns)
     if not menu then return end
-    list:message(text, ok)
+    exports["vana-controls"]:menuMessage(list, text, ok)
     if ok and owns then
         for _, item in ipairs(menu.items) do
             if item.key == key then item.owned = true end
         end
-        local _, index = list:current()
+        local index = exports["vana-controls"]:getMenuSelected(list)
         menu.previewed = key -- the same entry, now owned: no new preview
         rebuild(index)
     end
 end)
 
-local function close() list:close() end
+local function close() exports["vana-controls"]:closeMenu(list) end
 
 addEventHandler("onClientPlayerWasted", localPlayer, close)
 

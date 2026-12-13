@@ -1013,7 +1013,7 @@ CarVehicles = {
       handling = "VIENTO 1100.0 2141.7 2.4 0.0 0.0 -0.10 50 0.85 0.85 0.5 5 180.0 23.0 5.0 F P 11.0 0.45 0 30.0 1.4 0.1 0.0 0.30 -0.08 0.5 0.0 0.25 0.15 35000 c0000000 C00000 1 1 0",
       colours = "3,3, 31,8, 2,2, 30,120, 49,49, 15,28, 30,30, 55,57", groups = { 7 },
       credit = "Colday Vss" },
-    -- { name = "streakl", parent = 538, label = "STREAKL", display = "Streakliner", type = "train", class = "ignore", -- Waiting on MTA Neon fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
+    -- { name = "streakl", parent = 538, label = "STREAKL", display = "Streakliner", type = "train", class = "ignore", -- Waiting on a San Andreas Online branch fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
     --   handling = "STREAK 5500.0 65000.0 3.0 0.0 0.0 0.0 90 0.58 0.8 0.5 4 110.0 20.0 20.0 R D 03.17 0.40 0 30.0 1.4 0.06 0.0 0.45 -0.10 0.55 0.0 0.65 0.20 5000 8 200 0 1 2",
     --   colours = "1,1", groups = {  },
     --   credit = "eliz0918" },
@@ -1021,7 +1021,7 @@ CarVehicles = {
       handling = "SPLITZ6 1000.0 2500.3 4.0 0.0 0.0 0.0 75 0.75 0.70 0.52 5 70.0 14.0 4.0 R P 6.2 0.55 0 35.0 1.0 0.06 3.0 0.35 -0.24 0.5 0.0 0.28 0.15 15000 100 a00201 1 1 25",
       colours = "86,1, 16,1, 3,1, 3,3, 6,6, 103,1", groups = { 4 },
       credit = "not in the pack's authors list" },
-    -- { name = "mastd", parent = 537, label = "MASTD", display = "Mastodon", type = "train", class = "ignore", -- Waiting on MTA Neon fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
+    -- { name = "mastd", parent = 537, label = "MASTD", display = "Mastodon", type = "train", class = "ignore", -- Waiting on a San Andreas Online branch fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
     --   handling = "FREIGHT 5500.0 65000.0 3.0 0.0 0.0 0.0 90 0.58 0.8 0.5 4 110.0 20.0 20.0 R D 03.17 0.40 0 30.0 1.4 0.06 0.0 0.45 0.0 0.55 0.0 0.45 0.20 5000 8 200 0 1 2",
     --   colours = "1,1", groups = {  },
     --   credit = "eliz0918 (listed as \"Mastodon (& Wagons)\")" },
@@ -1037,15 +1037,15 @@ CarVehicles = {
       handling = "TUFFB 4100.0 15003.7 3.0 0.0 0.0 0.0 80 0.55 0.70 0.48 5 150.0 20.0 40.0 4 D 4.5 0.50 0 35.0 1.8 0.12 0.0 0.30 -0.1 0.5 0.0 0.30 0.13 27000 4011 1 0 1 13",
       colours = "84,25, 31,3, 32,3, 82,125, 1,17, 104,3, 32,70", groups = { 0 },
       credit = "Calvin.linardi (listed as \"Tuff (& Towtruck)\")" },
-    -- { name = "freitank", parent = 569, label = "FRFTAN", display = "Tank Vagon", type = "train", class = "ignore", -- Waiting on MTA Neon fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
+    -- { name = "freitank", parent = 569, label = "FRFTAN", display = "Tank Vagon", type = "train", class = "ignore", -- Waiting on a San Andreas Online branch fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
     --   handling = "FREIFLAT 5500.0 33187.9 1.0 0.0 0.0 0.0 90 0.58 0.8 0.5 4 110.0 20.0 20.0 R D 03.17 0.40 0 30.0 1.4 0.06 0.0 0.45 0.0 0.55 0.0 0.45 0.20 5000 8 200 0 1 0",
     --   colours = "", groups = {  },
     --   credit = "eliz0918 (listed as \"Mastodon (& Wagons)\")" },
-    -- { name = "freigon", parent = 569, label = "FRGON", display = "Scrap Vagon", type = "train", class = "ignore", -- Waiting on MTA Neon fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
+    -- { name = "freigon", parent = 569, label = "FRGON", display = "Scrap Vagon", type = "train", class = "ignore", -- Waiting on a San Andreas Online branch fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
     --   handling = "FREIFLAT 5500.0 33187.9 1.0 0.0 0.0 0.0 90 0.58 0.8 0.5 4 110.0 20.0 20.0 R D 03.17 0.40 0 30.0 1.4 0.06 0.0 0.45 0.0 0.55 0.0 0.45 0.20 5000 8 200 0 1 0",
     --   colours = "", groups = {  },
     --   credit = "eliz0918 (listed as \"Mastodon (& Wagons)\")" },
-    -- { name = "freicont", parent = 569, label = "FRCONT", display = "Contanier", type = "train", class = "ignore", -- Waiting on MTA Neon fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
+    -- { name = "freicont", parent = 569, label = "FRCONT", display = "Contanier", type = "train", class = "ignore", -- Waiting on a San Andreas Online branch fix: CPoolsSA::AddTrain only creates the six vanilla train models; an added one crashes the client in CTrain::CreateMissionTrain (2026-10-23).
     --   handling = "FREIFLAT 5500.0 33187.9 1.0 0.0 0.0 0.0 90 0.58 0.8 0.5 4 110.0 20.0 20.0 R D 03.17 0.40 0 30.0 1.4 0.06 0.0 0.45 0.0 0.55 0.0 0.45 0.20 5000 8 200 0 1 0",
     --   colours = "", groups = {  },
     --   credit = "eliz0918 (listed as \"Mastodon (& Wagons)\")" },

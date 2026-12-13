@@ -8,8 +8,8 @@ end
 addCommandHandler("activitytest", function(source)
     if getElementType(source) ~= "console" then return end
     local allOk = true
-    local sample = Gxt.raw("BURG23", "BURGLAR")
-    local textOk = sample ~= nil and Gxt.raw("BURGLAR", "BURGLAR") ~= nil
+    local sample = exports["vana-text"]:rawText("BURG23", "BURGLAR")
+    local textOk = sample ~= nil and exports["vana-text"]:rawText("BURGLAR", "BURGLAR") ~= nil
     outputServerLog(("[activitytest] text: %s (BURG23 = %q)"):format(textOk and "ok" or "MISSING", tostring(sample)))
     allOk = allOk and textOk
     for _, t in ipairs(tests) do

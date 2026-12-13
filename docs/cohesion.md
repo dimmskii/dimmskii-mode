@@ -28,7 +28,7 @@ Rules that keep the gamemode feeling like one product instead of a pile of scrip
 - **Everything a player does is a command.** Keys are binds to commands (`bindKey(key, state,
   command)`), never `onClientKey` hooks on a game control, so every one shows in MTA's binds menu and
   can be rebound. What a player does *to* something (a car, a player, a shopkeeper) is an action
-  (vana-lib's `actions`, see [controls.md](controls.md)): typed, bound, or picked in `/interact`, with
+  (vana-controls' actions, see [controls.md](controls.md)): typed, bound, or picked in `/interact`, with
   the target named, clicked or looked at, through one gate (dimension, interior, reach, sight).
   Only things that make no sense as a command (a held minigame key) stay key handlers.
 - **Consistent naming:** lowercase full names (`/vehicle`, `/weapon`). Short aliases are
@@ -71,14 +71,14 @@ Each layer has one home; don't scatter windows.
   commands are taken over, so the player's binds for them still work.
 - **One visual style.** Shared colours, fonts and window chrome come from one place. Prefer
   diegetic, vanilla-style presentation (HUD-style text, the phone, in-world markers) over
-  generic windows for gameplay. Messages and help use the status text, top middle with no box, in the game's own font (Neon's native text); subtitles the game's own subtitle line.
-- **Menus take every input:** arrows, the pad and the mouse (vana-lib's `menu_input`); picking
+  generic windows for gameplay. Messages and help use the status text, top middle with no box, in the game's own font (SA:O's native text); subtitles the game's own subtitle line.
+- **Menus take every input:** arrows, the pad and the mouse (vana-controls' menus); picking
   something in the world with `/interact` is the one thing that needs the mouse.
 - **Screen edges stay clear** for a possible column of desktop icons (help and the like) later.
 - **Walk-in where vanilla is.** Shop counters (food, Ammu-Nation, 24/7, clothes, barbers, tattoos,
   gym trainers) open as you walk onto them, running the shop's action, and `/use` reopens them there.
-  Machines, tables and activity markers show "Press F to ..." and wait for `/use` (vana-lib's
-  `prompts`), as vanilla's do; while one is offered, GTA's enter/exit is off, so the press never also
+  Machines, tables and activity markers show "Press F to ..." and wait for `/use` (vana-controls'
+  prompts), as vanilla's do; while one is offered, GTA's enter/exit is off, so the press never also
   sends you to the nearest car. Driving activities (mod garages, the lowrider contest, courier,
   stunts, Chiliad) stay drive-in, entrances (doors) walk-through, as vanilla's.
 - **In-world interactions stay in-world.** Shops, food, gyms, clothes and similar use vanilla

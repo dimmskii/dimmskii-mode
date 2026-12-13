@@ -1,5 +1,6 @@
--- The retail population data in data/ (copied from the player's own GTA:SA install), read with the
--- shared game-file library (sa_reader, sa_ide, sa_dat) and turned into what population.lua needs.
+-- The retail population data in data/ (copied from the player's own GTA:SA install), parsed by vana-lib
+-- (parseGameFile) and turned into what population.lua needs. A missing file is logged once (by
+-- vana-lib) and listed in PopData.missing; what it holds is then empty, and nothing spawns from it.
 PopData = {}
 
 -- popcycle.dat sections, in file order.
@@ -11,10 +12,18 @@ PopData.ZONE_TYPES = {
 }
 PopData.CITIES = { "los_santos", "san_fierro", "las_venturas" }
 
-local function readFile(path)
-    local s = SA.readFile(path)
-    if not s then error("vana-population: missing " .. path .. " (see docs/setup.md)") end
-    return s
+PopData.missing = {}
+local function parse(path, kind, arg)
+    local out = exports["vana-lib"]:parseGameFile(":vana-population/" .. path, kind, arg)
+    if out == nil then PopData.missing[#PopData.missing + 1] = path end
+    return out
+end
+
+-- .ide rows of one section, indexed: fields by id, id by lowercase name, count.
+local function ide(path, section)
+    local parsed = parse(path, "ide", { section })
+    local byId, byName, count = exports["vana-lib"]:indexIdeRows(parsed and parsed[section] or {})
+    return byId or {}, byName or {}, count or 0
 end
 
 -- Model race, as CPopulation::FindPedRaceFromName: the first of the first two letters that names one.
@@ -29,14 +38,14 @@ end
 
 function PopData.load()
     -- Models
-    local pedFields, pedIds, pedCount = SAIde.index(SAIde.parse(readFile("data/peds.ide"), { "peds" }).peds)
+    local pedFields, pedIds, pedCount = ide("data/peds.ide", "peds")
     PopData.peds, PopData.pedIds, PopData.pedCount = {}, pedIds, pedCount
     for id, f in pairs(pedFields) do
         -- radio1 / radio2: the favourite stations, 0-based (Playback FM = 0); MTA channels are one higher.
         PopData.peds[id] = { name = f[2], pedType = f[4], stat = f[5], race = raceOf(f[2]),
                              radio = { (tonumber(f[10]) or -1) + 1, (tonumber(f[11]) or -1) + 1 } }
     end
-    local vehFields, vehIds, vehCount = SAIde.index(SAIde.parse(readFile("data/vehicles.ide"), { "cars" }).cars)
+    local vehFields, vehIds, vehCount = ide("data/vehicles.ide", "cars")
     PopData.vehicles, PopData.vehicleIds, PopData.vehicleCount = {}, vehIds, vehCount
     for id, f in pairs(vehFields) do
         PopData.vehicles[id] = { name = f[2], type = f[4], class = f[8] }
@@ -45,7 +54,7 @@ function PopData.load()
     -- Model groups: one list of model IDs per non-comment line (0-based, as the engine indexes them).
     local function groups(path, ids)
         local out, unknown = {}, {}
-        for _, names in ipairs(SADat.rows(readFile(path))) do
+        for _, names in ipairs(parse(path, "rows") or {}) do
             local models = {}
             for _, name in ipairs(names) do
                 local id = ids[name:lower()]
@@ -64,7 +73,7 @@ function PopData.load()
     PopData.popcycle = {}
     local names = {}
     for i, name in ipairs(PopData.ZONE_TYPES) do names[i] = name:upper() end
-    local sections = SADat.popcycle(readFile("data/popcycle.dat"), names)
+    local sections = parse("data/popcycle.dat", "popcycle", names) or {}
     for _, name in ipairs(PopData.ZONE_TYPES) do
         local rows = sections[name:upper()]
         if rows then
@@ -81,7 +90,7 @@ function PopData.load()
 
     -- pedstats.dat: personality per stat type (peds.ide names one per model).
     PopData.pedStats = {}
-    for _, f in ipairs(SADat.rows(readFile("data/pedstats.dat"))) do
+    for _, f in ipairs(parse("data/pedstats.dat", "rows") or {}) do
         if #f >= 11 then
             PopData.pedStats[f[1]] = {
                 fleeDistance = tonumber(f[2]), headingChangeRate = tonumber(f[3]), fear = tonumber(f[4]),
@@ -95,7 +104,7 @@ function PopData.load()
     -- Zones: info.zon navigation zones (smallest first) and map.zon city regions.
     local function zones(path)
         local out = {}
-        for _, z in ipairs(SADat.zones(readFile(path))) do
+        for _, z in ipairs(parse(path, "zones") or {}) do
             out[#out + 1] = { name = z.name:upper(), x1 = z.x1, y1 = z.y1, z1 = z.z1, x2 = z.x2, y2 = z.y2, z2 = z.z2,
                               level = z.level, area = (z.x2 - z.x1) * (z.y2 - z.y1) }
         end

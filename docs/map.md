@@ -5,13 +5,16 @@ radar blips with vanilla's icons, and is where legends, category filters and GPS
 
 ## Publishing points
 
-- Import `map_points` from `vana-lib` (see [libraries.md](libraries.md)). Then
-  `MapPoints.set(id, point)` and `MapPoints.remove(id)`.
+- Put the point on your resource root as element data (server-only), and remove it the same way:
+  `setElementData(resourceRoot, "vana:map:" .. id, point, false)`,
+  `removeElementData(resourceRoot, "vana:map:" .. id)`. Ids are shared by everyone: prefix them
+  (`"spray:3"`).
 - A point is `{ category = "...", x, y, z, interior = 0, label = "..." }`, or `{ tag = "<enex name>", ... }`
   for doors: `vana-map` decides the category from the tag (`MapEntranceCategories`) and ignores tags
   it has no category for.
-- It doesn't matter which starts first: points are kept by the provider and published whenever
-  `vana-map` starts; a provider that stops takes its points with it.
+- It doesn't matter which starts first: the points live on the provider's root, `vana-map` picks
+  up every running resource's when it starts and each change after; a provider that stops takes its
+  points with it (its root goes).
 - Personal, temporary blips (an activity's targets, a player's girlfriends' homes) stay with the
   activity; the map is for the world's permanent places.
 
@@ -44,8 +47,9 @@ commands": disabled with `toggleControl`, they reach script command handlers ins
 player binds to them (F11, the numpad) opens and drives ours. `radar_opacity_*` aren't: ours is opaque.
 
 - **Imagery:** GTA's 144 radar tiles (`radar00`–`radar143`, 500 m squares, `radar00` the north-west
-  corner) read with `sa_txd`, and the blip sprites from `hud.txd`, both in `data/` (extracted at setup:
-  `tools/seed/extract_radar.py`). Full screen, opaque.
+  corner) and the blip sprites from `hud.txd`, both in vana-gametextures (copied at setup:
+  `tools/setup_gamefiles.py`), read with vana-lib's `loadGameTxd`. Without vana-gametextures the map
+  still works, with no imagery or vanilla icons. Full screen, opaque.
 - **On it:** every blip in your dimension and interior (all of them, short-range or not: filters will
   come from the legend), at a smaller size than MTA's; radar areas; you (the radar's arrow, turned your
   way); north; the GPS route. Squares (icon 0 and 1) in the blip's colour. Hovering a blip names it.
@@ -63,8 +67,8 @@ player binds to them (F11, the numpad) opens and drives ours. `radar_opacity_*` 
 ## The radar (`radar_client.lua`)
 
 Ours too: GTA's is hidden (`setPlayerHudComponentVisible("radar", false)`), and ours sits exactly where
-GTA's would (Neon's radar layout, `getPlayerHudComponentProperty("radar", "position" / "size")`: pixels,
-with MTA's and Neon's radar settings applied), drawn with the map's code (`draw_client.lua`).
+GTA's would (SA:O's radar layout, `getPlayerHudComponentProperty("radar", "position" / "size")`: pixels,
+with MTA's and SA:O's radar settings applied), drawn with the map's code (`draw_client.lua`).
 
 - **The disc:** the radar tiles around you in a render target, turned by the camera (vanilla) or north
   up (`minimap.rotation`), on the stock radar's water (#738AAF), drawn through a circle (`mask.fx`) with
@@ -84,5 +88,5 @@ draw each with its category's icon, a vanilla sprite or an image of ours, so the
 
 ## Not yet
 
-Filters from the legend (and saving them per player), Neon's extended world (radar tiles past the vanilla square: the map covers
+Filters from the legend (and saving them per player), SA:O's extended world (radar tiles past the vanilla square: the map covers
 only the vanilla 6000 m), and places whose features don't exist yet (safehouses and properties).

@@ -247,7 +247,7 @@ end
 addEventHandler("onResourceStart", resourceRoot, function()
     local e = C.chiliad.entry
     local cm = createMarker(e.x, e.y, e.z - 0.5, "cylinder", 4, 255, 200, 0, 110)
-    MapPoints.set("chiliad", { category = "race", x = e.x, y = e.y, z = e.z })
+    setElementData(resourceRoot, "vana:map:chiliad", { category = "race", x = e.x, y = e.y, z = e.z }, false)
     addEventHandler("onMarkerHit", cm, function(player, matching)
         local v = matching and getElementType(player) == "player" and getPedOccupiedVehicle(player)
         if v and getElementModel(v) == C.chiliad.bike and not Activity.of(player) then openChiliad(player) end
@@ -255,15 +255,16 @@ addEventHandler("onResourceStart", resourceRoot, function()
     for i, car in ipairs(C.stadiumCars) do OwnedCars.define("stadium" .. i, car) end
     for _, entry in ipairs(C.entries) do
         local m = createMarker(entry.x, entry.y, entry.z - 0.1, "cylinder", 1.5, 255, 200, 0, 120)
-        MapPoints.set(("race:%d:%d"):format(entry.x, entry.y), { category = entry.races[1] >= 25 and "stadium" or "race", x = entry.x, y = entry.y, z = entry.z })
-        Prompts.add(m, { text = "race", use = function(player)
+        setElementData(resourceRoot, "vana:map:" .. ("race:%d:%d"):format(entry.x, entry.y), { category = entry.races[1] >= 25 and "stadium" or "race", x = entry.x, y = entry.y, z = entry.z }, false)
+        exports["vana-controls"]:addPrompt(m, "race")
+        addEventHandler("onVanaPromptUse", m, function(player)
             if not Activity.of(player) then openMenu(player, entry) end
-        end })
+        end, false)
     end
 end)
 
 Activity.test("races", function()
     local count, cps = 0, 0
     for _, r in pairs(RaceTable) do count = count + 1 cps = cps + #r.checkpoints end
-    return count == 27 and Gxt.raw("RACE00") ~= nil, ("%d races, %d checkpoints"):format(count, cps)
+    return count == 27 and exports["vana-text"]:rawText("RACE00") ~= nil, ("%d races, %d checkpoints"):format(count, cps)
 end)

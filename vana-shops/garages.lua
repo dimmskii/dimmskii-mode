@@ -14,9 +14,8 @@ local isSpoiler = {}
 for _, id in ipairs(CarSpoilerIds) do isSpoiler[id] = true end
 
 local function loadStock()
-    local text = SA.readFile("data/shopping.dat")
-    if not text then return end
-    local root = SADat.sections(text)
+    local root = exports["vana-lib"]:parseGameFile(":vana-shops/data/shopping.dat", "sections")
+    if not root then return end
     local section = root.sections.prices and root.sections.prices.sections.carmods
     for _, words in ipairs(section and section.rows or {}) do
         prices[words[1]:lower()] = { words[2], tonumber(words[#words]) }
@@ -123,7 +122,7 @@ local function menuFor(s)
             seen[id] = true
             local slot = getVehicleUpgradeSlotName(id)
             bySlot[slot] = bySlot[slot] or {}
-            table.insert(bySlot[slot], { key = id, kind = "part", value = id, label = Gxt.get(price[1]) or name, price = price[2],
+            table.insert(bySlot[slot], { key = id, kind = "part", value = id, label = exports["vana-text"]:plainText(price[1]) or name, price = price[2],
                                          fits = fits[id] == true, owned = s.base.upgrades[id] == true })
         end
     end
@@ -140,7 +139,7 @@ local function menuFor(s)
             local price = prices[nameOf[id]]
             bySlot[name] = bySlot[name] or {}
             table.insert(bySlot[name], { key = id, kind = "part", value = id, price = price and price[2] or 0,
-                label = price and Gxt.get(price[1]) or nameOf[id] or tostring(id), fits = true, owned = true })
+                label = price and exports["vana-text"]:plainText(price[1]) or nameOf[id] or tostring(id), fits = true, owned = true })
         end
     end
     for slot = 0, 16 do
@@ -200,7 +199,7 @@ end
 
 local function enter(player, vehicle, index)
     local garage = G.garages[index]
-    if not G.vehicleTypes[getVehicleType(vehicle)] then return say(player, Gxt.get("MODNO2") or "You cannot mod this vehicle.") end
+    if not G.vehicleTypes[getVehicleType(vehicle)] then return say(player, exports["vana-text"]:plainText("MODNO2") or "You cannot mod this vehicle.") end
     if G.exclusive and busy[index] and busy[index] ~= player then return say(player, G.busyText) end
     local s = { garage = garage, index = index, vehicle = vehicle, dimension = freeDimension(), lock = isVehicleLocked(vehicle),
                 proof = isVehicleDamageProof(vehicle), occupants = getVehicleOccupants(vehicle), entering = true }
@@ -315,8 +314,8 @@ addEventHandler("vana-garage:buy", resourceRoot, function(kind, value)
         local name = nameOf[value]
         local p = name and prices[name]
         if not p then return end
-        if not fitsOf(v)[value] then return say(client, Gxt.get("MODNO2") or "You cannot mod this vehicle.") end
-        if base.upgrades[value] then return say(client, Gxt.get("CLTHNO2") or "You have already bought this item!") end
+        if not fitsOf(v)[value] then return say(client, exports["vana-text"]:plainText("MODNO2") or "You cannot mod this vehicle.") end
+        if base.upgrades[value] then return say(client, exports["vana-text"]:plainText("CLTHNO2") or "You have already bought this item!") end
         price = p[2]
     elseif kind == "colour" or kind == "paintjob" then
         price = G.paintPrice
@@ -329,14 +328,14 @@ addEventHandler("vana-garage:buy", resourceRoot, function(kind, value)
             if c.key == cat and c.levels[level] then price = c.levels[level].price end
         end
         if not price then return end
-        if base.tune[cat] == level then return say(client, Gxt.get("CLTHNO2") or "You have already bought this item!") end
+        if base.tune[cat] == level then return say(client, exports["vana-text"]:plainText("CLTHNO2") or "You have already bought this item!") end
     else
         return
     end
-    if getPlayerMoney(client) < price then return say(client, Gxt.get("SHOPNO") or "You don't have enough money to buy this item.") end
+    if getPlayerMoney(client) < price then return say(client, exports["vana-text"]:plainText("SHOPNO") or "You don't have enough money to buy this item.") end
     restore(v, base)
     if kind == "part" then
-        if not addVehicleUpgrade(v, value) then return say(client, Gxt.get("MODNO2") or "You cannot mod this vehicle.") end
+        if not addVehicleUpgrade(v, value) then return say(client, exports["vana-text"]:plainText("MODNO2") or "You cannot mod this vehicle.") end
         -- A part in a slot replaces the one there.
         base.upgrades = stateOf(v).upgrades
     elseif kind == "colour" then
@@ -345,7 +344,7 @@ addEventHandler("vana-garage:buy", resourceRoot, function(kind, value)
         if not c or (slot ~= 1 and slot ~= 2) then return end
         local i = slot * 3 - 2
         if base.colours[i] == c[1] and base.colours[i + 1] == c[2] and base.colours[i + 2] == c[3] then
-            return say(client, Gxt.get("COLORNO") or "Your vehicle is already this color.")
+            return say(client, exports["vana-text"]:plainText("COLORNO") or "Your vehicle is already this color.")
         end
         base.colours[i], base.colours[i + 1], base.colours[i + 2] = c[1], c[2], c[3]
         setVehicleColor(v, unpack(base.colours))
@@ -357,7 +356,7 @@ addEventHandler("vana-garage:buy", resourceRoot, function(kind, value)
     else
         local n = paintjobsOf(getElementModel(v))
         if type(value) ~= "number" or value < 0 or value >= n then return end
-        if base.paintjob == value then return say(client, Gxt.get("CLTHNO2") or "You have already bought this item!") end
+        if base.paintjob == value then return say(client, exports["vana-text"]:plainText("CLTHNO2") or "You have already bought this item!") end
         setVehiclePaintjob(v, value)
         base.paintjob = value
     end
@@ -407,7 +406,7 @@ addEventHandler("onResourceStart", resourceRoot, function()
     loadStock()
     local m = G.marker
     for i, g in ipairs(G.garages) do
-        MapPoints.set("modgarage:" .. i, { category = "modgarage", x = g.x, y = g.y, z = g.z })
+        setElementData(resourceRoot, "vana:map:modgarage:" .. i, { category = "modgarage", x = g.x, y = g.y, z = g.z }, false)
         -- The door stays up, and the spot to stop on is marked.
         if g.door then setGarageOpen(g.door, true) end
         -- Where to stop to be taken in.

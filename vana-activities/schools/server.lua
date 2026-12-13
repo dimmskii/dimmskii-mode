@@ -241,12 +241,13 @@ addEventHandler("onResourceStart", resourceRoot, function()
             OwnedCars.define(key .. reward.medal, reward)
         end
         local m = school.menu
-        if (m.interior or 0) == 0 then MapPoints.set("school:" .. key, { category = "school", x = m[1], y = m[2], z = m[3], label = school.title }) end
+        if (m.interior or 0) == 0 then setElementData(resourceRoot, "vana:map:school:" .. key, { category = "school", x = m[1], y = m[2], z = m[3], label = school.title }, false) end
         local marker = createMarker(m[1], m[2], m[3] - 0.1, "cylinder", 1.2, 255, 200, 0, 120)
         setElementInterior(marker, m.interior or 0)
-        Prompts.add(marker, { text = "take a test", use = function(player)
+        exports["vana-controls"]:addPrompt(marker, "take a test")
+        addEventHandler("onVanaPromptUse", marker, function(player)
             if not Activity.of(player) then triggerClientEvent(player, "vana-school:menu", resourceRoot, key, school.title, menuFor(player, key)) end
-        end })
+        end, false)
     end
 end)
 
@@ -255,7 +256,7 @@ Activity.test("schools", function()
     for key, school in pairs(Schools) do
         for _, test in ipairs(school.tests) do
             tests = tests + 1
-            if not Gxt.raw(test.title, school.gxt) then missing[#missing + 1] = test.title end
+            if not exports["vana-text"]:rawText(test.title, school.gxt) then missing[#missing + 1] = test.title end
         end
     end
     return #missing == 0, ("%d tests%s"):format(tests, #missing > 0 and (", missing " .. table.concat(missing, " ")) or "")

@@ -48,7 +48,7 @@ end
 local function sx(v) return v * (select(2, guiGetScreenSize()) / 720) end
 
 -- Where the counters may start: just below the lowest vanilla HUD piece on the right of the screen
--- (Neon reports their positions and sizes); a safe fraction of the screen if it can't tell.
+-- (SA:O reports their positions and sizes); a safe fraction of the screen if it can't tell.
 local HUD_PIECES = { "money", "wanted", "weapon", "ammo", "health", "armour", "breath", "clock" }
 local hudTop, hudCheckedAt = nil, 0
 function Hud.counterTop()
@@ -227,29 +227,31 @@ addEventHandler("onClientPlayerDamage", localPlayer, function(_, weapon)
     if Hud.perks.fireproof and weapon == 37 then cancelEvent() end
 end)
 
--- A vanilla-style pick list (top left, vana-lib's menu_list): the server opens it with
+-- A vanilla-style pick list (top left, vana-controls' menus): the server opens it with
 -- "vana-activities:menu" (id, title, items = { { label, right, enabled } }, hint); choosing sends
 -- "vana-activities:menuChoice" (id, index). An entry with enabled = false is greyed and does nothing.
-local pickId
-local pickList = MenuList.new{ x = 40, y = 120, width = 440, rows = 14, colorCoded = true,
-    onClose = function() pickId = nil end }
+local pickId, pickItems
+local pickList = exports["vana-controls"]:createMenu{ x = 40, y = 120, width = 440, rows = 14, colorCoded = true }
+addEventHandler("onClientVanaMenuClose", pickList, function() pickId = nil end, false)
+addEventHandler("onClientVanaMenuRun", pickList, function(i)
+    local item = pickItems and pickItems[i]
+    if not item or item.enabled == false or not pickId then return end
+    local chosen = pickId
+    exports["vana-controls"]:closeMenu(pickList)
+    triggerServerEvent("vana-activities:menuChoice", resourceRoot, chosen, i)
+end, false)
 
 addEvent("vana-activities:menu", true)
 addEventHandler("vana-activities:menu", resourceRoot, function(id, title, items, hint)
-    if not id then return pickList:close() end
-    pickId = id
+    local C = exports["vana-controls"]
+    if not id then return C:closeMenu(pickList) end
+    pickId, pickItems = id, items
     local entries = {}
     for i, item in ipairs(items) do
-        entries[i] = { label = Hud.format(item.label), right = item.right, greyed = item.enabled == false,
-            run = function()
-                if item.enabled == false then return end
-                local chosen = pickId
-                pickList:close()
-                triggerServerEvent("vana-activities:menuChoice", resourceRoot, chosen, i)
-            end }
+        entries[i] = { label = Hud.format(item.label), right = item.right, greyed = item.enabled == false }
     end
-    pickList:setTitle(Hud.format(title))
-    pickList.hint = hint or "Enter: choose   Backspace: leave"
-    pickList:setItems(entries, 1)
-    pickList:open()
+    C:setMenuTitle(pickList, Hud.format(title))
+    C:setMenuHint(pickList, hint or "Enter: choose   Backspace: leave")
+    C:setMenuItems(pickList, entries, 1)
+    C:openMenu(pickList)
 end)

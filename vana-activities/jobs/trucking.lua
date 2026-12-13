@@ -9,10 +9,11 @@ Assets.define("rshaul", T.income)
 local function startMarker()
     local s = T.start
     local m = createMarker(s[1], s[2], s[3] - 0.1, "cylinder", 1.5, 255, 200, 0, 120)
-    MapPoints.set("trucking", { category = "trucking", x = s[1], y = s[2], z = s[3] })
-    Prompts.add(m, { text = "start trucking", use = function(player)
+    setElementData(resourceRoot, "vana:map:trucking", { category = "trucking", x = s[1], y = s[2], z = s[3] }, false)
+    exports["vana-controls"]:addPrompt(m, "start trucking")
+    addEventHandler("onVanaPromptUse", m, function(player)
         if not Activity.of(player) then Activity.start(player, "trucking") end
-    end })
+    end, false)
     return m
 end
 
@@ -133,7 +134,7 @@ Activity.register("trucking", {
 addEventHandler("onResourceStart", resourceRoot, function() startMarker() end)
 
 Activity.test("trucking", function()
-    return #T.destinations >= 39 and Gxt.raw("TRK_H6", "TRUCK") ~= nil, ("%d drop-offs"):format(#T.destinations)
+    return #T.destinations >= 39 and exports["vana-text"]:rawText("TRK_H6", "TRUCK") ~= nil, ("%d drop-offs"):format(#T.destinations)
 end)
 
 -- Hitching reported by the game (more reliable than polling the tow link alone).

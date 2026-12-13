@@ -2,12 +2,12 @@
 
 ## APIs
 
-- **Neon wiki:** <https://mtasa-neon-wiki.vercel.app/neon/>. Covers Neon-only functionality on
+- **SA:O wiki:** <https://mtasa-neon-wiki.vercel.app/neon/>. Covers SA:O-only functionality on
   top of upstream MTA, such as native ped and vehicle AI, the story runtime and synchronized AI
   (<https://mtasa-neon-wiki.vercel.app/neon/synchronized-ai>).
 - **Upstream MTA wiki:** <https://wiki.multitheftauto.com/wiki/Main_Page>. Everything not
-  Neon-specific.
-- **Neon source:** <https://github.com/Dryxio/mtasa-neon>, pinned to tag `neon-2026.10.09.188`.
+  SA:O-specific.
+- **San Andreas Online branch source:** <https://github.com/Dryxio/san-andreas-online> (formerly mtasa-neon), pinned to tag `neon-2026.10.29.189`.
   The `official-resources/` folder has worked examples of the native APIs (`native-ped-traffic`,
   `native-vehicle-traffic`, `native-task-runtime`, `story-world-runtime`), and the top-level docs
   (`STORY_RUNTIME.md`, `NATIVE_WORLD_HANDOFF.md`) are worth reading.

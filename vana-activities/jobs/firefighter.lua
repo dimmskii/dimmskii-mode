@@ -109,5 +109,5 @@ Activity.register("firefighter", {
 })
 
 Activity.test("firefighter", function()
-    return Gxt.raw("F_START", "FIRETRK") ~= nil and #Jobs.firefighter.carModels > 10, ("%d car models"):format(#Jobs.firefighter.carModels)
+    return exports["vana-text"]:rawText("F_START", "FIRETRK") ~= nil and #Jobs.firefighter.carModels > 10, ("%d car models"):format(#Jobs.firefighter.carModels)
 end)

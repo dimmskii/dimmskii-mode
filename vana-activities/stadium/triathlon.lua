@@ -95,14 +95,15 @@ Activity.register("triathlon", {
 addEventHandler("onResourceStart", resourceRoot, function()
     for key, p in pairs(T.entries) do
         local m = createMarker(p[1], p[2], p[3] - 1, "cylinder", 3, 255, 200, 0, 110)
-        MapPoints.set("triathlon:" .. key, { category = "race", x = p[1], y = p[2], z = p[3] })
-        Prompts.add(m, { text = "start the triathlon", use = function(player)
+        setElementData(resourceRoot, "vana:map:triathlon:" .. key, { category = "race", x = p[1], y = p[2], z = p[3] }, false)
+        exports["vana-controls"]:addPrompt(m, "start the triathlon")
+        addEventHandler("onVanaPromptUse", m, function(player)
             if not Activity.of(player) then Activity.start(player, "triathlon", key) end
-        end })
+        end, false)
     end
 end)
 
 Activity.test("triathlon", function()
-    return #T.beach.checkpoints == 63 and #T.fleischberg.checkpoints == 104 and Gxt.raw("TRAI2", "RACETOR") ~= nil,
+    return #T.beach.checkpoints == 63 and #T.fleischberg.checkpoints == 104 and exports["vana-text"]:rawText("TRAI2", "RACETOR") ~= nil,
         ("targets %ds, %ds"):format(targetMs(T.beach) / 1000, targetMs(T.fleischberg) / 1000)
 end)

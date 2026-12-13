@@ -130,17 +130,23 @@ end
 ---@param name string
 ---@param direction integer 1 or -1
 ---@param summary string
+local ACTIONS, directions = {}, {} -- vana-controls' actions (getActions); name -> 1 or -1
 local function addStationAction(name, direction, summary)
-    Actions.add{
+    directions[name] = direction
+    ACTIONS[#ACTIONS + 1] = {
         name = name, label = summary, usage = "", summary = summary .. " (driver)",
         targets = { "vehicle" }, inside = true,
-        accepts = hasRadio,
-        available = isDriving,
-        run = function(player, vehicle)
-            if not isDriving(player, vehicle) then return false, "Only the driver can do that." end
-            setElementData(vehicle, "vana:radio", stepStation(getElementData(vehicle, "vana:radio"), direction))
-        end,
+        accepts = "radioActionAccepts", available = "radioActionAvailable", run = "radioActionRun",
     }
+end
+
+-- vana-controls collects the actions and calls these back by name (docs/controls.md).
+function getActions() return ACTIONS end
+function radioActionAccepts(_, vehicle) return hasRadio(vehicle) end
+function radioActionAvailable(_, player, vehicle) return isDriving(player, vehicle) end
+function radioActionRun(name, player, vehicle)
+    if not isDriving(player, vehicle) then return false, "Only the driver can do that." end
+    setElementData(vehicle, "vana:radio", stepStation(getElementData(vehicle, "vana:radio"), directions[name]))
 end
 
 addStationAction("radionext", 1, "Next radio station")

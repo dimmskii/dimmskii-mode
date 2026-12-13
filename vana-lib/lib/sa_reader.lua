@@ -1,6 +1,6 @@
 -- Low-level readers for GTA:SA's game files, shared by the format modules (sa_gxt.lua, sa_ide.lua,
 -- sa_dat.lua, sa_txd.lua). Bytes are 1-based offsets into a Lua string; numbers are little-endian.
--- Runs in MTA and in plain Lua 5.1 (tools, tests). Copied into resources by tools/sync-libs.sh.
+-- Runs in MTA and in plain Lua 5.1 (tools, tests).
 SA = SA or {}
 
 local byte, floor = string.byte, math.floor

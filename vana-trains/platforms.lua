@@ -1,6 +1,6 @@
 -- Platforms: people waiting for the Brown Streak at the stations (map data: platformspot), getting on
 -- when it stops, and passengers getting off there. Vanilla's trains do the same (CTrain's passenger
--- states, which Neon switches off); ours are made by this resource, near players only. Whoever gets
+-- states, which SA:O switches off); ours are made by this resource, near players only. Whoever gets
 -- off, wanders off or is hurt becomes one of vana-peds' pedestrians (releasePed, server.lua).
 Platforms = {}
 

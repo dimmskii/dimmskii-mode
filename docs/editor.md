@@ -60,7 +60,7 @@ its data; it also stops the resources whose definitions it loaded when it closes
 `mtaserver.conf` lists no editor resources (`edf`, `editor*`, `freecam`, `move_*`, `msgbox`,
 `tooltip`, `mapmanager`).
 
-Neon's server comes with the editor's own config: `editor.conf` (port 22010, HTTP 22011, one
+SA:O's server comes with the editor's own config: `editor.conf` (port 22010, HTTP 22011, one
 player, its own log `logs/editor_server.log`) and `editor_acl.xml` (the rights the editor needs).
 Use them as they are, in the same `mods/deathmatch` as the game:
 

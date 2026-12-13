@@ -1,5 +1,6 @@
 -- Map data (tools/lib/map_data.lua): entry/exit markers, in vana-data-interiors. Each marker takes
 -- you to the same-named entry in another area, arriving at that entry's exit point (ex, ey, ez).
+MapDatasets = MapDatasets or {} -- in the game; the converter (tools/convert) has vana-lib's map_data
 local FIELDS = { "name", "size", "ex", "ey", "ez", "heading", "flags", "open", "close", "enabled", "instance" }
 
 MapDatasets.entrances = {
@@ -42,7 +43,7 @@ MapDatasets.entrances = {
 }
 
 -- In the game (not the converter): the tables the code uses.
-if MapData.load then
-    local data = MapData.load(MapDatasets.entrances)
+if getElementsByType then -- in the game (the converter loads this file too): vana-lib reads the data
+    local data = MapDatasets.entrances.fromRecords((exports["vana-lib"]:loadMapData(MapDatasets.entrances.resource, MapDatasets.entrances.types, MapDatasets.entrances.clients)))
     Entrances = data.Entrances
 end

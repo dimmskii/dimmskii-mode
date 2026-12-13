@@ -19,7 +19,7 @@ local nextId = 0
 local enabled = true
 local t0 = getTickCount()
 
-local function sync(text) if Debug.on("sync") then Debug.log("sync", text) end end
+local function sync(text) if exports["vana-core"]:debugOn("sync") then exports["vana-core"]:debugLog("sync", text) end end
 
 local function eligiblePlayers()
     local list = {}
@@ -474,7 +474,12 @@ local function rebuild()
     circuitCrafts(now)
 end
 
-Settings.bind(counts, { at400 = "number", andromada = "number", shamal = "number", nevada = "number" }, rebuild)
+-- meta.xml settings (/vanaset, vana-core's bindSettings)
+for name, value in pairs(exports["vana-core"]:bindSettings({ at400 = "number", andromada = "number", shamal = "number", nevada = "number" })) do counts[name] = value end
+addEventHandler("onVanaSettingChange", resourceRoot, function(name, value)
+    if value ~= nil then counts[name] = value end
+    rebuild(name, value)
+end)
 rebuild()
 setTimer(tick, C.tick, 0)
 
@@ -536,7 +541,7 @@ addCommandHandler("air", function(source, _, action, value)
         exports["vana-core"]:setDebug("vana-air", value == "on" and "sync" or nil)
         reply("Aircraft debug " .. (value == "on" and "on: aircraft lines in the server log." or "off.") .. " (as /vanadebug air sync)")
     elseif fleetSetting[action] and tonumber(value) then
-        Settings.set(action, math.max(0, math.min(6, math.floor(tonumber(value)))))
+        set("@" .. action, tostring(math.max(0, math.min(6, math.floor(tonumber(value))))))
         reply(("%d %s (aircraft reset)."):format(counts[action], action))
     elseif action == "near" then
         -- Every vehicle within 150 m of a player (the one typing, or the first one): what it is to us.

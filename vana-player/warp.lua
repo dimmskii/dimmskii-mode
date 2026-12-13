@@ -26,7 +26,7 @@ end
 -- A data resource's elements of a kind, as their attributes, from its .map files (most data
 -- resources don't run: vana-lib's map_data).
 local function elementsOf(resourceName, kind)
-    local all = MapData.fileElements(resourceName)
+    local all = exports["vana-lib"]:mapFileElements(resourceName)
     return all and all[kind] or {}
 end
 

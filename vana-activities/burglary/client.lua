@@ -1,4 +1,4 @@
--- Burglary, the burglar's side: door arrows near you, going in and out, picking loot up (Neon's
+-- Burglary, the burglar's side: door arrows near you, going in and out, picking loot up (SA:O's
 -- native pickUpPedObject), loading it into the van, the noise meter (the engine's own noise level,
 -- vanilla's formula) and finding free floor for loot in a house. The server decides everything.
 local B = Burglary

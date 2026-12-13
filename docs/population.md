@@ -58,7 +58,7 @@ Grove's weapons are the `RYDER2` set (pistol, TEC-9). Spraying all 100 tags in `
 - **Cars:** the same kinds and groups from `cargrp.dat`, road vehicles only. The driver comes from
   the same group, so golf clubs get golfers in Caddies.
 - **Cops:** LAPD, SFPD and LVPD by city, and the county sheriff in countryside and desert. On foot
-  they get Neon's `ambient-cop-safe` profile: they react, but never escalate.
+  they get SA:O's `ambient-cop-safe` profile: they react, but never escalate.
 - **Weapons:** gang members get one of their gang's weapons with the gang's `armedChance`.
 
 ### Deviations
@@ -76,7 +76,7 @@ the encounter thresholds below are constants there.
 
 ## Encounters
 
-The server decides from kind and personality; the owning client runs Neon's native tasks:
+The server decides from kind and personality; the owning client runs SA:O's native tasks:
 `setPedKillOnFoot` for fights, a `smart_flee` task sequence for fleeing, `setPedEnterVehicle`
 for jacking. While an encounter lasts, the ped gets no walk targets. Afterwards it walks on from
 the nearest sidewalk node.
@@ -141,7 +141,7 @@ Couples and gang groups walk together (`config/companions.lua`):
 The leader walks the planned route and decides road crossings. Companions keep a slot beside it
 (alternating right and left, further rows slightly behind) and stand when it waits at a kerb.
 When the leader fights, a gang fights alongside, while a civilian partner runs. A companion whose
-leader is gone walks on alone. Neon's native couple presentation (holding hands) is a later
+leader is gone walks on alone. SA:O's native couple presentation (holding hands) is a later
 refinement.
 
 ## One population
@@ -168,7 +168,7 @@ appear: Grove Street, El Corona, the LS airport, the SF golf club and SF downtow
 
 ## Next
 
-- **Groups:** Neon's native couple presentation, and occupants by car type (taxis, buses).
+- **Groups:** SA:O's native couple presentation, and occupants by car type (taxis, buses).
 - **Tuning in game:** collision severity scale, jack chance, and how the native fight, flee and
   jack tasks behave.
 - **Emergency services:** medics, firefighters, police response.

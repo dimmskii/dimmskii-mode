@@ -110,8 +110,9 @@ addEventHandler("onResourceStart", resourceRoot, function()
             local x, y = standPoint(machine)
             local marker = createMarker(x, y, machine.z - 0.1, "cylinder", 1.0, 255, 120, 0, 90)
             setElementInterior(marker, machine.interior)
-            -- Press enter/exit on the marker to get on (vana-lib's prompts).
-            Prompts.add(marker, { text = "use the " .. Gym.machines[machine.kind].name:lower(), use = function(player) start(player, index) end })
+            -- Press enter/exit on the marker to get on (vana-controls' prompts).
+            exports["vana-controls"]:addPrompt(marker, "use the " .. Gym.machines[machine.kind].name:lower())
+            addEventHandler("onVanaPromptUse", marker, function(player) start(player, index) end, false)
         end
     end
 end)

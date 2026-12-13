@@ -104,10 +104,10 @@ local function settle(vehicle, x, y, z, matrix, now)
         if gz and pz - gz > 0.2 and pz - gz < 10 then
             rests[model] = pz - gz
             triggerServerEvent("vana-air:rest", resourceRoot, model, pz - gz) -- shared with everyone
-            if Debug.on("sync") then Debug.log("sync", ("%s rests %.2f m over the ground (estimated %.2f)"):format(getVehicleName(vehicle), pz - gz, guesses[model] or -1)) end
+            if exports["vana-core"]:debugOn("sync") then exports["vana-core"]:debugLog("sync", ("%s rests %.2f m over the ground (estimated %.2f)"):format(getVehicleName(vehicle), pz - gz, guesses[model] or -1)) end
         else
             rests[model] = restOf(vehicle) or 2
-            if Debug.on("sync") then Debug.log("sync", ("%s didn't settle on the ground (at %.1f, ground %s): keeping the estimate %.2f m"):format(getVehicleName(vehicle), pz, tostring(gz), rests[model])) end
+            if exports["vana-core"]:debugOn("sync") then exports["vana-core"]:debugLog("sync", ("%s didn't settle on the ground (at %.1f, ground %s): keeping the estimate %.2f m"):format(getVehicleName(vehicle), pz, tostring(gz), rests[model])) end
         end
         settling[vehicle] = nil
         return false
@@ -116,7 +116,7 @@ local function settle(vehicle, x, y, z, matrix, now)
         -- Never settled (or fell through): keep the estimate, and don't try this model again here.
         settling[vehicle] = nil
         rests[model] = restOf(vehicle) or 2
-        if Debug.on("sync") then Debug.log("sync", ("%s never settled: keeping the estimate %.2f m"):format(getVehicleName(vehicle), rests[model])) end
+        if exports["vana-core"]:debugOn("sync") then exports["vana-core"]:debugLog("sync", ("%s never settled: keeping the estimate %.2f m"):format(getVehicleName(vehicle), rests[model])) end
         return false
     end
     return true
@@ -184,7 +184,7 @@ addEventHandler("onClientPreRender", root, function()
                 elseif getVehicleType(vehicle) == "Plane" then
                     local before = getVehicleLandingGearDown(vehicle)
                     setVehicleLandingGearDown(vehicle, gear)
-                    if Debug.on("sync") and gear then
+                    if exports["vana-core"]:debugOn("sync") and gear then
                         -- Wheels wanted down: found up (raised since the last frame), still up after asking.
                         local st = gearStats[vehicle] or { frames = 0, foundUp = 0, stillUp = 0 }
                         gearStats[vehicle] = st
@@ -202,7 +202,7 @@ end)
 setTimer(function()
     for vehicle, st in pairs(gearStats) do
         if isElement(vehicle) and st.frames > 0 then
-            Debug.log("sync", ("gear of %s (%s): wanted down %d frames, found up %d, still up after asking %d; driver %s, on ground %s")
+            exports["vana-core"]:debugLog("sync", ("gear of %s (%s): wanted down %d frames, found up %d, still up after asking %d; driver %s, on ground %s")
                 :format(getVehicleName(vehicle), tostring(getElementData(vehicle, "vana:air")), st.frames, st.foundUp, st.stillUp,
                     tostring(getVehicleController(vehicle) and getElementType(getVehicleController(vehicle))), tostring(isVehicleOnGround(vehicle))))
         end

@@ -1,17 +1,23 @@
 -- What the map (F11, mapview_client.lua) and the radar (radar_client.lua) draw: GTA's radar tiles and blip
--- sprites (data/, copied at setup), our categories' own images, the player's preferences for them, and
+-- sprites (vana-gametextures, copied at setup), our categories' own images, the player's preferences for them, and
 -- the list of things on the map: vana-map's points (client.lua: no MTA blips of their own) and every MTA
 -- blip other scripts make.
 MapDraw = { WORLD = 6000, TILES = 12, TILE = 500 }
 local tiles, sprites
+local loadTried = -math.huge
 local images, imageTried = {}, {} -- category -> texture; when it was last tried (owners start later)
 
+-- The tiles and sprites, once vana-gametextures runs here (without it: no imagery, no vanilla icons;
+-- asked again every few seconds).
 function MapDraw.load()
-    if tiles then return end
-    tiles, sprites = {}, SATxd.load("data/hud.txd") or {}
+    if tiles or getTickCount() - loadTried < 5000 then return end
+    loadTried = getTickCount()
+    local hud = exports["vana-lib"]:loadGameTxd("hud.txd")
+    if not hud then return end
+    tiles, sprites = {}, hud
     for i = 0, MapDraw.TILES * MapDraw.TILES - 1 do
         local name = ("radar%02d"):format(i)
-        local t = SATxd.load("data/radar/" .. name .. ".txd")
+        local t = exports["vana-lib"]:loadGameTxd("radar/" .. name .. ".txd")
         tiles[i] = t and t[name] or false
     end
 end

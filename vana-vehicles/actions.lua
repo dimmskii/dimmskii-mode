@@ -1,4 +1,4 @@
--- Actions on vehicles (vana-lib's actions, docs/controls.md), open to everyone: the engine and lights
+-- Actions on vehicles (vana-controls' actions, docs/controls.md), open to everyone: the engine and lights
 -- from the driver's seat, the locks from the driver's seat or, for the car's holders, from beside it.
 -- Doors: sitting in a car, only that car's, and only your own seat's door (the driver also has the hood
 -- and trunk); on foot, any car you're beside and looking at, when it's unlocked.
@@ -26,7 +26,22 @@ end
 
 local function capital(s) return (s:gsub("^%l", string.upper)) end
 
-Actions.add{
+-- vana-controls collects them (getActions) and calls back the exported functions below by name.
+local ACTIONS, fns = {}, {} -- the defs as data; name -> { accepts, available, label, run } here
+local function add(def)
+    local own = { accepts = def.accepts, available = def.available, label = def.label, run = def.run }
+    def.accepts, def.available, def.run = own.accepts and "vehicleActionAccepts", own.available and "vehicleActionAvailable", "vehicleActionRun"
+    if type(own.label) == "function" then def.label, def.labelBy = nil, "vehicleActionLabel" end
+    fns[def.name] = own
+    ACTIONS[#ACTIONS + 1] = def
+end
+function getActions() return ACTIONS end
+function vehicleActionAccepts(name, v, player) return fns[name].accepts(v, player) == true end
+function vehicleActionAvailable(name, player, v) return fns[name].available(player, v) == true end
+function vehicleActionLabel(name, player, v) return fns[name].label(player, v) end
+function vehicleActionRun(name, player, v, args) return fns[name].run(player, v, args) end
+
+add{
     name = "engine", label = function(_, v) return getVehicleEngineState(v) and "Turn the engine off" or "Turn the engine on" end,
     usage = "", summary = "Turn your engine on or off (driver)",
     targets = { "vehicle" }, inside = true,
@@ -45,7 +60,7 @@ Actions.add{
 local LIGHTS = { [0] = { 2, "Lights turned on" }, [2] = { 1, "Lights turned off" }, [1] = { 0, "Lights on automatic" } }
 local LIGHT_LABELS = { [0] = "Turn the lights on", [2] = "Turn the lights off", [1] = "Lights on automatic" }
 
-Actions.add{
+add{
     name = "lights", label = function(_, v) return LIGHT_LABELS[getVehicleOverrideLights(v)] or LIGHT_LABELS[0] end,
     usage = "", summary = "Lights on, off or automatic, in turn (driver)",
     targets = { "vehicle" }, inside = true,
@@ -61,7 +76,7 @@ Actions.add{
 
 local function mayLock(player, v) return driving(player, v) or (not getPedOccupiedVehicle(player) and holdsVehicle(player, v)) end
 
-Actions.add{
+add{
     name = "lock", label = function(_, v) return isVehicleLocked(v) and "Unlock the doors" or "Lock the doors" end,
     usage = "", summary = "Lock or unlock the doors (driver, or beside a car you hold)",
     targets = { "vehicle" }, inside = true, reach = 6,
@@ -91,7 +106,7 @@ for _, d in ipairs(DOORS) do
         return not isVehicleLocked(v), "It's locked."
     end
     local summary = d.door <= 1 and " (the driver, or beside it unlocked)" or " (from its seat, or beside it unlocked)"
-    Actions.add{
+    add{
         name = d.name, aliases = d.aliases, usage = "", summary = d.summary .. summary,
         label = function(_, v) return ((getVehicleDoorOpenRatio(v, d.door) or 0) > 0.5 and "Close the " or "Open the ") .. d.part end,
         targets = { "vehicle" }, inside = true, reach = 6,

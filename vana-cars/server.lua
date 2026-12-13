@@ -1,4 +1,4 @@
--- Added vehicles: each a new model of its own on a vanilla parent (Neon's server-side engineRequestModel:
+-- Added vehicles: each a new model of its own on a vanilla parent (SA:O's server-side engineRequestModel:
 -- the same ID on every client, no vanilla model replaced), with its handling; the client loads its DFF
 -- and TXD (client.lua). Other resources ask here which models there are, where they belong (car groups,
 -- service variants), and have their vehicles dressed (colours, sirens).

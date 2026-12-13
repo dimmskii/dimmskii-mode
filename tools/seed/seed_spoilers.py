@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seeds vana-shops' spoiler fits from MTA Neon's upgrade table (read, never compiled):
+"""Seeds vana-shops' spoiler fits from the San Andreas Online branch's upgrade table (read, never compiled):
 
   - Server/mods/deathmatch/logic/CVehicleUpgrades.cpp, CVehicleUpgrades::IsUpgradeCompatible: before
     its per-model switch it passes every spoiler on every car, so getVehicleCompatibleUpgrades never
@@ -39,7 +39,7 @@ assert len(spoilers) == 20 and len(fits) > 60, (len(spoilers), len(fits))
 
 os.makedirs(OUT, exist_ok=True)
 with open(os.path.join(OUT, "spoilers_data.lua"), "w") as f:
-    f.write("-- Origin: MTA Neon's CVehicleUpgrades.cpp via tools/seed/seed_spoilers.py; rerunning it overwrites edits.\n")
+    f.write("-- Origin: the San Andreas Online branch's CVehicleUpgrades.cpp via tools/seed/seed_spoilers.py; rerunning it overwrites edits.\n")
     f.write("-- Spoilers (getVehicleCompatibleUpgrades passes every one on every car): their IDs, and the ones\n")
     f.write("-- each vanilla model takes (a model not listed takes none).\n")
     f.write("CarSpoilerIds = { %s }\n" % ", ".join(str(n) for n in spoilers))

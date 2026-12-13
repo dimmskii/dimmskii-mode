@@ -2,11 +2,11 @@
 
 ## The decision: Lua decides, the engine drives
 
-Neon offers two levels of driving AI:
+SA:O offers two levels of driving AI:
 
-- **Native wander** (`setPedDriveWander`), used by Neon's `native-vehicle-traffic`. GTA picks
+- **Native wander** (`setPedDriveWander`), used by SA:O's `native-vehicle-traffic`. GTA picks
   every turn and obeys traffic lights from its own internal clock. That clock is each client's
-  private `CTimer`. Neon does not hook `CTrafficLights::LightForCars1/2` (only the visual light
+  private `CTimer`. SA:O does not hook `CTrafficLights::LightForCars1/2` (only the visual light
   state), so native cars disagree with the lights players see, and with each other after an
   ownership handoff. Routes are also uncontrollable.
 - **Native drive-to** (`setPedDriveTo`): GTA steers, keeps lanes, avoids cars and runs the real
@@ -93,7 +93,7 @@ exhausted the pools and crashed clients (`gta_sa+0x2699E7`). So nothing of ours 
 tasks any more, and attack and flee orders wait while either pool has 12 or fewer free slots
 (`engineGetPoolUsedCapacity`).
 
-Every client leases Neon's `ambient-wander` event profile for these peds. Neon only lets the
+Every client leases SA:O's `ambient-wander` event profile for these peds. SA:O only lets the
 current syncer act on it. The profile isn't tied to the wander task: GTA's own event responses
 (avoiding peds and cars, reacting to aimed guns, gunfire and damage, fleeing, fighting) overlay
 our task and hand back to it afterwards. The peds must therefore not be mission actors.

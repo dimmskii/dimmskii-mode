@@ -1,4 +1,5 @@
 -- Map data (tools/lib/map_data.lua): parked car generators, in vana-data-parked.
+MapDatasets = MapDatasets or {} -- in the game; the converter (tools/convert) has vana-lib's map_data
 local FIELDS = { "model", "colors", "force", "ignoreLimit", "alarm", "lock", "delay", "enabled", "source" }
 
 MapDatasets.cargens = {
@@ -39,7 +40,7 @@ MapDatasets.cargens = {
 }
 
 -- In the game (not the converter): the tables the code uses.
-if MapData.load then
-    local data = MapData.load(MapDatasets.cargens)
+if getElementsByType then -- in the game (the converter loads this file too): vana-lib reads the data
+    local data = MapDatasets.cargens.fromRecords((exports["vana-lib"]:loadMapData(MapDatasets.cargens.resource, MapDatasets.cargens.types, MapDatasets.cargens.clients)))
     CarGenerators = data.CarGenerators
 end

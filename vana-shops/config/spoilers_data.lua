@@ -1,4 +1,4 @@
--- Origin: MTA Neon's CVehicleUpgrades.cpp via tools/seed/seed_spoilers.py; rerunning it overwrites edits.
+-- Origin: the San Andreas Online branch's CVehicleUpgrades.cpp via tools/seed/seed_spoilers.py; rerunning it overwrites edits.
 -- Spoilers (getVehicleCompatibleUpgrades passes every one on every car): their IDs, and the ones
 -- each vanilla model takes (a model not listed takes none).
 CarSpoilerIds = { 1000, 1001, 1002, 1003, 1014, 1015, 1016, 1023, 1049, 1050, 1058, 1060, 1138, 1139, 1146, 1147, 1158, 1162, 1163, 1164 }

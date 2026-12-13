@@ -9,7 +9,7 @@ local function lease(ped)
     if leases[ped] or not kind then return end
     -- Former traffic occupants arrive as mission actors, which ambient profiles refuse.
     if isPedMissionActor(ped) then setPedMissionActor(ped, false) end
-    -- Every client holds the lease; Neon only lets the current syncer act on it. Cops get the safe
+    -- Every client holds the lease; SA:O only lets the current syncer act on it. Cops get the safe
     -- cop profile: they react but never escalate to wanted levels or arrests.
     leases[ped] = acquirePedNativeEventProfile(ped, kind == "cop" and "ambient-cop-safe" or "ambient-wander") or nil
 end
@@ -47,7 +47,7 @@ end
 
 -- A go-to sequence, given over the last one: that one is cleared first, since GTA otherwise refuses
 -- the new order, or queues it and quietly drops it while the old walk runs on to its end.
-local capturing, captured -- Neon's own error for a refused order, for vana-peds:orders
+local capturing, captured -- SA:O's own error for a refused order, for vana-peds:orders
 addEventHandler("onClientDebugMessage", root, function(message) if capturing then captured = message end end)
 
 local function goTo(ped, sequence)
@@ -106,11 +106,11 @@ local function apply(ped)
     cmd.applied = getTickCount()
     local ok
     if cmd.mode then ok = engage(ped, cmd) else ok = walk(ped, cmd) end
-    if not ok and Debug.on("orders") then
+    if not ok and exports["vana-core"]:debugOn("orders") then
         -- Why the game might have said no (docs/debug.md, vana-peds:orders).
         local points = { engineGetPoolCapacity("point-route"), engineGetPoolUsedCapacity("point-route") }
         local nodes = { engineGetPoolCapacity("node-route"), engineGetPoolUsedCapacity("node-route") }
-        Debug.log("orders", ("%s refused%s: %s, task %s / %s, mission actor %s, health %d, frozen %s, route pools %s/%s and %s/%s"):format(
+        exports["vana-core"]:debugLog("orders", ("%s refused%s: %s, task %s / %s, mission actor %s, health %d, frozen %s, route pools %s/%s and %s/%s"):format(
             cmd.mode or "walk", captured and (" (" .. captured .. ")") or "",
             cmd.mode and ("target " .. (isElement(cmd.target) and getElementType(cmd.target) or "gone") ..
                 (isElement(cmd.target) and (isElementStreamedIn(cmd.target) and " streamed" or " not streamed") or ""))
@@ -169,7 +169,7 @@ end, 3000, 0)
 -- goes back onto the ground under it, or, with no ground loaded there and out of view, is given up.
 local CHECK_MS, REAPPLY_MS, MAX_REAPPLIES, HANG_MS = 500, 800, 6, 1000
 
-local function debugLog(text) if Debug.on("orders") then Debug.log("orders", text) end end
+local function debugLog(text) if exports["vana-core"]:debugOn("orders") then exports["vana-core"]:debugLog("orders", text) end end
 
 setTimer(function()
     local now = getTickCount()

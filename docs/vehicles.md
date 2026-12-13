@@ -45,7 +45,7 @@ syncs from the clients natively. So a snapshot is the complete damage.
 
 ## Actions
 
-From vana-lib's actions ([controls.md](controls.md)): `/engine` and `/lights` (on, off, automatic,
+vana-controls' actions ([controls.md](controls.md)): `/engine` and `/lights` (on, off, automatic,
 in turn) from the driver's seat; `/lock` from the driver's seat or beside a car you hold;
 `/hood`, `/trunk` and the four `/door...` commands: sitting in a car, only that car (the driver
 has the hood and trunk, each seat its own door); on foot, the car beside you that you look at, when
@@ -81,7 +81,7 @@ Each vehicle has a dashboard skin (`vana:dashboard`), picked by the server the f
 gets in: by model (`models` in `config/dashboards.lua`), else `default`; bicycles and trains have none.
 Kept cars keep theirs. A skin names a TXD and lays out its parts (images, needles, a lamp, text) in
 vanilla's 640 x 448 HUD space, anchored to the bottom right and scaled with the screen height; the
-client reads the TXD once with `sa_txd.lua`. Without a skin (or if it fails to load) the plain fuel
+client reads the TXD once with vana-lib's `loadTxd`. Without a skin (or if it fails to load) the plain fuel
 gauge above the radar stands in.
 
 - **`gasoline`** (the default), from the gasoline mod's `gasoline.txd`: the speedometer (0-260 km/h),

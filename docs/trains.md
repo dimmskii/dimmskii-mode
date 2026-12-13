@@ -25,7 +25,7 @@ says what's in it and builds each track's tables from it.
 | 3 | `tracks4.dat` | 656 | | A long line from the Los Santos countryside to Cranberry Station (not a loop); through Los Santos it is the double track's second rails, 4 m beside track 0 |
 
 - **Numbering:** the game numbers the tracks in the order it loads the files, not by the files'
-  names; checked against Neon's copy of the default tracks (`Shared/gta/TrackNodes.h`).
+  names; checked against SA:O's copy of the default tracks (`Shared/gta/TrackNodes.h`).
 - **Distances** along a track are the game's: node to node in 2D, the last node joined back to the
   first, so they are the rail distances `getTrainPosition` and `setTrainPosition` use (the
   mainland line comes out at 18,107 m, as the game has it).
@@ -56,7 +56,7 @@ way, so none meets another head on. Every 500 ms each train:
 
 Vanilla instead spawns trains around the player; the speeds, counts and dwell are ours. vana-cars'
 train models (the Mastodon and its wagons, the Streakliner) are commented out of the services,
-waiting on a Neon fix: an added train model crashes the client ([cars.md](cars.md)).
+waiting on a San Andreas Online branch fix: an added train model crashes the client ([cars.md](cars.md)).
 
 ## In the world (`server.lua`)
 
@@ -108,13 +108,13 @@ as in vanilla. The schedule works it out every tick for every train, in the worl
   over the double track stop before the nearer rails.
 - **Pedestrians** (`vana-peds`, `planner.lua`): they wait 4 m before the first rails on their path;
   one already past that point walks on.
-- **How they know:** vana-lib's `train_crossings` (`TrainCrossings.between`, `.refresh`) fetches the
-  crossings from vana-trains (`getCrossings`) and the closed ones each tick (`getClosedCrossings`).
-  Without vana-trains there are none.
+- **How they know:** each of them (`refreshCrossings` in its `server.lua`) fetches the crossings of
+  its kind by path link from vana-trains once (`getCrossingIndex("vehicle" | "ped")`) and the closed
+  ones each tick (`getClosedCrossings`). Without vana-trains there are none.
 
 ## Platforms and passengers (`platforms.lua`)
 
-Vanilla's trains let passengers off and take new ones on at stations (Neon switches that off); ours:
+Vanilla's trains let passengers off and take new ones on at stations (SA:O switches that off); ours:
 
 - **Waiting:** a station fills while a player is within 150 m: one at a time, at a free platform
   spot no closer than 20 m to a player, up to 60% of its spots by day (7:00-22:00) and 25% at night,

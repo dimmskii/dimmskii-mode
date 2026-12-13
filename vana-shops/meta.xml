@@ -1,10 +1,9 @@
 <meta>
     <info author="ProjectVana" name="Vana shops" description="Ammu-Nation, fast food, clothes, 24/7 counters and mod garages" version="0.1.0" type="script" edf:definition="edf/vana-shops.edf" />
-    <aclrequest>
-        <right name="function.loadstring" access="true" /> <!-- importing shared code from vana-lib -->
-    </aclrequest>
+    <include resource="vana-lib" />
+    <include resource="vana-text" />
+    <include resource="vana-controls" />
     <include resource="vana-interiors" />
-    <script src="lib.lua" type="shared" />
     <script src="config/shops.lua" type="server" />
     <script src="config/maps.lua" type="shared" />
     <script src="config/vendorkinds.lua" type="shared" />
@@ -24,12 +23,11 @@
     <script src="garage_client.lua" type="client" />
     <script src="sprays_client.lua" type="client" />
     <script src="icons_client.lua" type="client" />
-    <file src="data/hud.txd" /> <!-- the radar icons drawn in the garage markers: copied from your game at setup -->
     <file src="icons/radar_247.png" /> <!-- ours: the 24/7 map icon (vana-map's convenience category; vanilla has none); the .pdn next to it is its Paint.NET source -->
     <script src="help.lua" type="server" />
     <export function="getHelpPages" type="server" />
-    <export function="getActions" type="server" />
-    <export function="checkActionTarget" type="server" />
-    <export function="getTargetActions" type="server" />
-    <export function="runAction" type="server" />
+    <export function="getActions" type="server" /> <!-- vana-controls' actions; it calls these back by name: -->
+    <export function="shopActionAccepts" type="server" />
+    <export function="shopActionAvailable" type="server" />
+    <export function="shopActionRun" type="server" />
 </meta>

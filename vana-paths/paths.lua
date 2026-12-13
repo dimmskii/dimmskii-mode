@@ -12,8 +12,6 @@ local areas = {}
 local buckets = {}
 local records = {} -- area -> its elements as records (or false: the area's data is missing)
 local infos = {}   -- area -> its node index (PathsData.buildArea's, kept between areas)
-local schemas = {}
-for _, schema in ipairs(PathsData.schemas) do schemas[schema.element] = schema end
 
 function Paths.getAreaAt(x, y)
     local ax = min(GRID - 1, max(0, floor((x - WORLD_MIN) / AREA_SIZE)))
@@ -21,18 +19,13 @@ function Paths.getAreaAt(x, y)
     return ay * GRID + ax
 end
 
--- An area's elements as records, read once (vana-lib reads the files: MapData.fileElements).
+-- An area's elements as records, read once (vana-lib reads its .map files: loadMapData).
 local function recordsOf(id)
     if records[id] ~= nil then return records[id] end
-    local elements = id >= 0 and id < GRID * GRID and MapData.fileElements(PathsData.resourceName(id))
-    if not elements then records[id] = false return false end
-    local recs = {}
-    for name, schema in pairs(schemas) do
-        recs[name] = {}
-        for _, attr in ipairs(elements[name] or {}) do table.insert(recs[name], MapData.fromAttributes(schema, attr)) end
-    end
-    records[id] = recs
-    return recs
+    if id < 0 or id >= GRID * GRID then return false end
+    local recs, found = exports["vana-lib"]:loadMapData(PathsData.resourceName(id), PathsData.schemas)
+    records[id] = found and recs or false
+    return records[id]
 end
 
 function Paths.loadArea(id)

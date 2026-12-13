@@ -3,29 +3,34 @@
 local R = SchoolRules
 local run   -- the running test
 
--- The menu (vana-lib's menu_list) -------------------------------------------------------------------------
+-- The menu (vana-controls' menus) ----------------------------------------------------------------------
 local MEDALS = { "Bronze", "Silver", "Gold" }
 local MEDAL_COLOURS = { tocolor(205, 127, 50), tocolor(200, 200, 210), tocolor(240, 200, 60) }
-local menu = MenuList.new{ x = 40, y = 120, width = 420, rows = 14, hint = "Enter: start   Backspace: leave   (70% to pass)" }
+local menu = exports["vana-controls"]:createMenu{ x = 40, y = 120, width = 420, rows = 14, hint = "Enter: start   Backspace: leave   (70% to pass)" }
+local menuSchool, menuItems
+
+addEventHandler("onClientVanaMenuRun", menu, function(i)
+    local item = menuItems and menuItems[i]
+    if not item or not item.open then return end
+    exports["vana-controls"]:closeMenu(menu)
+    triggerServerEvent("vana-school:choose", resourceRoot, menuSchool, item.index)
+end, false)
 
 addEvent("vana-school:menu", true)
 addEventHandler("vana-school:menu", resourceRoot, function(school, title, items)
+    menuSchool, menuItems = school, items
     local entries = {}
     for i, item in ipairs(items) do
         -- Best score and medal on the right (the medal rightmost); a locked test is greyed.
         local rights = {}
         if item.medal > 0 then rights[#rights + 1] = { MEDALS[item.medal], MEDAL_COLOURS[item.medal] } end
         rights[#rights + 1] = { item.open and (item.best > 0 and ("%d%%"):format(item.best) or "-") or "locked" }
-        entries[i] = { label = item.title, rights = rights, greyed = not item.open,
-            run = function()
-                if not item.open then return end
-                menu:close()
-                triggerServerEvent("vana-school:choose", resourceRoot, school, item.index)
-            end }
+        entries[i] = { label = item.title, rights = rights, greyed = not item.open }
     end
-    menu:setTitle(title)
-    menu:setItems(entries, 1)
-    menu:open()
+    local C = exports["vana-controls"]
+    C:setMenuTitle(menu, title)
+    C:setMenuItems(menu, entries, 1)
+    C:openMenu(menu)
 end)
 
 -- Helpers ---------------------------------------------------------------------------------------------

@@ -32,7 +32,7 @@ local function nearestPlayer(x, y, z)
     return best, who
 end
 
-local function debugLog(text) if Debug.on("encounters") then Debug.log("encounters", text) end end
+local function debugLog(text) if exports["vana-core"]:debugOn("encounters") then exports["vana-core"]:debugLog("encounters", text) end end
 
 -- Scripts: what each kind does. "creature": stands (its idle animation) or walks to the element's
 -- target, and goes for whoever hurts it until they're dead, gone or far.
@@ -56,7 +56,7 @@ EncounterScripts.creature = {
 local function scriptOf(st) return EncounterScripts[value(st.e, "script") or "creature"] or EncounterScripts.creature end
 
 local function removePed(st)
-    MapPoints.remove("encounter:" .. st.e.id)
+    removeElementData(resourceRoot, "vana:map:encounter:" .. st.e.id)
     if isElement(st.ped) then destroyElement(st.ped) end
     st.ped, st.attacker, st.bodyAt, st.damage = nil, nil, nil, {}
 end
@@ -136,7 +136,7 @@ local function think(st, hour, now)
     if now >= (st.blipAt or 0) then
         st.blipAt = now + R.blipMs
         local blip = blipOf(e)
-        if blip then MapPoints.set("encounter:" .. e.id, { category = blip, x = x, y = y, z = z, label = nameOf(e) }) end
+        if blip then setElementData(resourceRoot, "vana:map:encounter:" .. e.id, { category = blip, x = x, y = y, z = z, label = nameOf(e) }, false) end
     end
     -- The one it's going for: dead, gone or far, and it goes back to what it was doing.
     local a = st.attacker
@@ -182,7 +182,7 @@ addEventHandler("onPedWasted", root, function()
     local st = states[getElementData(source, "vana:encounter")]
     if not st or st.ped ~= source or st.killed then return end
     st.killed, st.attacker = true, nil
-    MapPoints.remove("encounter:" .. st.e.id)
+    removeElementData(resourceRoot, "vana:map:encounter:" .. st.e.id)
     debugLog(("%s (%s) killed"):format(nameOf(st.e), st.e.id))
     payOut(st)
 end)

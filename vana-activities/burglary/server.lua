@@ -368,6 +368,6 @@ Activity.test("burglary", function()
     end
     local houses = 0
     for _ in pairs(BurglaryHouses) do houses = houses + 1 end
-    local ok = doors > 500 and missing == 0 and #Burglary.lockups == 3 and Gxt.raw("BURG36", "BURGLAR") ~= nil
+    local ok = doors > 500 and missing == 0 and #Burglary.lockups == 3 and exports["vana-text"]:rawText("BURG36", "BURGLAR") ~= nil
     return ok, ("%d doors into %d houses, %d without a house, %d lock-ups"):format(doors, houses, missing, #Burglary.lockups)
 end)

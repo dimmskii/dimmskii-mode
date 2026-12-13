@@ -1,63 +1,93 @@
-# Shared code (`vana-lib`) and game text (`vana-text`)
+# Shared code: services and their exports
 
-## Importing from `vana-lib`
+MTA has no code import: a resource's scripts come only from its own folder. So shared code lives
+in **one resource that owns it**, and everyone else calls that resource's **exports**. Nothing runs
+another resource's source (no `loadstring`, no copies of library files; `tools/lint.sh` fails on
+`loadstring`). What can't cross an export, functions, goes the MTA way instead:
 
-MTA loads scripts only from inside a resource and has no code import, so shared code lives once in
-`vana-lib/lib/` and is imported at runtime (the pattern big MTA libraries like DGS use):
-`vana-lib` exports `import(name)`, which returns a module's source, and the importing resource runs
-it in its own Lua state. It behaves exactly like a local copy: no per-call cost, its globals (`SA`,
-`Gxt`, `MapData`...) live in the importer.
+- **Queries and work:** an export call, e.g. `exports["vana-lib"]:loadMapData(...)`. Arguments and
+  results are copied between Lua states, so tables arrive as copies, functions don't arrive at all,
+  and each call has a cost: fine at start and per player action, not inside per-frame loops.
+- **Callbacks:** the service raises an **event** on an element the caller owns or was handed (a
+  marker, a menu), and the caller handles it with `addEventHandler(..., element, fn, false)`. When the
+  answer has to come back at once (an action's "may I?"), the caller names one of its own
+  **exported functions** and the service calls it (`call(resource, name, ...)`).
+- **State a service picks up:** **element data** on the caller's own elements (a prompt on its
+  marker, a map point on its resource root): it lasts as long as the element, whatever restarts, and
+  needs no start order.
 
-- **How:** a resource's `lib.lua`, listed first in its `meta.xml`, names the modules it imports on
-  each side (`localPlayer and { client modules } or { server modules }`).
-- **Start order:** `vana-lib` starts first (top of the startup list in `mtaserver.conf`). Restarting
-  it reaches importers only when they restart. Never restart `vana-lib` alone on a running server: a
-  player joining later gets resources started in the order the server last started them, so every
-  importer would start before `vana-lib` on their client, fail its imports (`SATxd`, `MenuInput`,
-  map data all nil) and break (no garage icons, menus, vendors). Restart everything in order instead:
-  `tools/srv.sh restartall`.
-- **ACL:** `loadstring` is restricted on the server, so each resource importing on the server asks
-  for it (`<aclrequest>` in its meta); approve once from the console (see [setup.md](setup.md)).
-  Clients aren't restricted (`vana-lib` serves the module files to them).
-- **Lint:** `tools/lint.sh` reads each `lib.lua` and counts the imported modules' globals as defined.
-- **Offline tools** (`tools/convert/`) load the same files with `dofile("vana-lib/lib/...")`; the
-  game-file modules run in plain Lua 5.1 too.
+A resource that needs a service names it in its meta.xml: `<include resource="vana-lib" />`. MTA
+then starts the service first (on the server, and so on every client) and won't start the resource
+without it. The custom events a service raises are added by the service, so its includers can
+handle them from their first line.
 
-### Modules
+**Restarts:** restarting a service does **not** restart the resources that include it (checked on
+the 189 server). Their exports keep working (calls go by name), but anything a resource read from the
+service as it started stays as it was, and a player joining later may get the service's client side
+after theirs. Restart everything instead: `tools/srv.sh restartall`, or restart the server.
 
-| Module | What | Imported by |
+**`sourceResource`** is right only during an export call (MTA's `call()` restores it wrongly
+afterwards: after one, a service's own code may see a stale value). Services read it only inside
+their exports, never from their own timers or handlers.
+
+## The services
+
+| Service | What | Exports / how |
 | --- | --- | --- |
-| `sa_reader` (`SA`) | Little-endian integers and floats, fixed strings, bit operations; text lines, comments (`#`, `//`), fields (commas count as whitespace) | the `sa_*` importers |
-| `sa_gxt` (`Gxt`) | `american.gxt`: every table (MAIN and the mission tables), lazily; `raw` keeps formatting tokens, `get` strips colour tokens, `format` fills `~1~` | vana-text |
-| `sa_ide` (`SAIde`) | `.ide` sections as rows of fields; id and name indexes | vana-population |
-| `sa_dat` (`SADat`) | Line-based data: plain rows (`pedgrp`/`cargrp`/`pedstats`), `popcycle.dat` sections, `.zon` boxes, `section ... end` nesting (`shopping.dat`) | vana-population, vana-shops |
-| `sa_txd` (`SATxd`) | RenderWare `.txd` (PC, D3D8/D3D9) to DDS data for `dxCreateTexture`: DXT1/3/5 copied, 32/16-bit with their masks, paletted expanded | vana-vehicles (client: dashboards), vana-shops (client: marker icons), vana-map (client: radar tiles, blip sprites) |
-| `map_data` (`MapData`) | Placement data in map resources: element schemas, records, `At` / `Spots`; read from the `.map` files on the server (by vana-lib, `mapFileElements`), or from the running map for datasets clients read too | the owners of `[data]/vana-data-*` |
-| `map_points` (`MapPoints`) | Publishing radar points to vana-map | vana-interiors, vana-activities |
-| `prompts` (`Prompts`) | On-foot markers that start something on `/use` ("Press F to ..."), or at once with `walkIn`; offers to vana-controls' /use; the server checks you're still on it | vana-shops, vana-gym, vana-activities |
-| `actions` (`Actions`) | Actions: what a player does to something, as a command (server); the exports vana-controls collects ([controls.md](controls.md)) | vana-controls, vana-vehicles, vana-shops |
-| `menu_input` (`MenuInput`) | One way through every menu: keys, pad, mouse (client) | vana-controls, vana-shops, vana-activities |
-| `menu_list` (`MenuList`) | Every list menu of ours: rows that run, headings the selection skips, choices changed in place, right-hand columns, greyed rows, a message line, levels (setItems, onBack), keys/pad/mouse and the scroll fix (client; needs `menu_input`) | vana-controls (preferences), vana-shops (shop and garage menus), vana-activities (pick list, schools) |
-| `train_crossings` (`TrainCrossings`) | Server: the level crossings from vana-trains, by path link, and which are closed now ([trains.md](trains.md)) | vana-traffic, vana-peds |
-| `debug` (`Debug`) | Debug switches: `Debug.on(topic)`, `Debug.log(topic, text)` to the server log from either side ([debug.md](debug.md)) | vana-controls, vana-core, vana-peds, vana-traffic, vana-wildlife |
-| `settings` (`Settings`) | Server: a resource's meta.xml settings bound into its CONFIG and kept current (`Settings.bind`, `Settings.set`), plus the `getSettings`/`setSetting` exports `/vanaset` calls ([setup.md](setup.md)) | vana-peds, vana-traffic, vana-wildlife |
-| `text` (`Gxt`) | The game's text, answered by `vana-text` | vana-shops, vana-activities |
+| `vana-lib` | Map data and the game's data files (server), the game's textures (client) | below |
+| `vana-text` | The game's text (`american.gxt`) | `rawText(key [, table])`, `plainText(key [, table])` (nil when missing), `formatText(text, ...)` (`~1~` filled in), `isReady()`. Server |
+| `vana-core` | Debug switches ([debug.md](debug.md)), settings (`/vanaset`, [setup.md](setup.md)) | `debugOn(topic)`, `debugLog(topic, text)` (either side); `bindSettings(fields)` and the `onVanaSettingChange` event (server) |
+| `vana-controls` | Actions, prompts, menus, the status line ([controls.md](controls.md)) | `getActions` (yours, collected), `addPrompt` + `onVanaPromptUse`, `createMenu` + its events, `status(player, text)` |
+| `vana-map` | Map points ([map.md](map.md)) | element data `vana:map:<id>` on your resource root |
+| `vana-trains` | Level crossings ([trains.md](trains.md)) | `getCrossingIndex(kind)`, `getClosedCrossings()` (vana-traffic and vana-peds; optional) |
+| `vana-gametextures` | The game's own textures players need (no scripts) | read through vana-lib's `loadGameTxd` |
 
-When these replaced each resource's own readers, the old and new readers were run side by side on the
-retail files and gave identical results.
+### `vana-lib`
+
+The modules in `vana-lib/lib/` are its own scripts (and the offline tools', which load them with
+`dofile`); `mapdata.lua`, `server.lua` and `client.lua` are the exports.
+
+| Export | Side | What |
+| --- | --- | --- |
+| `loadMapData(dataResource, types [, running])` | both | A dataset's records by element type (`{ cargen = { rec, ... } }`) and true. `types`: the dataset's schemas ([editor.md](editor.md), `lib/map_data.lua`). The server reads the `.map` files (the data resource needn't run) or, with `running`, the running map resource's elements; clients read the running map resource. Missing: empty lists and false, said once in the log |
+| `followRecords(records, firstId)` | both | The records of a linked path (each `nextid`), in order |
+| `spotSchema()` | both | The `spot` element's schema |
+| `spotAt(dataResource, id [, extras])`, `spotSet(dataResource, set)` | both | A config's `At(id)` / `Spots(set)` over that data resource's spots. A missing spot is logged and comes back empty |
+| `mapFileElements(dataResource)` | server | A data resource's `.map` elements as their attributes (strings, as written) |
+| `recordFromAttributes(schema, attrs)`, `recordToAttributes(schema, rec)` | server | One element's attributes to a record and back |
+| `parseGameFile(path, kind [, arg])` | server | A game file (`":vana-population/data/peds.ide"`) parsed: `"ide"` (arg: sections), `"rows"`, `"popcycle"` (arg: section names), `"zones"`, `"sections"` (shopping.dat), `"text"`. nil and why when missing, said once in the log |
+| `indexIdeRows(rows)` | server | `.ide` rows by id, ids by lowercase name, count |
+| `loadTxd(path)` | client | A `.txd` any resource serves (`":vana-vehicles/mods/gasoline/gasoline.txd"`) as dx textures, `{ [lowercase name] = texture }`; freed when the resource asking stops |
+| `loadGameTxd(file)` | client | The same for one of vana-gametextures' (`"hud.txd"`, `"LD_BEAT.txd"`, `"radar/radar00.txd"`); nil while it isn't running here: ask again later |
+
+Reading other resources' files takes `general.ModifyOtherObjects`, which only vana-lib asks for.
+Until its ACL request is allowed it reads nothing and says so once (and vana-core says how to allow
+it): every resource then goes without its data, nothing breaks.
+
+A dataset config (`<owner>/config/maps.lua`) is shared by the game and the converters
+(`tools/convert`): it declares `MapDatasets.<name> = { resource, file, types, clients, toRecords,
+fromRecords }` and, in the game only (`if getElementsByType then`), turns
+`exports["vana-lib"]:loadMapData(...)` through its own `fromRecords`. The converters load
+`lib/map_data.lua`, which answers the same `exports["vana-lib"]:...` calls there.
+
+### Modules (vana-lib's own)
+
+| Module | What |
+| --- | --- |
+| `sa_reader` (`SA`) | Little-endian integers and floats, fixed strings, bit operations; text lines, comments (`#`, `//`), fields (commas count as whitespace) |
+| `sa_ide` (`SAIde`) | `.ide` sections as rows of fields; id and name indexes |
+| `sa_dat` (`SADat`) | Line-based data: plain rows (`pedgrp`/`cargrp`/`pedstats`), `popcycle.dat` sections, `.zon` boxes, `section ... end` nesting (`shopping.dat`) |
+| `sa_txd` (`SATxd`) | RenderWare `.txd` (PC, D3D8/D3D9) to DDS data for `dxCreateTexture`: DXT1/3/5 copied, 32/16-bit with their masks, paletted expanded |
+| `map_data` (`MapData`) | Placement data in map resources: element schemas, records, `At` / `Spots` |
+
+`american.gxt`'s reader is vana-text's own (`vana-text/gxt.lua`): nobody else reads that file.
 
 ### Still copied
 
 `edf_lines_client.lua` (Map Editor lines for paths, links and exit points): the editor runs EDF
 scripts from the defining resource's own folder, so `tools/sync-libs.sh` copies it into
-`vana-interiors`, `vana-activities` and `vana-encounters`; the lint fails if a copy differs.
-
-## Game text (`vana-text`)
-
-`vana-text` owns `data/american.gxt` (copied from your install, see [setup.md](setup.md)), reads it
-once with `sa_gxt`, and answers every other resource through its exports (`isReady`, `rawText`,
-`plainText`); importers of `text` get the usual `Gxt.raw` / `Gxt.get` / `Gxt.format` / `Gxt.load`
-over them. Server-side only (clients get text from their resource's server).
+`vana-interiors`, `vana-activities`, `vana-encounters` and `vana-paths`; the lint fails if a copy
+differs.
 
 The path graph is map data now (`[data]/[paths]`, vana-paths' `paths_data.lua`); its `NODES*.DAT`
 reader (`paths_format.lua`) is the converter's. Map placements (IPL) aren't read at runtime at all.

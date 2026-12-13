@@ -12,9 +12,12 @@ local CONFIG = {
     density = 1, maxPerPlayer = 12, maxTotal = 60, minSpawnDistance = 30, despawnMargin = 60,
     aggroChance = 0.5, aggroCheckMs = 5000, aggroRange = 25, fleeRange = 14, leash = 60, damageScale = 0.5, tick = 1000,
 }
-Settings.bind(CONFIG, { enabled = "bool", species = "string", density = "number", maxPerPlayer = "number", maxTotal = "number",
+-- meta.xml settings (/vanaset, vana-core's bindSettings)
+for name, value in pairs(exports["vana-core"]:bindSettings({ enabled = "bool", species = "string", density = "number", maxPerPlayer = "number", maxTotal = "number",
     minSpawnDistance = "number", despawnMargin = "number", aggroChance = "number", aggroCheckMs = "number", aggroRange = "number",
-    fleeRange = "number", leash = "number", damageScale = "number" }, function(name)
+    fleeRange = "number", leash = "number", damageScale = "number" })) do CONFIG[name] = value end
+addEventHandler("onVanaSettingChange", resourceRoot, function(name, value)
+    if value ~= nil then CONFIG[name] = value end
     if name == "enabled" and not CONFIG.enabled then for _, a in pairs(Wildlife.animals) do Wildlife.remove(a) end end
     if name == "species" then Wildlife.readSpecies() end
 end)
@@ -33,7 +36,7 @@ function Wildlife.readSpecies()
 end
 Wildlife.readSpecies()
 
-local function debugLog(text) if Debug.on("brains") then Debug.log("brains", text) end end
+local function debugLog(text) if exports["vana-core"]:debugOn("brains") then exports["vana-core"]:debugLog("brains", text) end end
 
 -- Players outdoors: alive ones wake spawners and draw animals' attention; dead ones (waiting to
 -- respawn) still keep the animals round them.

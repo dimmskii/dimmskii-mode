@@ -1,7 +1,7 @@
 -- RenderWare texture dictionaries (.txd, GTA:SA PC: D3D8 and D3D9 native textures) to DDS data, which
 -- dxCreateTexture takes as is. Compressed textures (DXT1/3/5) are copied; 32/16-bit ones are written
--- with their bit masks; paletted ones are expanded to 32-bit. Needs sa_reader.lua. Copied into
--- resources by tools/sync-libs.sh.
+-- with their bit masks; paletted ones are expanded to 32-bit. Needs sa_reader.lua. In the game
+-- vana-lib's loadTxd export (client.lua) uses it.
 SATxd = SATxd or {}
 
 local u8, u16, u32 = SA.u8, SA.u16, SA.u32
@@ -120,17 +120,4 @@ function SATxd.parse(s)
         o = o + 12 + size
     end
     return textures, list
-end
-
--- In MTA (client): textures from a TXD file as dx textures, { [lowercase name] = texture }.
-if dxCreateTexture then
-    function SATxd.load(path)
-        local textures = SATxd.parse(SA.readFile(path))
-        if not textures then return nil end
-        local out = {}
-        for name, tex in pairs(textures) do
-            if tex.dds then out[name] = dxCreateTexture(tex.dds) or nil end
-        end
-        return out
-    end
 end

@@ -1,12 +1,12 @@
--- The dashboard of the vehicle you're in: its skin's textures (read from the skin's TXD with
--- sa_txd.lua, once) drawn as config/dashboards.lua lays them out.
+-- The dashboard of the vehicle you're in: its skin's textures (read from the skin's TXD by vana-lib's
+-- loadTxd, once) drawn as config/dashboards.lua lays them out.
 local skins = {}   -- name -> { name -> texture } or false (didn't load)
 DashboardShown = false -- read by the plain fuel gauge in client.lua, which stands in without a skin
 
 local function skin(name)
     if skins[name] == nil then
         local def = Dashboards.skins[name]
-        local textures = def and SATxd.load(def.txd)
+        local textures = def and exports["vana-lib"]:loadTxd(":vana-vehicles/" .. def.txd)
         skins[name] = textures and next(textures) and textures or false
         if not skins[name] then outputDebugString("[vana-vehicles] dashboard skin " .. tostring(name) .. " didn't load", 2) end
     end

@@ -19,7 +19,7 @@ the linear story.
 - **Vanilla is the reference.** When in doubt, do what the game does. The decompiled `main.scm`
   and the retail data files (`data/*.dat`, `data/Paths/`) are the source of truth for behavior,
   timings, locations and content. Prefer reading retail data at runtime over hand-copied tables.
-- **Go beyond vanilla where Neon makes it better.** MTA Neon exposes native engine features
+- **Go beyond vanilla where SA:O makes it better.** The San Andreas Online branch exposes native engine features
   (native ped and vehicle AI, story runtime, extended radar and more) on top of upstream MTA.
   Where one of those gives a more faithful or better result than a vanilla limitation or a
   script-side imitation, use it.

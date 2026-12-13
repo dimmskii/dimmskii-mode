@@ -49,8 +49,8 @@ local function entry(node, link, from)
         e.lit = link.pedTrafficLight or (reverse and reverse.pedTrafficLight) or false
         e.length = sqrt((node.x - from.x) ^ 2 + (node.y - from.y) ^ 2)
     end
-    -- Level crossings on the way to it (vana-trains, through vana-lib's train_crossings).
-    if from then e.rail = TrainCrossings and TrainCrossings.between(from, e, "ped") end
+    -- Level crossings on the way to it (vana-trains: RailCrossings, server.lua).
+    if from then e.rail = RailCrossings and RailCrossings[from.area .. "." .. from.id .. "|" .. e.area .. "." .. e.id] end
     return e
 end
 

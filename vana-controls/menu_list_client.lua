@@ -1,6 +1,6 @@
 -- A list menu in our style (client): a box of rows, headings the selection passes over, entries that
 -- run, choices that change in place. Every list menu of ours is one (shops, garages, activities,
--- schools, preferences). Keys, the pad and the mouse through menu_input (import it first): up/down
+-- schools, preferences; other resources through menu_client.lua). Keys, the pad and the mouse through menu_input: up/down
 -- move, Enter / a click / the pad's accept run an entry, left/right (or Enter, or a click) change a
 -- choice, Backspace / Escape / right click go back. Scrolling as every menu does it: the keys follow
 -- the selection, the mouse never moves the view, the wheel over the box scrolls it. While open, the
@@ -244,8 +244,9 @@ function MenuList:render()
             1 * s, "default-bold", "left", "center")
         return
     end
-    local hint = type(self.hint) == "function" and self.hint(self) or self.hint
-        or "Up/Down: choose   Left/Right, Enter or click: change   Backspace: close"
+    local hint = self.hint
+    if type(hint) == "function" then hint = hint(self) end
+    hint = hint or "Up/Down: choose   Left/Right, Enter or click: change   Backspace: close"
     local footer = self.footer and self.footer(self)
     dxDrawText(footer and (footer .. "   |   " .. hint) or hint, x + 12 * s, by, x + w, by + row, tocolor(200, 200, 200), 1 * s, "default", "left", "center")
 end

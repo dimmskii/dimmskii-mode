@@ -21,7 +21,7 @@ element. Ids start with the resource's name (`vana-shops:vendor`), so a stopping
 with it. When vana-controls (re)starts it raises `onClientVanaUseReset` and scripts offer again.
 
 - **The prompt** ("Press F to order food") shows as the status text, top middle with no box: GTA's
-  own font with its drop shadow, drawn by the game (Neon's positioned `drawText`), clear of the chat
+  own font with its drop shadow, drawn by the game (SA:O's positioned `drawText`), clear of the chat
   in the top left. Not GTA's help box: that one is pinned top left and its slot can stay busy with
   nothing showing.
 - **Where it lands:** GTA places script text from the bottom of the screen, with a vertical scale
@@ -35,18 +35,40 @@ with it. When vana-controls (re)starts it raises `onClientVanaUseReset` and scri
   its own help, like the gym's bar). The prompt waits while a menu has the controls off.
 - **The key is ours alone:** while there's an offer (on foot), GTA's `enter_exit` control is off, so
   the same press never also sends CJ to a car nearby. With no offer, it's turned back on.
-- **Who offers:** vana-lib's `prompts` (every "Press F" marker: gym machines, the shooting range,
+- **Who offers:** prompts (below: every "Press F" marker: gym machines, the shooting range,
   quarry, the Blood Ring, dancing, shop counters), vending machines and food carts, minigame spots,
   burglary loot and the van, gym equipment while working out (getting off).
+
+### Prompts
+
+A marker you stand on, on foot, that starts something on `/use`. Any resource makes one of its
+markers a prompt and handles the use itself (vana-controls' `prompts.lua`):
+
+```lua
+exports["vana-controls"]:addPrompt(marker, "use the shooting range" [, walkIn])
+addEventHandler("onVanaPromptUse", marker, function(player) ... end, false)
+```
+
+`walkIn` also uses it the moment the player walks on (vanilla's shop counters). The prompt is kept on
+the marker as element data (`vana:prompt`), so it lasts as long as the marker whatever restarts. The
+server checks the player is still on it, on foot, in its interior, before raising the event.
 
 ## Actions
 
 An action is something a player does to something: `/engine`, `/lights`, `/givemoney`, `/buyfood`.
-Each resource adds its own with vana-lib's `actions` module (`Actions.add{...}`, server; the fields
-are at the top of `vana-lib/lib/actions.lua`) and exports `getActions`, `checkActionTarget`,
-`getTargetActions` and `runAction`. vana-controls collects them from every running resource and
-registers each one, aliases too, as a **client** command (MTA also sends any typed command to the
-server, so the server never registers them itself: they would run twice).
+Each resource lists its own, as data, from an exported `getActions()` (server); the fields are at the
+top of `vana-controls/server.lua`. The parts that decide something (`accepts`, `available`,
+`labelBy`, `run`) name the resource's own **exported functions**, which vana-controls calls back
+with the action's name first, so one function can serve several actions (vana-vehicles keeps its
+closures in a table by name and exports four dispatchers). vana-controls collects every running
+resource's actions and registers each one, aliases too, as a **client** command (MTA also sends any
+typed command to the server, so the server never registers them itself: they would run twice).
+`exports["vana-controls"]:runAction(name, player, target)` runs one as if typed (a shop counter's
+prompt runs its shop's action).
+
+A GTA control (`radio_next`, ...) runs an action through a function bind: `bindKey` takes a control
+name only with a function (a command bind needs a real key and silently does nothing), so
+`bindKey("radio_next", "down", function() executeCommandHandler("radionext") end)`.
 
 Running one (typed, bound or picked) sends the server the words typed after it, what was clicked, and
 what the player can see: vehicles, players, peds and markers within 12 m with nothing solid in
@@ -67,7 +89,7 @@ action's `run` decides the rest (who may, money, cooldowns) and returns the mess
 Line of sight is the client's word: the server has no collision to check it against.
 
 **Messages** go to the status line (`exports["vana-controls"]:status(player, text)` on the server,
-`Actions.status` from the module, or `status(text)` from another resource's client): the status
+or `status(text)` from another resource's client): the status
 text (top middle) for 4 s, copied to the player's console. Activity help (vana-activities'
 `Hud.help`) shares it: a message first, then help, then the prompt. **Subtitles** (objectives, spoken lines, "You cannot mod
 this vehicle.") go to the game's own subtitle line, bottom middle (`subtitle(text, ms)` on the
@@ -97,7 +119,7 @@ takes the keys, with binds off while it has them; we draw it).
 
 - **Picking:** what the cursor points at (a ray from the camera through it, `processLineOfSight`)
   glows: a tint shader on its textures (`highlight.fx`) and a green arrow above it. Its name and `#id`
-  show by the cursor. Clicking it asks the server for its menu (`getTargetActions`, past the gate).
+  show by the cursor. Clicking it asks the server for its menu (the actions that take it now, past the gate).
 - **The menu:** next to the click. Click, or arrows and Enter. An entry that needs more (an amount)
   fills the box with its command for that target, so typing the rest and Enter runs it.
 - **Typing:** suggestions from the actions and every documented command the player may use
@@ -110,7 +132,7 @@ takes the keys, with binds off while it has them; we draw it).
 
 ## Preferences (`/preferences`, `/prefs`, F9)
 
-One panel for each player's own settings, a vana-lib `menu_list`: the sections and settings are
+One panel for each player's own settings, one of our list menus: the sections and settings are
 `vana-controls/config/preferences.lua` (key, label, choices, default), headings the selection passes
 over. Values change at once and are kept in `@prefs.json`, a private file of vana-controls on the
 player's machine. Any client script reads one with `exports["vana-controls"]:getPreference(key)` and
@@ -125,7 +147,7 @@ hears about changes from `onClientPreferenceChange` (key, value) on the root ele
 
 ## Menus
 
-Every menu takes the keyboard, the pad and the mouse (vana-lib's `menu_input`): arrows, D-pad or
+Every menu takes the keyboard, the pad and the mouse (vana-controls' `menu_input_client.lua`): arrows, D-pad or
 wheel move; Enter, the pad's sprint button (else joy1) or a left click take; Backspace, Escape, the
 pad's enter/exit button (else joy2) or a right click go back. The cursor shows while a menu is open.
 A long menu scrolls two ways: moved by the keys or the pad, the view follows the selection as it
@@ -133,9 +155,24 @@ always has (a margin of half the rows); picked by the mouse, it stays where it i
 selects), and the wheel over the menu scrolls it a row at a time, selecting the row then under the
 cursor. Away from the menu, the wheel moves the selection like the arrow keys.
 Menus with the controls off swallow their keys, so binds (`/use` on Enter) don't fire under them.
-Every list menu is vana-lib's `menu_list`: the shop and garage menus (the garage's colour grid is its
-own, the list suspended under it), the activity pick list, the driving schools and the preferences
-panel. The casino, pool and side games still take the arrow keys only.
+Every list menu is vana-controls' `menu_list_client.lua`: the shop and garage menus (the garage's
+colour grid is its own, the list suspended under it), the activity pick list, the driving schools and
+the preferences panel. The casino, pool and side games still take the arrow keys only.
+
+Other resources get one through vana-controls' exports (`menu_client.lua` has the whole list): a
+`vana-menu` element, rows as data, and what the player does as events on that element.
+
+```lua
+local menu = exports["vana-controls"]:createMenu{ title = "Shop", x = 40, y = 120, width = 360, rows = 12, footer = "%money%" }
+exports["vana-controls"]:setMenuItems(menu, { { heading = "Pistols" }, { id = "colt45", label = "9mm", right = "$200" } }, 2)
+addEventHandler("onClientVanaMenuRun", menu, function(index, id) ... end, false)    -- also Select, Change
+addEventHandler("onClientVanaMenuBack", menu, function() ... cancelEvent() end, false) -- cancelled: stays open
+exports["vana-controls"]:openMenu(menu)
+```
+
+A choice row (`choices = { { "Small", 0.8 }, ... }, value = 0.8`) changes in place and raises
+`onClientVanaMenuChange (index, value, id)`. A menu goes when its resource stops. A view of a
+resource's own (the garage's colour grid) uses the same keys through `menuKeyAction(key)`.
 
 `controlstest` (console) checks that the actions load and parse, `#id`s and the reach.
 

@@ -1,4 +1,5 @@
 -- Map data (tools/lib/map_data.lua): gym equipment, in vana-data-gym.
+MapDatasets = MapDatasets or {} -- in the game; the converter (tools/convert) has vana-lib's map_data
 MapDatasets.gym = {
     -- clients: client scripts read it too, so it runs as a map resource (vana-lib's map_data)
     resource = "vana-data-gym", clients = true, file = "gym.map", definition = "vana-gym",
@@ -24,7 +25,7 @@ MapDatasets.gym = {
 }
 
 -- In the game (not the converter): the tables the code uses.
-if MapData.load then
-    local data = MapData.load(MapDatasets.gym)
+if getElementsByType then -- in the game (the converter loads this file too): vana-lib reads the data
+    local data = MapDatasets.gym.fromRecords((exports["vana-lib"]:loadMapData(MapDatasets.gym.resource, MapDatasets.gym.types, MapDatasets.gym.clients)))
     GymEquipment = data.GymEquipment
 end

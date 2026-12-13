@@ -1,9 +1,7 @@
 <meta>
     <info author="ProjectVana" name="Vana radio" description="Radio stations on one server clock: vanilla's programme, car and outside radios, music zones" version="0.1.0" type="script" edf:definition="edf/vana-radio.edf" />
-    <aclrequest>
-        <right name="function.loadstring" access="true" /> <!-- importing shared code from vana-lib -->
-    </aclrequest>
-    <script src="lib.lua" type="server" />
+    <include resource="vana-lib" />
+    <include resource="vana-controls" />
     <script src="config/radio.lua" type="shared" />
     <script src="config/maps.lua" type="server" />
     <script src="config/radio_data.lua" type="server" />
@@ -19,8 +17,8 @@
     <export function="getServerTime" type="client" />
     <script src="help.lua" type="server" />
     <export function="getHelpPages" type="server" />
-    <export function="getActions" type="server" />
-    <export function="checkActionTarget" type="server" />
-    <export function="getTargetActions" type="server" />
-    <export function="runAction" type="server" />
+    <export function="getActions" type="server" /> <!-- vana-controls' actions; it calls these back by name: -->
+    <export function="radioActionAccepts" type="server" />
+    <export function="radioActionAvailable" type="server" />
+    <export function="radioActionRun" type="server" />
 </meta>

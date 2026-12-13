@@ -171,7 +171,7 @@ end)
 -- Debug telemetry (vana-traffic:telemetry, docs/debug.md; /traffic debug on): real speed and native
 -- autopilot state.
 setTimer(function()
-    if not Debug.on("telemetry") then return end
+    if not exports["vana-core"]:debugOn("telemetry") then return end
     local samples = {}
     for vehicle in pairs(commands) do
         if isElement(vehicle) and isElementSyncer(vehicle) then

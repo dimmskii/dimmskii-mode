@@ -1,6 +1,6 @@
 -- The map (F11): ours in place of MTA's, which is switched off (its radar_* commands are MTA "mod
 -- commands": disabled, they reach script handlers instead, so the player's own binds open and drive ours).
--- Full screen and opaque: GTA's radar tiles (data/radar, copied at setup), every blip in this dimension
+-- Full screen and opaque: GTA's radar tiles (vana-gametextures, copied at setup), every blip in this dimension
 -- and interior, radar areas, the GPS route, you, and a legend on the right.
 --   radar (F11)                     open / close (Escape closes too)
 --   radar_move_* (numpad 8/2/4/6)   pan while held, the cursor back in the middle of the screen

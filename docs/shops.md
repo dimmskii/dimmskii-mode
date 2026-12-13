@@ -17,7 +17,7 @@ MTA disables GTA's own entry/exit manager, so the 370 vanilla entrances are repr
   - Names without a door/hub split pair by area: outside leads in, inside leads back out the way
     you came.
   - You land at the destination entry's exit point, 1 m up (GTA's entry-exit conversion, matching
-    Neon's verified Binco data), facing its heading.
+    SA:O's verified Binco data), facing its heading.
 - **Arrows:** they hover 1.5 m above the trigger.
 - **Opening hours:** taken from the IPL. A closed door says when it opens; set
   `respectOpeningHours` off to ignore hours.
@@ -138,7 +138,7 @@ been near (`resetRadius`) for `resetMs`, when the keeper is back at the counter 
 they died). By shop (vanilla's scripts):
 
 - **Ammu-Nation** (`AMUNAT`): the clerk draws a pistol (vanilla: pro skill, accuracy 80) and shoots
-  from behind the counter (Neon `setPedStayInSamePlace` + `setPedKillOnFoot`).
+  from behind the counter (SA:O `setPedStayInSamePlace` + `setPedKillOnFoot`).
 - **Barbers, tattoo parlours, clothes shops, fast food** (`BARB`, `TATTO`, `CLOTH`, `SKBRAIN`): the
   keeper puts their hands up.
 - **Ours:** keep the aim on a hands-up keeper for `cashSeconds` and they hand over the till (cash by
@@ -198,7 +198,7 @@ Low Co. (LS) and Wheel Arch Angels (SF), all open.
 - **Data:** `config/carmods_data.lua` (part IDs from `veh_mods.ide`, the palette from `carcols.dat`)
   is seeded by `tools/seed/seed_carmods.py`; stock and prices are read from `data/shopping.dat`.
   `config/spoilers_data.lua` (each model's spoilers) is seeded by `tools/seed/seed_spoilers.py` from
-  MTA Neon's `Server/mods/deathmatch/logic/CVehicleUpgrades.cpp`.
+  the San Andreas Online branch's `Server/mods/deathmatch/logic/CVehicleUpgrades.cpp`.
 - `garagetest` (console): the stock resolves, a Blade's menu builds, a police car takes the
   universal parts, and spoilers go by model (a Sentinel takes one, a police car and a Blade none). Warp names for the doorways: `transfender`, `transfender.sf`, `transfender.lv`,
   `locolow`, `waa`.

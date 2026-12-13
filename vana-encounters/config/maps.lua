@@ -1,6 +1,7 @@
 -- Map data (vana-lib's map_data): the encounters, in vana-data-encounters. One element per encounter:
 -- a single instance of its kind (config/encounters.lua) that appears at its place every day at
 -- startHour and is cleaned up at endHour; killed, it stays dead until the next day.
+MapDatasets = MapDatasets or {} -- in the game; the converter (tools/convert) has vana-lib's map_data
 MapDatasets.encounters = {
     resource = "vana-data-encounters", file = "encounters.map", definition = "vana-encounters",
     types = {
@@ -42,8 +43,8 @@ MapDatasets.encounters = {
 }
 
 -- In the game (not the converter): the tables the code uses.
-if MapData.load then
-    local data = MapData.load(MapDatasets.encounters)
+if getElementsByType then -- in the game (the converter loads this file too): vana-lib reads the data
+    local data = MapDatasets.encounters.fromRecords((exports["vana-lib"]:loadMapData(MapDatasets.encounters.resource, MapDatasets.encounters.types, MapDatasets.encounters.clients)))
     Encounters = data.Encounters
 end
 

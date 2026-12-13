@@ -171,12 +171,13 @@ Activity.register("bloodring", {
 addEventHandler("onResourceStart", resourceRoot, function()
     local e = B.entry
     local m = createMarker(e.x, e.y, e.z - 0.1, "cylinder", 1.5, 255, 200, 0, 120)
-    MapPoints.set("bloodring", { category = "stadium", x = e.x, y = e.y, z = e.z })
-    Prompts.add(m, { text = "enter the Blood Ring", use = function(player)
+    setElementData(resourceRoot, "vana:map:bloodring", { category = "stadium", x = e.x, y = e.y, z = e.z }, false)
+    exports["vana-controls"]:addPrompt(m, "enter the Blood Ring")
+    addEventHandler("onVanaPromptUse", m, function(player)
         if not Activity.of(player) then Activity.start(player, "bloodring") end
-    end })
+    end, false)
 end)
 
 Activity.test("stadium", function()
-    return #K.coronas == 33 and Gxt.raw("KICK_10", "KICKSTT") ~= nil and Gxt.raw("BLOD_01", "BLOOD") ~= nil, "Kickstart and Blood Ring"
+    return #K.coronas == 33 and exports["vana-text"]:rawText("KICK_10", "KICKSTT") ~= nil and exports["vana-text"]:rawText("BLOD_01", "BLOOD") ~= nil, "Kickstart and Blood Ring"
 end)

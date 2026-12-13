@@ -360,12 +360,13 @@ Activity.register("quarry", {
 addEventHandler("onResourceStart", resourceRoot, function()
     local p = Q.start
     local m = createMarker(p[1], p[2], p[3] - 1, "cylinder", 1.5, 255, 200, 0, 120)
-    MapPoints.set("quarry", { category = "quarry", x = p[1], y = p[2], z = p[3] })
-    Prompts.add(m, { text = "start quarry work", use = function(player)
+    setElementData(resourceRoot, "vana:map:quarry", { category = "quarry", x = p[1], y = p[2], z = p[3] }, false)
+    exports["vana-controls"]:addPrompt(m, "start quarry work")
+    addEventHandler("onVanaPromptUse", m, function(player)
         if not Activity.of(player) then Activity.start(player, "quarry") end
-    end })
+    end, false)
 end)
 
 Activity.test("quarry", function()
-    return #Q.rocks.items == 7 and #Q.bombs.items == 4 and Gxt.raw("QUAR_00", "QUARRY") ~= nil, "7 missions"
+    return #Q.rocks.items == 7 and #Q.bombs.items == 4 and exports["vana-text"]:rawText("QUAR_00", "QUARRY") ~= nil, "7 missions"
 end)

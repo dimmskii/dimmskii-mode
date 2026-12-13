@@ -1,6 +1,7 @@
 -- Map data (tools/lib/map_data.lua), in vana-data-activities: minigame objects, burglary houses and
 -- doors, the race tournament's races and the Chiliad Challenge routes. Races and routes are paths:
 -- each checkpoint links to the next (nextid), as in MTA race maps, and the editor draws them.
+MapDatasets = MapDatasets or {} -- in the game; the converter (tools/convert) has vana-lib's map_data
 MapDatasets.activities = {
     -- clients: client scripts read it too, so it runs as a map resource (vana-lib's map_data)
     resource = "vana-data-activities", clients = true, file = "activities.map", definition = "vana-activities",
@@ -54,7 +55,7 @@ MapDatasets.activities = {
               { "nextid", "ref", "", "the next point (none: the finish)", "routepoint" },
           },
           rep = '<marker type="checkpoint" size="6" color="#80FF00A0" />' },
-        MapData.spotSchema,
+        exports["vana-lib"]:spotSchema(),
     },
 
     toRecords = function(g)
@@ -116,14 +117,14 @@ MapDatasets.activities = {
         local races = {}
         for _, r in ipairs(t.race) do
             local checkpoints = {}
-            for i, cp in ipairs(MapData.follow(t.racecheckpoint, r.first)) do checkpoints[i] = { cp.x, cp.y, cp.z } end
+            for i, cp in ipairs(exports["vana-lib"]:followRecords(t.racecheckpoint, r.first)) do checkpoints[i] = { cp.x, cp.y, cp.z } end
             races[r.index] = { racers = r.racers, laps = r.laps, cars = r.cars, checkpoints = checkpoints,
                 start = r.grid and { r.x, r.y, r.z, r.gridHeading } or nil }
         end
         local routes = {}
         for _, r in ipairs(t.chiliadroute) do
             local list = {}
-            for i, p in ipairs(MapData.follow(t.routepoint, r.first)) do list[i] = { p.x, p.y, p.z } end
+            for i, p in ipairs(exports["vana-lib"]:followRecords(t.routepoint, r.first)) do list[i] = { p.x, p.y, p.z } end
             routes[r.index] = list
         end
         return { MinigameSpots = spots, BurglaryHouses = houses, BurglaryDoors = doors, RaceTable = races, ChiliadRoutes = routes,
@@ -132,13 +133,16 @@ MapDatasets.activities = {
 }
 
 -- In the game (not the converter): the tables the code uses.
-if MapData.load then
-    local data = MapData.load(MapDatasets.activities)
+if getElementsByType then -- in the game (the converter loads this file too): vana-lib reads the data
+    local data = MapDatasets.activities.fromRecords((exports["vana-lib"]:loadMapData(MapDatasets.activities.resource, MapDatasets.activities.types, MapDatasets.activities.clients)))
     MinigameSpots = data.MinigameSpots
     BurglaryHouses = data.BurglaryHouses
     BurglaryDoors = data.BurglaryDoors
     RaceTable = data.RaceTable
     ChiliadRoutes = data.ChiliadRoutes
     -- Positions the rule configs (jobs.lua, racing.lua, ...) take from the map: At(id), Spots(set).
-    At, Spots = MapData.spotFunctions(data.SpotRecords)
+    -- (vana-lib's spotAt / spotSet over this dataset's spot elements; see map_data.lua's At / Spots)
+    local spots = MapDatasets.activities.resource
+    At = function(id, extras) return exports["vana-lib"]:spotAt(spots, id, extras) end
+    Spots = function(set) return exports["vana-lib"]:spotSet(spots, set) end
 end

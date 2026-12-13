@@ -137,7 +137,7 @@ addEventHandler("onResourceStart", resourceRoot, function()
             setElementDimension(marker, e.instance or 0)
             e.marker = marker
             -- Street doors go on the map; vana-map knows which names to show and as what.
-            if e.interior == 0 then MapPoints.set("enex:" .. e.name .. ":" .. math.floor(e.x) .. ":" .. math.floor(e.y), { tag = e.name, x = e.x, y = e.y, z = e.z }) end
+            if e.interior == 0 then setElementData(resourceRoot, "vana:map:enex:" .. e.name .. ":" .. math.floor(e.x) .. ":" .. math.floor(e.y), { tag = e.name, x = e.x, y = e.y, z = e.z }, false) end
         end
     end
 end)

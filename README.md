@@ -1,10 +1,10 @@
 # ProjectVana
 
-A freeroam gamemode for [MTA Neon](https://github.com/Dryxio/mtasa-neon) that recreates single-player
+A freeroam gamemode for the [San Andreas Online branch](https://github.com/Dryxio/san-andreas-online) of MTA:SA (formerly MTA Neon; SA:O below) that recreates single-player
 San Andreas open-world play, written in pure Lua.
 
 This repository is the `[vana]` resource group: put it at `mods/deathmatch/resources/[vana]` on an
-MTA Neon server. Rockstar's data files are not included; `docs/setup.md` lists what to copy from
+San Andreas Online branch server. Rockstar's data files are not included; `docs/setup.md` lists what to copy from
 your own copy of GTA:SA. `tools/` holds the seed scripts and a headless server control script.
 
 Start here:
@@ -32,7 +32,7 @@ Start here:
 | [docs/editor.md](docs/editor.md) | Placement data in MTA map resources (`[data]/vana-data-*`) and editing it in the Map Editor |
 | [docs/encounters.md](docs/encounters.md) | Creatures and NPCs you may run into at their spots (Bigfoot) |
 | [docs/wildlife.md](docs/wildlife.md) | Animals in the countryside (Myths Maker's animal pack): spawners, models |
-| [docs/libraries.md](docs/libraries.md) | Shared code in `vana-lib` (imported at runtime): game-file readers (GXT, IDE, DAT, TXD), map data; `vana-text` |
+| [docs/libraries.md](docs/libraries.md) | Shared code as services and their exports: `vana-lib` (map data, game files, textures), `vana-text`, `vana-core`, `vana-controls` |
 | [docs/debug.md](docs/debug.md) | Debug switches (`/vanadebug`): per-resource checks by topic, the stuck-ped detector, players' errors in the server log |
 | [docs/credits.md](docs/credits.md) | Third-party mods we use (authors, sources, terms) and how mod content is handled |
 
@@ -40,7 +40,8 @@ Start here:
 
 | Resource | Purpose |
 | --- | --- |
-| `vana-lib` | Shared code the other resources import: game-file readers, map data (docs/libraries.md) |
+| `vana-lib` | Shared services: map data, the game's data files and textures, as exports (docs/libraries.md) |
+| `vana-gametextures` | The game's own textures players need (radar tiles, HUD sprites), copied at setup |
 | `vana-text` | The game's text (`american.gxt`) for every resource |
 | `vana-controls` | `/use` and `/interact`, every resource's actions as commands, the status line (the game's help box) |
 | `vana-core` | Players' script errors in the server log; debug switches (`/vanadebug`) and the stuck-ped detector |

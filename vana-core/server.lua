@@ -59,7 +59,17 @@ end
 
 function isDebugOn(name, topic)
     local v = switches[name]
-    return v == "all" or (v ~= nil and ("," .. v .. ","):find("," .. topic .. ",", 1, true) ~= nil)
+    return v == "all" or (v ~= nil and type(topic) == "string" and ("," .. v .. ","):find("," .. topic .. ",", 1, true) ~= nil)
+end
+
+-- For the resource calling (either side, client.lua too):
+--   exports["vana-core"]:debugOn(topic)          its topic is on
+--   exports["vana-core"]:debugLog(topic, text)   a line in the server log ("[debug vana-peds:orders] ...")
+-- (sourceResource is only right during an export call: vana-core's own code uses isDebugOn.)
+local function callerName() return sourceResource and getResourceName(sourceResource) or "vana-core" end
+function debugOn(topic) return isDebugOn(callerName(), topic) end
+function debugLog(topic, text)
+    outputServerLog(("[debug %s:%s] %s"):format(callerName(), tostring(topic), tostring(text)))
 end
 
 addEventHandler("onResourceStart", root, function(res)
@@ -109,34 +119,90 @@ addCommandHandler("vanadebug", function(source, _, target, value)
     reply(("%s debug: %s"):format(target, setTo or "off"))
 end, true)
 
--- /vanaset [resource] [name value]: our resources' levers (their meta.xml settings, through
--- vana-lib's settings: the ones exporting getSettings), kept in settings.xml. Restricted: command.vanaset.
-local function settingsOf(res)
-    if getResourceState(res) ~= "running" then return end
-    for _, fn in ipairs(getResourceExportedFunctions(res)) do
-        if fn == "getSettings" then
-            local ok, list = pcall(call, res, "getSettings")
-            return ok and type(list) == "table" and list or nil
-        end
+-- Settings (docs/setup.md): a resource's levers are MTA's own resource settings, the public ones
+-- ("@name") in its meta.xml, changed values kept in settings.xml. A resource binds them here:
+--   for name, value in pairs(exports["vana-core"]:bindSettings({ density = "number", enabled = "bool" })) do
+--       CONFIG[name] = value end            -- the settings it has, typed (missing ones left out)
+--   addEventHandler("onVanaSettingChange", resourceRoot, function(name, value) CONFIG[name] = value end)
+-- and changes one itself with MTA's set("@name", value), as /vanaset does: either way the change
+-- arrives as onVanaSettingChange on its resource root.
+addEvent("onVanaSettingChange", false)
+local bound = {} -- resource name -> { name -> kind }
+
+local function readSetting(resName, name, kind)
+    local v = get(resName .. "." .. name)
+    if type(v) == "table" then v = v[1] end
+    if v == nil or v == false and kind ~= "bool" then return nil end
+    if kind == "number" then return tonumber(v) end
+    if kind == "bool" then
+        if v == true or v == "true" or v == 1 or v == "1" then return true end
+        if v == false or v == "false" or v == 0 or v == "0" then return false end
+        return nil
     end
+    return tostring(v)
 end
 
+function bindSettings(fields)
+    if not sourceResource or type(fields) ~= "table" then return {} end
+    local resName = getResourceName(sourceResource)
+    bound[resName] = {}
+    local values = {}
+    for name, kind in pairs(fields) do
+        if type(name) == "string" then
+            bound[resName][name] = kind
+            values[name] = readSetting(resName, name, kind)
+        end
+    end
+    return values
+end
+
+-- The bound settings of a resource: name -> current value (false when unset).
+function getSettings(resName)
+    local fields = bound[resName]
+    if not fields then return nil end
+    local out = {}
+    for name, kind in pairs(fields) do
+        local v = readSetting(resName, name, kind)
+        if v == nil then v = false end
+        out[name] = v
+    end
+    return out
+end
+
+-- Sets one (public, kept in settings.xml); returns ok, the value now in force.
+function setSetting(resName, name, value)
+    local fields = bound[resName]
+    if not fields or not fields[name] then return false end
+    local ok = set("@" .. resName .. "." .. name, tostring(value))
+    return ok, readSetting(resName, name, fields[name])
+end
+
+addEventHandler("onSettingChange", root, function(setting)
+    local resName, name = setting:match("^[%*@#]?([^%.]+)%.(.+)$")
+    local fields = resName and bound[resName]
+    if not fields or not fields[name] then return end
+    local res = getResourceFromName(resName)
+    if res and getResourceState(res) == "running" then
+        triggerEvent("onVanaSettingChange", getResourceRootElement(res), name, readSetting(resName, name, fields[name]))
+    end
+end)
+
+addEventHandler("onResourceStop", root, function(res) bound[getResourceName(res)] = nil end)
+
+-- /vanaset [resource] [name value]: the bound settings of our resources. Restricted: command.vanaset.
 addCommandHandler("vanaset", function(source, _, target, name, value)
     local function reply(msg)
         if getElementType(source) == "console" then outputServerLog("[vanaset] " .. msg) else outputChatBox(msg, source, 200, 200, 255) end
     end
     if not target then
         local names = {}
-        for _, res in ipairs(getResources()) do
-            if getResourceName(res):find("^vana%-") and settingsOf(res) then names[#names + 1] = getResourceName(res) end
-        end
+        for resName in pairs(bound) do names[#names + 1] = resName end
         table.sort(names)
         reply("With settings: " .. (#names > 0 and table.concat(names, ", ") or "none running"))
         return reply("Usage: /vanaset <resource> [<name> <value>]")
     end
     if not target:find("^vana%-") then target = "vana-" .. target end
-    local res = getResourceFromName(target)
-    local list = res and settingsOf(res)
+    local list = getSettings(target)
     if not list then return reply(target .. " isn't running, or has no settings.") end
     if not name then
         local keys = {}
@@ -147,12 +213,12 @@ addCommandHandler("vanaset", function(source, _, target, name, value)
     end
     if list[name] == nil then return reply(("%s has no setting %s."):format(target, name)) end
     if not value then return reply(("%s %s = %s"):format(target, name, tostring(list[name]))) end
-    local ok, saved, now = pcall(call, res, "setSetting", name, value)
-    if not ok or not saved then return reply(("Couldn't set %s %s."):format(target, name)) end
+    local saved, now = setSetting(target, name, value)
+    if not saved then return reply(("Couldn't set %s %s."):format(target, name)) end
     reply(("%s %s = %s (saved)"):format(target, name, tostring(now)))
 end, true)
 
--- Debug lines from clients (vana-lib's debug, Debug.log), while their switch is on: 60 a minute each.
+-- Debug lines from clients (the client debugLog export), while their switch is on: 60 a minute each.
 local debugCounts = {}
 addEvent("vana-core:debug", true)
 addEventHandler("vana-core:debug", root, function(name, topic, text)
@@ -184,4 +250,28 @@ addEventHandler("vana-core:stuck", resourceRoot, function(ped, seen)
     local x, y, z = getElementPosition(ped)
     outputServerLog(("[debug vana-core:stuck] ped %s model %d at %.1f, %.1f, %.1f int %d: %s | %s"):format(tostring(ped):sub(-8), getElementModel(ped),
         x, y, z, getElementInterior(ped), seen:sub(1, 300), table.concat(parts, "; ")))
+end)
+
+-- ACL requests (docs/setup.md): a resource of ours whose <aclrequest> hasn't been answered on this
+-- server works without those rights (and says what it goes without). One line says how to allow them.
+local function checkRequests(res)
+    local name = getResourceName(res)
+    if not name:find("^vana%-") then return end
+    local waiting = {}
+    for _, r in ipairs(getResourceACLRequests(res) or {}) do
+        if r.pending and not hasObjectPermissionTo(res, r.name, false) then waiting[#waiting + 1] = r.name end
+    end
+    if #waiting > 0 then
+        -- vana-lib reads everyone's data as they start: after it, everything restarts (docs/libraries.md).
+        local after = name == "vana-lib" and "restart the server" or ('"restart ' .. name .. '"')
+        outputServerLog(("[vana-core] %s asks for %s: type \"aclrequest allow %s all\" in this console, then %s"):format(
+            name, table.concat(waiting, ", "), name, after))
+    end
+end
+
+addEventHandler("onResourceStart", root, function(res)
+    if res ~= resource then return checkRequests(res) end
+    for _, r in ipairs(getResources()) do
+        if getResourceState(r) == "running" or r == resource then checkRequests(r) end
+    end
 end)

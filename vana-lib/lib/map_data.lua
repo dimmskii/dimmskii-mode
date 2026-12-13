@@ -9,7 +9,8 @@
 --     fields = { { "model", "int", -1, "description" }, ... } }
 -- Field types: number, int, bool, string, numbers / ints (comma lists), ref (another element's id;
 -- the field's 5th entry names the element type it points at, for the editor).
--- Copied into each resource that reads map data (tools/sync-libs.sh); keep the copies identical.
+-- In the game this runs in vana-lib only; other resources call its exports (vana-lib/server.lua,
+-- client.lua, docs/libraries.md). Offline tools load it with dofile (see the end of this file).
 MapData = MapData or {}
 
 local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
@@ -192,19 +193,12 @@ if getElementsByType then
     -- A map resource's elements read from its .map files (it needn't run): element name -> list
     -- of attribute tables (strings, as written), in file order. Server only: clients can't read
     -- another resource's files. False when the resource or its files are missing. Reading another
-    -- resource's files takes general.ModifyOtherObjects, so vana-lib alone holds it and reads for
-    -- everyone (its mapFileElements export, server.lua).
+    -- resource's files takes general.ModifyOtherObjects, which vana-lib alone holds.
     function MapData.readMapFiles(resourceName)
         if localPlayer then return false end
-        if not getResourceFromName(resourceName) then
-            outputServerLog(("[MapData] WARNING: no resource %s: its data is missing (see docs/setup.md)"):format(tostring(resourceName)))
-            return false
-        end
+        if not getResourceFromName(resourceName) then return false end -- said by the caller
         local meta = xmlLoadFile(":" .. resourceName .. "/meta.xml", true)
-        if not meta then
-            outputServerLog(("[MapData] WARNING: can't read %s/meta.xml: its data is missing"):format(resourceName))
-            return false
-        end
+        if not meta then return false end -- said by the caller
         local files = {}
         for _, node in ipairs(xmlNodeGetChildren(meta)) do
             if xmlNodeGetName(node) == "map" then files[#files + 1] = xmlNodeGetAttribute(node, "src") end
@@ -227,20 +221,9 @@ if getElementsByType then
         return byName
     end
 
-    function MapData.fileElements(resourceName)
-        if localPlayer then return false end
-        if getResourceName(getThisResource()) == "vana-lib" then return MapData.readMapFiles(resourceName) end
-        local lib = getResourceFromName("vana-lib")
-        if not lib or getResourceState(lib) ~= "running" then
-            outputServerLog(("[MapData] WARNING: vana-lib isn't running: no data from %s"):format(tostring(resourceName)))
-            return false
-        end
-        return exports["vana-lib"]:mapFileElements(resourceName)
-    end
-
-    -- The schema's records from a resource's .map files (see fileElements).
+    -- The schema's records from a resource's .map files (see readMapFiles).
     function MapData.readFile(schema, resourceName, keyed, elements)
-        elements = elements or MapData.fileElements(resourceName) or {}
+        elements = elements or MapData.readMapFiles(resourceName) or {}
         local out = {}
         for _, attr in ipairs(elements[schema.element] or {}) do
             local rec = MapData.fromAttributes(schema, attr)
@@ -249,15 +232,34 @@ if getElementsByType then
         return out
     end
 
-    -- The dataset's tables (e.g. { CarGenerators = {...} }): from its running map resource's
-    -- elements if clients read it too, else from its .map files on the server.
-    function MapData.load(dataset)
+    -- A dataset's records by element type ({ cargen = { rec, ... } }): from its running map
+    -- resource's elements when `running` (datasets clients read too), else from its .map files
+    -- (server only). False when the data resource is missing.
+    function MapData.loadRecords(resourceName, types, running)
         local byType = {}
-        local elements = not dataset.clients and MapData.fileElements(dataset.resource)
-        for _, schema in ipairs(dataset.types) do
-            if dataset.clients then byType[schema.element] = MapData.read(schema, dataset.resource)
-            else byType[schema.element] = MapData.readFile(schema, dataset.resource, false, elements or {}) end
+        local elements
+        if not running then
+            elements = MapData.readMapFiles(resourceName)
+            if not elements then return false end
+        else
+            local res = getResourceFromName(resourceName)
+            if not res or getResourceState(res) ~= "running" then return false end
         end
-        return dataset.fromRecords(byType)
+        for _, schema in ipairs(types) do
+            if running then byType[schema.element] = MapData.read(schema, resourceName)
+            else byType[schema.element] = MapData.readFile(schema, resourceName, false, elements) end
+        end
+        return byType
     end
+end
+
+-- Offline tools (plain Lua, tools/convert): the dataset configs call vana-lib's exports as the game
+-- does (exports["vana-lib"]:followRecords(...)); here those calls reach this module directly.
+if not getElementsByType and exports == nil then
+    local names = { followRecords = "follow", recordFromAttributes = "fromAttributes", recordToAttributes = "toAttributes" }
+    exports = { ["vana-lib"] = setmetatable({}, { __index = function(_, fn) -- luacheck: ignore 121
+        if fn == "spotSchema" then return function() return MapData.spotSchema end end
+        local f = MapData[names[fn] or fn]
+        return f and function(_, ...) return f(...) end
+    end }) }
 end

@@ -171,8 +171,8 @@ function Planner.extend(route)
         if not link then return false end
         if prev and link.area == prev.area and link.id == prev.id then route.turnBacks = (route.turnBacks or 0) + 1 end
         local e = entry(Planner.getNode(link.area, link.id), link)
-        -- Level crossings on the way to it (vana-trains, through vana-lib's train_crossings).
-        e.rail = TrainCrossings and TrainCrossings.between(cur, e, "vehicle")
+        -- Level crossings on the way to it (vana-trains: RailCrossings, server.lua).
+        e.rail = RailCrossings and RailCrossings[cur.area .. "." .. cur.id .. "|" .. e.area .. "." .. e.id]
         route[#route + 1] = e
     end
     return true

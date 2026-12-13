@@ -8,11 +8,11 @@ local markers = {}  -- marker -> shop name
 local open = {}     -- player -> shop name
 
 -- shopping.dat: "section prices" > one section per kind (weapons, food, clothes...) of item rows,
--- and "section shops" > one section per shop with its type and items. Read with sa_dat.lua.
+-- and "section shops" > one section per shop with its type and items. Parsed by vana-lib.
 local function loadShoppingDat()
-    local text = SA.readFile("data/shopping.dat")
-    if not text then error("vana-shops: missing data/shopping.dat (see docs/setup.md)") end
-    local root = SADat.sections(text)
+    -- Missing, vana-lib says so (once) and the shops sell nothing.
+    local root = exports["vana-lib"]:parseGameFile(":vana-shops/data/shopping.dat", "sections")
+    if not root then return end
     for name, section in pairs(root.sections.prices and root.sections.prices.sections or {}) do
         for _, words in ipairs(section.rows) do
             prices[name] = prices[name] or {}
@@ -57,7 +57,7 @@ local function catalogue(shopName, player)
         for _, name in ipairs(player and playerCall("getOwned", player, "clothes") or {}) do
             local f = prices.clothes[name]
             if f then
-                items[#items + 1] = { key = name, label = Gxt.get(f[2]) or prettify(name), price = 0, category = tonumber(f[4]), owned = true }
+                items[#items + 1] = { key = name, label = exports["vana-text"]:plainText(f[2]) or prettify(name), price = 0, category = tonumber(f[4]), owned = true }
             end
         end
         for _, name in ipairs(player and playerCall("getOwned", player, "special") or {}) do
@@ -99,7 +99,7 @@ local function catalogue(shopName, player)
         else f = prices.clothes[name] end
         if f then
             -- Vanilla names: shopping.dat's nametag is a GXT key (field 2), e.g. VESTA -> "Black Tank".
-            local label = Gxt.get(f[2])
+            local label = exports["vana-text"]:plainText(f[2])
             if not label and point.kind == "weapons" then label = getWeaponNameFromID(ShopConfig.weapons[name] or 0) end
             label = label or ShopConfig.foodNames[name] or prettify(name)
             local item = { key = name, label = label, price = ShopConfig.prices[name] or tonumber(f[#f]) or 0 }
@@ -362,7 +362,7 @@ end)
 addEvent("vana-shops:close", true)
 addEventHandler("vana-shops:close", resourceRoot, function() closeMenu(client) end)
 
--- Each shop point's action (vana-lib's actions): /buyfood and the rest, on the shop's keeper (from
+-- Each shop point's action (vana-controls' actions): /buyfood and the rest, on the shop's keeper (from
 -- across the shop) or its counter marker. Walking onto the marker runs it too, as vanilla's counters
 -- open their menu; /use there runs it again after leaving the menu. A point's `action` (map data)
 -- names another one; by default it's its kind's.
@@ -394,22 +394,26 @@ local function serve(player, shopName)
     if not ok then return false, why end
 end
 
-local added = {}
+-- vana-controls' actions (docs/controls.md): collected with getActions, called back by name.
+local added, actionDefs = {}, {}
 local function addAction(name, label)
     if added[name] then return end
     added[name] = true
-    Actions.add{
+    actionDefs[#actionDefs + 1] = {
         name = name, label = label, usage = "",
         summary = ("%s (at the counter, or at the shop's keeper)"):format(label),
         targets = { "ped", "marker" }, reach = 8,
-        accepts = function(target)
-            local shopName = shopOf(target)
-            return shopName ~= nil and ShopPoints[shopName] ~= nil and actionOf(ShopPoints[shopName]) == name
-        end,
-        available = function(player) return not open[player] end,
-        run = function(player, target) return serve(player, shopOf(target)) end,
+        accepts = "shopActionAccepts", available = "shopActionAvailable", run = "shopActionRun",
     }
 end
+
+function getActions() return actionDefs end
+function shopActionAccepts(name, target)
+    local shopName = shopOf(target)
+    return shopName ~= nil and ShopPoints[shopName] ~= nil and actionOf(ShopPoints[shopName]) == name
+end
+function shopActionAvailable(_, player) return not open[player] end
+function shopActionRun(_, player, target) return serve(player, shopOf(target)) end
 
 -- Added as the resource loads, so vana-controls finds them when it looks.
 for _, point in pairs(ShopPoints) do addAction(actionOf(point), (ACTIONS[point.kind] or ACTIONS.misc)[2]) end
@@ -429,17 +433,17 @@ local function placeMarker(shopName, point)
     local name = actionOf(point)
     local a = ACTIONS[point.kind] or ACTIONS.misc
     addAction(name, a[2])
-    Prompts.add(marker, { text = a[3], walkIn = true, use = function(player)
-        local ok, message = runAction(name, player, marker)
-        if message then Actions.status(player, message) end
-        return ok
-    end })
+    exports["vana-controls"]:addPrompt(marker, a[3], true)
+    addEventHandler("onVanaPromptUse", marker, function(player)
+        local _, message = exports["vana-controls"]:runAction(name, player, marker)
+        if message then exports["vana-controls"]:status(player, message) end
+    end, false)
 end
 
 addEventHandler("onResourceStart", resourceRoot, function()
     loadShoppingDat()
-    if not Gxt.load("data/american.gxt") then
-        outputServerLog("[vana-shops] data/american.gxt missing or unreadable: menus fall back to internal names (see docs/setup.md)")
+    if not exports["vana-text"]:isReady() then
+        outputServerLog("[vana-shops] no game text (vana-text has no american.gxt): menus fall back to internal names")
     end
     for shopName, point in pairs(ShopPoints) do placeMarker(shopName, point) end
 end)
@@ -463,7 +467,7 @@ addCommandHandler("shoppoint", function(player, _, name)
     point.instance = getElementDimension(player) ~= 0 and getElementDimension(player) or nil
     placeMarker(name, point)
     local attrs = {}
-    for _, a in ipairs(MapData.toAttributes(MapDatasets.shops.types[1], { name = name, kind = point.kind, style = point.style, action = point.action,
+    for _, a in ipairs(exports["vana-lib"]:recordToAttributes(MapDatasets.shops.types[1], { name = name, kind = point.kind, style = point.style, action = point.action,
         note = point.note, instance = point.instance, interior = point.interior, x = point.x, y = point.y, z = point.z })) do
         attrs[#attrs + 1] = ('%s="%s"'):format(a[1], a[2])
     end
@@ -491,7 +495,7 @@ addCommandHandler("shoptest", function(source)
     for _, item in ipairs(binco) do if item.label:find(" ") or item.label:match("^%u%l") then named = named + 1 end end
     outputServerLog(("[shoptest] GXT names: Binco sells %d, e.g. %s, %s, %s"):format(#binco, binco[1] and binco[1].label or "?",
         binco[5] and binco[5].label or "?", binco[14] and binco[14].label or "?"))
-    ok = ok and Gxt.get("VESTA") == "Black Tank"
+    ok = ok and exports["vana-text"]:plainText("VESTA") == "Black Tank"
     -- Each clothes chain sells its own range, every item in a known apparel category.
     local known = {}
     for _, c in ipairs(ShopConfig.clothesCategories) do known[c.type] = true end
@@ -534,7 +538,7 @@ addCommandHandler("shoptest", function(source)
     local missing = {}
     for _, section in ipairs({ "weapons", "food", "clothes", "haircuts", "tattoos" }) do
         for name, f in pairs(prices[section] or {}) do
-            if not Gxt.get(f[2]) then missing[#missing + 1] = name .. "/" .. tostring(f[2]) end
+            if not exports["vana-text"]:plainText(f[2]) then missing[#missing + 1] = name .. "/" .. tostring(f[2]) end
         end
     end
     outputServerLog(("[shoptest] items without a GXT name: %d %s"):format(#missing, table.concat(missing, ", ")))

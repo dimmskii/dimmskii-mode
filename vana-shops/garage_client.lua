@@ -1,10 +1,18 @@
--- The mod garage menu, in the shop menu's style (vana-lib's menu_list): categories (upgrade slots, then
+-- The mod garage menu, in the shop menu's style (vana-controls' menus): categories (upgrade slots, then
 -- colours and paintjobs), their items (greyed out where this vehicle can't take them), and a colour grid
 -- of its own. Arrow keys (or the pad, or the mouse) choose, Enter (or a click) buys, Backspace (or a
 -- right click) goes back or drives out. What's highlighted is tried on the car (the server does it);
 -- the camera frames the part of the car the category is about.
 local menu -- { data, level ("top", "items", "colours", "paintjobs", "grid"), category, slot, cell, previewed, rects, leaving }
-local list
+local C = exports["vana-controls"]
+local list = C:createMenu{ x = 40, y = 120, width = 380, rows = 12, footer = "%money%" }
+local shown, selected = {}, 1 -- the entries shown now (with what each does), the highlighted one
+
+local function rowAt(rects, x, y)
+    for i, r in pairs(rects or {}) do
+        if x >= r[1] and x <= r[3] and y >= r[2] and y <= r[4] then return i end
+    end
+end
 
 -- Camera per category: an offset from the car (its own axes: right, forward, up) to look from.
 local VIEWS = {
@@ -49,7 +57,7 @@ local function preview()
     if menu.level == "grid" then
         kind, value = "colour", { menu.slot, menu.cell - 1 }
     elseif menu.level == "items" or menu.level == "paintjobs" then
-        local item = list:current()
+        local item = shown[selected]
         local r = item and item.row
         if r and r.kind and r.fits and r.kind ~= "repair" then kind, value = r.kind, r.value
         elseif r and r.paintjob then kind, value = "paintjob", r.paintjob end
@@ -64,7 +72,7 @@ end
 local function view()
     if menu.level == "items" then return VIEW_OF[menu.data.categories[menu.category].name] or "default" end
     if menu.level == "top" then
-        local item = list:current()
+        local item = shown[selected]
         local r = item and item.row
         return r and r.category and VIEW_OF[menu.data.categories[r.category].name] or "default"
     end
@@ -91,13 +99,13 @@ local function choose(r)
         for i, p in ipairs(menu.data.palette) do
             if p[1] == c[r.slot * 3 - 2] and p[2] == c[r.slot * 3 - 1] and p[3] == c[r.slot * 3] then menu.cell = i break end
         end
-        list:suspend(true)
+        C:suspendMenu(list, true)
         preview()
     elseif r.paintjob then
         triggerServerEvent("vana-garage:buy", resourceRoot, "paintjob", r.paintjob)
     elseif r.kind then
         if not r.fits then
-            list:message(r.reason or "This part doesn't fit this vehicle.", false)
+            C:menuMessage(list, r.reason or "This part doesn't fit this vehicle.", false)
         else
             triggerServerEvent("vana-garage:buy", resourceRoot, r.kind, r.value)
         end
@@ -118,8 +126,12 @@ local function entries()
 end
 
 function refresh(index)
-    list:setTitle(titleOf())
-    list:setItems(entries(), index)
+    C:setMenuTitle(list, titleOf())
+    C:setMenuHint(list, menu.leaving and "Driving out..." or (menu.level == "top" and "Enter: open   Backspace: drive out" or "Enter: buy   Backspace: back"))
+    shown = entries()
+    local data = {}
+    for i, e in ipairs(shown) do data[i] = { label = e.label, right = e.right, rightColour = e.rightColour, greyed = e.greyed } end
+    C:setMenuItems(list, data, index)
 end
 
 -- Back: up a level, on the row you came from; at the top, drive out.
@@ -135,42 +147,44 @@ local function back()
         refresh(index)
     else
         menu.leaving = true
-        list.locked = true
+        C:setMenuLocked(list, true)
+        C:setMenuHint(list, "Driving out...")
         triggerServerEvent("vana-garage:leave", resourceRoot)
     end
-    return true
 end
 
-list = MenuList.new{ x = 40, y = 120, width = 380, rows = 12,
-    onSelect = function() preview() end,
-    onBack = function() return menu and back() end,
-    footer = function() return ("$%d"):format(getPlayerMoney()) end,
-    hint = function()
-        if not menu or menu.leaving then return "Driving out..." end
-        return menu.level == "top" and "Enter: open   Backspace: drive out" or "Enter: buy   Backspace: back"
-    end,
-}
+addEventHandler("onClientVanaMenuSelect", list, function(index)
+    selected = index
+    preview()
+end, false)
+addEventHandler("onClientVanaMenuRun", list, function(index)
+    local e = shown[index]
+    if e and e.run then e.run() end
+end, false)
+-- Back never closes it: up a level, or drive out (the server closes it).
+addEventHandler("onClientVanaMenuBack", list, function()
+    if menu then back() end
+    cancelEvent()
+end, false)
 
 addEvent("vana-garage:open", true)
 addEventHandler("vana-garage:open", resourceRoot, function(data, refreshOnly)
     if refreshOnly and menu then
         menu.data = data
-        if menu.level ~= "grid" then
-            local _, index = list:current()
-            refresh(index)
-        end
+        if menu.level ~= "grid" then refresh(selected) end
         return
     end
     menu = { data = data, level = "top" }
     refresh(1)
-    list:open()
+    C:openMenu(list)
 end)
 
 addEvent("vana-garage:close", true)
 addEventHandler("vana-garage:close", resourceRoot, function()
     if not menu then return end
     menu = nil
-    list:close()
+    C:setMenuLocked(list, false)
+    C:closeMenu(list)
     setCameraTarget(localPlayer)
 end)
 
@@ -178,7 +192,7 @@ addEvent("vana-garage:result", true)
 addEventHandler("vana-garage:result", resourceRoot, function(ok, text)
     if menu then
         menu.message, menu.messageOk, menu.messageAt = text, ok, getTickCount()
-        list:message(text, ok)
+        C:menuMessage(list, text, ok)
     else
         -- Outside the menu (driving in with a bike, a boat...): the game's subtitle, as vanilla says it.
         local res = getResourceFromName("vana-controls")
@@ -189,14 +203,14 @@ end)
 -- The colour grid: its own keys and clicks while the list is suspended.
 local function leaveGrid()
     menu.level = "colours"
-    list:suspend(false)
+    C:suspendMenu(list, false)
     refresh(menu.slot)
 end
 
 addEventHandler("onClientKey", root, function(key, pressed)
     if not menu or menu.level ~= "grid" or not pressed or menu.leaving then return end
     local n = #menu.data.palette
-    local action = MenuInput.action(key)
+    local action = C:menuKeyAction(key)
     if action == "left" then menu.cell = (menu.cell - 2) % n + 1
     elseif action == "right" then menu.cell = menu.cell % n + 1
     elseif action == "up" then menu.cell = (menu.cell - 1 - GRID_COLUMNS) % n + 1
@@ -212,7 +226,7 @@ end)
 
 addEventHandler("onClientCursorMove", root, function(_, _, x, y)
     if not menu or menu.level ~= "grid" then return end
-    local i = MenuInput.rowAt(menu.rects, x, y)
+    local i = rowAt(menu.rects, x, y)
     if i and i ~= menu.cell then
         menu.cell = i
         preview()
@@ -222,7 +236,7 @@ end)
 addEventHandler("onClientClick", root, function(button, state, x, y)
     if not menu or menu.level ~= "grid" or state ~= "up" then return end
     if button == "right" then return leaveGrid() end
-    local i = button == "left" and MenuInput.rowAt(menu.rects, x, y)
+    local i = button == "left" and rowAt(menu.rects, x, y)
     if i then
         menu.cell = i
         preview()

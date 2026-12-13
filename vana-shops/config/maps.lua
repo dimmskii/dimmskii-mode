@@ -1,5 +1,6 @@
 -- Map data (tools/lib/map_data.lua): shop customer spots and vending machines / food carts, in
 -- vana-data-shops.
+MapDatasets = MapDatasets or {} -- in the game; the converter (tools/convert) has vana-lib's map_data
 MapDatasets.shops = {
     -- clients: client scripts read it too, so it runs as a map resource (vana-lib's map_data)
     resource = "vana-data-shops", clients = true, file = "shops.map", definition = "vana-shops",
@@ -46,8 +47,8 @@ MapDatasets.shops = {
 }
 
 -- In the game (not the converter): the tables the code uses.
-if MapData.load then
-    local data = MapData.load(MapDatasets.shops)
+if getElementsByType then -- in the game (the converter loads this file too): vana-lib reads the data
+    local data = MapDatasets.shops.fromRecords((exports["vana-lib"]:loadMapData(MapDatasets.shops.resource, MapDatasets.shops.types, MapDatasets.shops.clients)))
     ShopPoints = data.ShopPoints
     Vendors = data.Vendors
 end

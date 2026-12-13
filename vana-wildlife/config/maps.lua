@@ -1,6 +1,7 @@
 -- Map data (vana-lib's map_data): where animals live, in vana-data-wildlife. Seeded once from Myths
 -- Maker 2.7's animal pack (tools/seed/seed_wildlife.py: each animal folder's ini, one element per
 -- location); ours afterwards, edit freely in the Map Editor.
+MapDatasets = MapDatasets or {} -- in the game; the converter (tools/convert) has vana-lib's map_data
 local FIELDS = {
     { "species", "string", "deer", "which animal (config/species.lua)" },
     { "angle", "number", 0, "heading the animals face when they appear (degrees)" },
@@ -44,7 +45,7 @@ MapDatasets.wildlife = {
 }
 
 -- In the game (not the converter): the tables the code uses.
-if MapData.load then
-    local data = MapData.load(MapDatasets.wildlife)
+if getElementsByType then -- in the game (the converter loads this file too): vana-lib reads the data
+    local data = MapDatasets.wildlife.fromRecords((exports["vana-lib"]:loadMapData(MapDatasets.wildlife.resource, MapDatasets.wildlife.types, MapDatasets.wildlife.clients)))
     WildlifeSpawners = data.WildlifeSpawners
 end

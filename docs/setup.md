@@ -2,20 +2,27 @@
 
 ## 1. Server
 
-Use an MTA Neon server from the same release as your clients. The current target is
-**`neon-2026.10.09.188`**.
+Use a San Andreas Online branch server (SA:O, formerly MTA Neon) from the same release as your
+clients. The current target is **`neon-2026.10.29.189`** (San Andreas Online 2026.10.29.189, client
+`1.7.0-5.00189`).
 
 Either download a prebuilt server from the
-[Neon releases page](https://github.com/Dryxio/mtasa-neon/releases) (`MTA-Neon-Server-Windows-x64.zip`
-or `MTA-Neon-Linux-Server-x64.tar.gz`), or build the Linux server from source:
+[SA:O releases page](https://github.com/Dryxio/san-andreas-online/releases) (`MTA-Neon-Server-Windows-x64.zip`
+or `MTA-Neon-Linux-Server-x64.tar.gz`: the assets kept their old names), or build the Linux server
+from source:
 
 ```sh
-git clone --depth 1 --branch neon-2026.10.09.188 https://github.com/Dryxio/mtasa-neon.git
-cd mtasa-neon
+git clone --depth 1 --branch neon-2026.10.29.189 https://github.com/Dryxio/san-andreas-online.git
+cd san-andreas-online
 # Ubuntu deps: make binutils libncurses-dev libmysqlclient-dev zlib1g-dev libzstd-dev libssl-dev
+# The release's version stamp (else the server calls itself 1.7-custom), as the release build sets it:
+printf '#pragma once\n#undef MTASA_VERSION_TYPE\n#define MTASA_VERSION_TYPE VERSION_TYPE_UNSTABLE\n#undef MTASA_VERSION_BUILD\n#define MTASA_VERSION_BUILD 189\n#define MTASA_SKIP_VERSION_CHECKS\n' > Shared/build_overrides.h
 ./linux-build.sh --arch=x64 --config=release --cores=2
 echo n | ./linux-install-data.sh   # data files only; we do not use the stock resources
 ```
+
+Take `x64/net.so` from the release's Linux tarball: the one `linux-install-data.sh` fetches from
+MTA's CDN differs from it since 189.
 
 `linux-build.sh` deletes `Bin/` on every run. Copy `Bin/server` somewhere else to run it, and
 after a rebuild copy only `mta-server64` and `x64/*.so` back over.
@@ -40,33 +47,31 @@ discarded): commit or copy away your own work, then `git rm -r --cached -q . && 
 ## 3. Game files you must copy
 
 Rockstar's data files are not in this repository and must never be committed (see `.gitignore`).
-Copy them from your own retail GTA:SA install (PC v1.0):
+Copy them from your own retail GTA:SA install (PC v1.0) with one command (Python 3, Windows or
+Linux; names are matched whatever their case, and it says what it didn't find):
+
+```sh
+python3 tools/setup_gamefiles.py "/path/to/GTA San Andreas"
+py tools\setup_gamefiles.py "C:\Program Files (x86)\Rockstar Games\GTA San Andreas"   # Windows
+```
 
 | From your GTA:SA folder | To | Used by |
 | --- | --- | --- |
-| `data/shopping.dat` | `[vana]/vana-shops/data/` | Shop prices and stock |
-| `models/txd/LD_BEAT.txd` | `[vana]/vana-activities/data/` | The dance and lowrider beat display's arrows (sent to players) |
-| `models/hud.txd` | `[vana]/vana-shops/data/` | The radar icons drawn in the mod garages' and Pay 'n' Sprays' markers (sent to players) |
-| `models/gta3.img` (the 144 radar tiles `radar00`–`radar143.txd`) and `models/hud.txd` | `[vana]/vana-map/data/` (`radar/` for the tiles) | The map (F11): its imagery and blip icons (sent to players). Extracted by `tools/seed/extract_radar.py` |
+| `models/hud.txd`, `models/txd/LD_BEAT.txd`, the 144 radar tiles in `models/gta3.img` (`radar00`–`radar143.txd`) | `[vana]/vana-gametextures/data/` (`radar/` for the tiles) | Sent to players: the map's imagery and icons, the icons in the garage markers, the dance and lowrider beat display |
 | `text/american.gxt` | `[vana]/vana-text/data/` | All game text (item names, mission titles, objectives, help), for every resource |
+| `data/shopping.dat` | `[vana]/vana-shops/data/` | Shop prices and stock |
 | `data/popcycle.dat`, `pedgrp.dat`, `cargrp.dat`, `peds.ide`, `vehicles.ide`, `pedstats.dat`, `ped.dat`, `info.zon`, `map.zon` | `[vana]/vana-population/data/` | Who spawns where (see population.md) |
 
-Example on Linux:
-
-```sh
-cp "/path/to/GTA San Andreas/models/txd/LD_BEAT.txd" "vana-activities/data/"
-cp "/path/to/GTA San Andreas/models/hud.txd" "vana-shops/data/"
-python3 tools/seed/extract_radar.py "/path/to/GTA San Andreas"   # vana-map/data: radar tiles and hud.txd
-(cd "/path/to/GTA San Andreas/data" && cp popcycle.dat pedgrp.dat cargrp.dat peds.ide vehicles.ide pedstats.dat ped.dat info.zon map.zon \
-   "/path/to/server/mods/deathmatch/resources/[vana]/vana-population/data/")
-```
-
-Keep the file names in upper case; the Linux server is case-sensitive.
+Any of them missing, the server still runs: what it holds goes without, and the log says what once
+(no game text: internal names; no `shopping.dat`: shops sell nothing; no textures: no map imagery).
+vana-gametextures needs all of its files: without one it doesn't load at all (MTA refuses a resource
+with a missing file), and only what draws them goes without.
 
 The path graph (roads, footpaths, traffic lights) ships converted, as map data in
 `[data]/[paths]` ([paths-and-lights.md](paths-and-lights.md)); nothing to copy. Only to convert it
 again (`tools/convert/paths_to_maps.lua`) copy `data/Paths/NODES0.DAT` … `NODES63.DAT` into
-`[vana]/vana-paths/data/`. `pathstest` (step 6) checks the graph; it must print `PASS`.
+`[vana]/vana-paths/data/` (`tools/setup_gamefiles.py ... --converters` copies these, the tracks and
+`carrec.img` too). `pathstest` (step 6) checks the graph; it must print `PASS`.
 
 The railway tracks ship converted the same way, as map data in `[data]/vana-data-trains`
 ([trains.md](trains.md)); nothing to copy. Only to convert them again
@@ -87,6 +92,7 @@ all: vana-lib reads their files; they only have to be in `resources/`.
 
 ```xml
 <resource src="vana-lib" startup="1" protected="0" />
+<resource src="vana-gametextures" startup="1" protected="0" />
 <resource src="vana-core" startup="1" protected="0" />
 <resource src="vana-text" startup="1" protected="0" />
 <resource src="vana-controls" startup="1" protected="0" />
@@ -155,34 +161,23 @@ on every start (`adminRights` in `vana-player/config/player.lua`; the `Console` 
 
 After editing `acl.xml` on a running server, run `reloadacl` in the console.
 
-Our resources ask for ACL rights through `<aclrequest>`; approve them once from the console (the
-server saves it). `vana-lib` reads the data resources' `.map` files for everyone
-(`general.ModifyOtherObjects`: reading another resource's files), every resource that imports shared
-code from `vana-lib` on the server needs `loadstring` (see [libraries.md](libraries.md)), `vana-controls` runs other commands typed in
-`/interact`'s box (`executeCommandHandler`, which still checks the player's own rights), and
-`vana-player` creates an account per player (named after their serial):
+Three of our resources ask for ACL rights through `<aclrequest>`; approve them once from the console
+(the server saves it). `vana-lib` reads the data resources' `.map` files and the game files for
+everyone (`general.ModifyOtherObjects`: reading another resource's files), `vana-controls` runs other
+commands typed in `/interact`'s box (`executeCommandHandler`, which still checks the player's own
+rights), and `vana-player` creates an account per player (named after their serial) and gives the
+admins their rights:
 
 ```text
 aclrequest allow vana-lib all
-aclrequest allow vana-paths all
-aclrequest allow vana-text all
 aclrequest allow vana-controls all
-aclrequest allow vana-vehicles all
-aclrequest allow vana-population all
-aclrequest allow vana-traffic all
-aclrequest allow vana-peds all
 aclrequest allow vana-player all
-aclrequest allow vana-parked all
-aclrequest allow vana-interiors all
-aclrequest allow vana-shops all
-aclrequest allow vana-gym all
-aclrequest allow vana-activities all
-aclrequest allow vana-wildlife all
-aclrequest allow vana-encounters all
-aclrequest allow vana-radio all
 ```
 
-Then restart them (or the server).
+Then restart the server. Until then they run without those rights (no data read, no typed
+commands from the box, no admin accounts), and vana-core's start lines say which request is waiting
+and the command to allow it. Nothing else asks for anything: shared code is other resources'
+exports ([libraries.md](libraries.md)). Requests from an older version (`loadstring`) can stay or go.
 
 ### Resource settings
 
@@ -200,7 +195,9 @@ panel's resource settings:
 
 So far: vana-wildlife ([wildlife.md](wildlife.md)), vana-peds and vana-traffic (`density`, which
 `/peds density` and `/traffic density` also set, and `maxPerPlayer`). A script binds its own with
-vana-lib's `settings` module (server) and exports `getSettings`/`setSetting` for `/vanaset`.
+`exports["vana-core"]:bindSettings({ name = "number", ... })` (server) and keeps them current from
+the `onVanaSettingChange` event on its resource root ([libraries.md](libraries.md)); it changes one
+itself with MTA's `set("@name", value)`.
 
 Admins are listed by serial in `vana-player/config/player.lua` (`groups.Admin`), not in
 `acl.xml`. Find a player's serial in the server log's CONNECT line.
@@ -237,10 +234,10 @@ Console self-test commands only run from the server console.
 
 `tools/lint.sh [resource ...]` checks every script with `luac5.1` and `luacheck` (Ubuntu:
 `sudo apt install lua5.1 lua-check`). It knows MTA's client and server functions
-(`tools/luacheck/mta-*.txt`: the pinned Neon API stubs plus the functions Neon's luadefs register)
+(`tools/luacheck/mta-*.txt`: the pinned SA:O API stubs plus the functions SA:O's luadefs register)
 and each resource's own globals, so it reports typos, stray globals and dead code.
 It also fails when a copy of the Map Editor line script (copied from `vana-lib` by
-`tools/sync-libs.sh`) differs from its source, and it knows the globals each resource imports.
+`tools/sync-libs.sh`) differs from its source, and on any `loadstring` (shared code is exports).
 
 ## Re-seeding config (optional)
 
@@ -274,8 +271,8 @@ The mod garages' part IDs and colour palette (`vana-shops/config/carmods_data.lu
 python3 tools/seed/seed_carmods.py "/path/to/GTA San Andreas" "vana-shops/config"
 ```
 
-Each model's spoilers (`vana-shops/config/spoilers_data.lua`) come from MTA Neon's source:
+Each model's spoilers (`vana-shops/config/spoilers_data.lua`) come from the San Andreas Online branch's source:
 
 ```sh
-python3 tools/seed/seed_spoilers.py "/path/to/mtasa-neon/Server/mods/deathmatch/logic/CVehicleUpgrades.cpp" "vana-shops/config"
+python3 tools/seed/seed_spoilers.py "/path/to/san-andreas-online/Server/mods/deathmatch/logic/CVehicleUpgrades.cpp" "vana-shops/config"
 ```

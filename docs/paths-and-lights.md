@@ -120,7 +120,7 @@ MTA replaces those with a single synced state from `getTrafficLightState()`:
 | 8 | green | amber | don't walk |
 | 9 | off | off | off |
 
-Source: Neon `Client/multiplayer_sa/CMultiplayerSA.cpp`, the
+Source: SA:O `Client/multiplayer_sa/CMultiplayerSA.cpp`, the
 `HOOK_CTrafficLights_Get{Primary,Secondary}LightState` hooks. The game's visual lights pick
 primary (N-S) or secondary (W-E) from each light object's heading
 (`CTrafficLights::FindTrafficLightType`).

@@ -16,7 +16,22 @@ local CONFIG = {
     cruise = 15, cruiseHighway = 22, -- native autopilot cruise speeds
     panicCruise = 30,
 }
-Settings.bind(CONFIG, { density = "number", maxPerPlayer = "number" }) -- meta.xml settings (/vanaset)
+-- meta.xml settings (/vanaset, vana-core's bindSettings)
+for name, value in pairs(exports["vana-core"]:bindSettings({ density = "number", maxPerPlayer = "number" })) do CONFIG[name] = value end
+addEventHandler("onVanaSettingChange", resourceRoot, function(name, value) if value ~= nil then CONFIG[name] = value end end)
+
+-- Level crossings (vana-trains, docs/trains.md): the path links that cross the rails (RailCrossings,
+-- for the planner) and the ones closed now (a train coming or passing). None without vana-trains.
+RailCrossings = nil -- "area.id|area.id" -> { crossing, ... }
+local function refreshCrossings()
+    local trains = getResourceFromName("vana-trains")
+    if not trains or getResourceState(trains) ~= "running" then
+        RailCrossings = nil -- fetched again when it's back
+        return {}
+    end
+    RailCrossings = RailCrossings or exports["vana-trains"]:getCrossingIndex("vehicle") or nil
+    return exports["vana-trains"]:getClosedCrossings() or {}
+end
 
 local units = {}      -- vehicle -> unit
 local released = {}   -- elements no longer driven by us: peds -> spec (+ encounter), vehicles -> true
@@ -367,7 +382,7 @@ end
 setTimer(function()
     local players = eligiblePlayers()
     local lightState = getTrafficLightState()
-    local closedCrossings = TrainCrossings.refresh() -- level crossings closed for a train (vana-trains)
+    local closedCrossings = refreshCrossings() -- level crossings closed for a train (vana-trains)
     for _, unit in pairs(units) do updateUnit(unit, players, lightState, closedCrossings) end
 
     for element, info in pairs(released) do
@@ -536,7 +551,7 @@ addCommandHandler("traffic", function(source, _, action, value)
         exports["vana-core"]:setDebug("vana-traffic", value == "on" and "telemetry" or nil)
         reply("Traffic debug telemetry " .. (value == "on" and "on: slow units are logged to the server log." or "off.") .. " (as /vanadebug traffic)")
     elseif action == "density" and tonumber(value) then
-        Settings.set("density", math.max(0, math.min(300, tonumber(value))) / 100) -- kept across restarts
+        set("@density", tostring(math.max(0, math.min(300, tonumber(value))) / 100)) -- kept across restarts (onVanaSettingChange applies it)
         reply(("Traffic density set to %d%% of vanilla."):format(CONFIG.density * 100))
     else
         reply(("Traffic is %s: %d vehicles, density %d%% of vanilla. Usage: /traffic on|off|clear|density <percent>|debug on|off")

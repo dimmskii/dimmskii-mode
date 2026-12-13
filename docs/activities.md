@@ -41,10 +41,10 @@ Vanilla `BURGJB` (the mission) and `BURG_BRAINS` (residents).
   burglary-access doors (flag `0x1000`) to anyone. Each burglar's houses are in their own
   dimension. A house keeps its remaining loot (and resident) for the night.
 - **Stealing:** walk up to an item and press F (/use): CJ lifts it with the engine's own
-  pickup-and-carry (Neon `pickUpPedObject`). Carry it to the back of the van (6 m behind its centre)
+  pickup-and-carry (SA:O `pickUpPedObject`). Carry it to the back of the van (6 m behind its centre)
   and press F (/use) to load it.
 - **Noise:** with someone asleep in the house, the noise bar fills from the engine's noise level at
-  CJ (Neon `getPedNoiseLevel`) with vanilla's formula (level x 1.6, minus 20, decaying 1% a frame).
+  CJ (SA:O `getPedNoiseLevel`) with vanilla's formula (level x 1.6, minus 20, decaying 1% a frame).
   Full, the resident wakes: men fight or put their hands up, women cower or put their hands up, gang
   members fight. CJ has 10 seconds to get out, or gets 3 stars.
 - **Selling:** with goods in the van, the nearest lock-up (LS, SF, LV) shows on the radar; its
@@ -116,7 +116,7 @@ patients 100-600 m away; the clock gives each 15-45 s by route length, at least 
 
 In a fire truck (407). Each level reports burning cars in a zone: one, two past level 4, three past
 level 8, with their occupants on fire from level 3. Put every fire out with the water cannon in time
-(Neon's element fires: the server lights them, your client reports them out). Pays like paramedic;
+(SA:O's element fires: the server lights them, your client reports them out). Pays like paramedic;
 level 12 pays $5000 and makes you fireproof (fire damage is cancelled on your client). Ours: the
 burning cars can't blow up, and the clock (distance x 120 ms + 30 s + 6 s per fire).
 

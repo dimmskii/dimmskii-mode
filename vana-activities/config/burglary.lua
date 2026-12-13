@@ -21,7 +21,7 @@ Burglary = {
     -- up and decays (x decay each 1/30 s). At 100 a resident wakes up.
     noise = { scale = 1.6, floor = 20, decay = 0.99 },
     -- Ours: vanilla furnishes houses procedurally and steals from that furniture; MTA can't hand the
-    -- engine's furniture to scripts, so we place stealable furniture (models Neon can carry, from
+    -- engine's furniture to scripts, so we place stealable furniture (models SA:O can carry, from
     -- furnitur.dat's stealable groups) on free floor in each house.
     loot = { 2312, 2316, 2317, 2318, 2320, 2322, 1809, 2101, 2102, 2103, 2226, 1783, 1719, 2028 },
     lootPerHouse = { 3, 6 },

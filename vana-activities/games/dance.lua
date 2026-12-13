@@ -171,13 +171,14 @@ addEventHandler("onResourceStart", resourceRoot, function()
     for _, f in ipairs(D.floors) do
         local m = createMarker(f.x, f.y, f.z - 0.1, "cylinder", 1.5, 255, 120, 220, 110)
         setElementInterior(m, f.interior)
-        Prompts.add(m, { text = "dance", use = function(player)
+        exports["vana-controls"]:addPrompt(m, "dance")
+        addEventHandler("onVanaPromptUse", m, function(player)
             if not Activity.of(player) then Activity.start(player, "dance", floorOf(player) or f) end
-        end })
+        end, false)
     end
     -- The lowrider contest: any car with hydraulics (the mod garages fit them to all) into the marker, then the wager.
     local m = createMarker(L.x, L.y, L.z - 0.5, "cylinder", 5, 255, 200, 0, 100)
-    MapPoints.set("lowrider", { category = "lowrider", x = L.x, y = L.y, z = L.z })
+    setElementData(resourceRoot, "vana:map:lowrider", { category = "lowrider", x = L.x, y = L.y, z = L.z }, false)
     addEventHandler("onMarkerHit", m, function(player, matching)
         local v = matching and getElementType(player) == "player" and getPedOccupiedVehicle(player)
         if not v or Activity.of(player) then return end

@@ -1,4 +1,4 @@
--- The status line and the subtitle, drawn by the game itself (Neon's native text: GTA's own font),
+-- The status line and the subtitle, drawn by the game itself (SA:O's native text: GTA's own font),
 -- so every message looks like vanilla's.
 -- The status text, top middle (clear of the chat, top left), has three layers; the first one present
 -- shows:
@@ -7,7 +7,7 @@
 --   prompt  what /use does here ("Press F to order food"), while it can
 -- The subtitle, bottom middle: objectives and spoken lines (vana-activities' Hud say), messages like
 -- "You must have hydraulics for this." or "You cannot mod this vehicle.".
--- The status text is the game's text drawn where we put it (Neon's drawText), not GTA's help box:
+-- The status text is the game's text drawn where we put it (SA:O's drawText), not GTA's help box:
 -- that one is pinned top left, under the chat, and its slot can stay busy. If the
 -- game refuses a text (too long, another resource holds its messages), a box of our own stands in.
 Status = {}

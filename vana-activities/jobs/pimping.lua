@@ -118,4 +118,4 @@ Activity.register("pimping", {
     end,
 })
 
-Activity.test("pimping", function() return Gxt.raw("PIMP_2", "PIMP") ~= nil, "" end)
+Activity.test("pimping", function() return exports["vana-text"]:rawText("PIMP_2", "PIMP") ~= nil, "" end)

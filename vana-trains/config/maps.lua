@@ -2,6 +2,7 @@
 -- files. tracks.map is converted from the game's tracks*.dat by tools/convert/tracks_to_maps.lua;
 -- crossings.map and platforms.map are worked out from it and the path graph by
 -- tools/convert/track_places.lua (tracks_data.lua).
+MapDatasets = MapDatasets or {} -- in the game; the converter (tools/convert) has vana-lib's map_data
 if not TracksData then dofile("vana-trains/tracks_data.lua") end -- the converter (plain Lua)
 local types = {}
 for _, schema in ipairs(TracksData.schemas) do types[#types + 1] = schema end
@@ -13,8 +14,8 @@ MapDatasets.trains = {
 }
 
 -- In the game (not the converter): the tracks, built, and the places along them.
-if MapData.load then
-    local data = MapData.load(MapDatasets.trains)
+if getElementsByType then -- in the game (the converter loads this file too): vana-lib reads the data
+    local data = MapDatasets.trains.fromRecords((exports["vana-lib"]:loadMapData(MapDatasets.trains.resource, MapDatasets.trains.types, MapDatasets.trains.clients)))
     local why
     Tracks, why = TracksData.build(data.TrackNodes)
     if not Tracks then outputServerLog("[vana-trains] WARNING: the track data is broken: " .. tostring(why)) Tracks = {} end
