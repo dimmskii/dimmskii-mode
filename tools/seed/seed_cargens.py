@@ -7,14 +7,17 @@ extracted once into cargens_script.lua, which is canonical and never regenerated
 
 The generated config/cargens.lua is ours afterwards: edit freely (toggle `enabled`, change models).
 
-usage: seed_cargens.py <GTA San Andreas dir> <vana-parked/config dir>
+usage: seed_cargens.py <GTA San Andreas dir> [folder for the table]
 """
 import math
 import os
 import struct
 import sys
 
-GTA, OUT = sys.argv[1], sys.argv[2]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import places  # noqa: E402
+
+GTA, OUT = places.source(__doc__), places.tables()
 IMG = os.path.join(GTA, "models", "gta3.img")
 
 gens = []
@@ -52,9 +55,8 @@ for g in gens:
         unique.append(g)
 gens = unique
 
-os.makedirs(OUT, exist_ok=True)
 with open(os.path.join(OUT, "cargens.lua"), "w") as f:
-    f.write("-- Seeded by tools/seed/seed_cargens.py from retail game data. Edit freely: this file is ours now.\n")
+    f.write("-- Seeded by tools/seed/seed_cargens.py from retail game data. For tools/convert/to_maps.lua.\n")
     f.write("-- Parked car generators from the streaming IPLs in gta3.img, all enabled (script generators: cargens_script.lua).\n")
     f.write("-- model -1: a car suited to the zone, chosen on first spawn and kept. colors -1: random.\n")
     f.write("-- force: spawns regardless of the parked-car limit. alarm/lock: percent chances. delay: respawn ms range.\n")
@@ -68,3 +70,4 @@ with open(os.path.join(OUT, "cargens.lua"), "w") as f:
     f.write("}\n")
 
 print("car generators: %d from IPLs" % len(gens))
+places.to_maps(OUT, "cargens")

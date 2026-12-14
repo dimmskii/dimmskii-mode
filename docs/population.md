@@ -7,7 +7,7 @@ cop), which model, which car, which driver and which weapon. It follows the vani
 
 ## Data sources
 
-Read at runtime from `vana-population/data/`, copied from the retail disc (see `setup.md`):
+Read at runtime from `vana-retaildata/data/`, copied from the retail disc (see `setup.md`):
 
 | File | Used for |
 | --- | --- |
@@ -18,8 +18,8 @@ Read at runtime from `vana-population/data/`, copied from the retail disc (see `
 | `pedstats.dat` / `ped.dat` | Personalities and ped-type relationships (loaded for upcoming work) |
 
 Seeded once into **our own editable Lua** in `vana-population/config/` by
-`tools/seed/seed_population.py`. The tool reads the decompiled `main.scm` and `gta_sa.exe` as
-data. These files are committed and free to diverge from vanilla.
+`tools/seed/seed_population.py` (only `groups.lua` still comes from it; the others, once from `main.scm`, are
+edited by hand). These files are committed and free to diverge from vanilla.
 
 | File | Seeded from |
 | --- | --- |

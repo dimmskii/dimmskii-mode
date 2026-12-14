@@ -8,13 +8,16 @@
 
 Writes vana-shops/config/spoilers_data.lua: the spoiler IDs, and each model's spoilers.
 
-usage: seed_spoilers.py <CVehicleUpgrades.cpp> <vana-shops/config dir>
+usage: seed_spoilers.py <CVehicleUpgrades.cpp>
 """
 import os
 import re
 import sys
 
-SRC, OUT = sys.argv[1], sys.argv[2]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import places  # noqa: E402
+
+SRC, OUT = places.source(__doc__), places.config("vana-shops")
 text = open(SRC, errors="ignore").read()
 
 body = text[text.index("bool CVehicleUpgrades::IsUpgradeCompatible"):]
@@ -37,7 +40,6 @@ for m in re.finditer(r"case (\d+):|return \((.*?)\);", switch, re.S):
         pending = []
 assert len(spoilers) == 20 and len(fits) > 60, (len(spoilers), len(fits))
 
-os.makedirs(OUT, exist_ok=True)
 with open(os.path.join(OUT, "spoilers_data.lua"), "w") as f:
     f.write("-- Origin: the San Andreas Online branch's CVehicleUpgrades.cpp via tools/seed/seed_spoilers.py; rerunning it overwrites edits.\n")
     f.write("-- Spoilers (getVehicleCompatibleUpgrades passes every one on every car): their IDs, and the ones\n")

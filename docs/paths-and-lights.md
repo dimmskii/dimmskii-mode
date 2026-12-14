@@ -20,7 +20,7 @@ shares between two links each are one per link (31,468). A field at its default 
 14 MB for the 64 areas.
 
 - **Converting:** `lua5.1 tools/convert/paths_to_maps.lua [folder with NODES*.DAT]` (from
-  `vana-paths/data/` by default) writes the 64 resources, then reads them back the way the game
+  `vana-retaildata/data/Paths/` by default) writes the 64 resources, then reads them back the way the game
   does and checks every node and link against the DAT files.
 - **Loading:** an area loads when first asked for, and every area in the background after start
   (about 8 s in all); a missing area is a warning in the server log.

@@ -4,8 +4,9 @@ local clone): the lowrider meet (oddjobs/mini_games/lowr.sc), and the staff of t
 casinos (misc/bar_ambience.sc, Strip_ambience.sc, casino_ambience.sc, with People/Bar_Staff.sc's round).
 Writes the old-style Lua table that tools/convert/to_maps.lua turns into [data]/vana-data-scenes:
 
-  python3 tools/seed/seed_scenes.py /path/to/sa_scm_sources /tmp/seed
-  lua5.1 tools/convert/to_maps.lua --from /tmp/seed scenes
+  python3 tools/seed/seed_scenes.py /path/to/sa_scm_sources [folder for the table]
+
+then the tools/convert/to_maps.lua command it prints.
 
 What's read from lowr.sc: the cars' and standing peds' positions and headings (load_car_* / load_ped_*),
 the cars' models, colours and hydraulics and how often each bounces (meet_jump_timer), the peds'
@@ -23,6 +24,9 @@ contest's opponent), and the chat pairs (TASK_CHAT_WITH_CHAR) play IDLE_chat and
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import places  # noqa: E402
 
 CAR_MODELS = {"REMINGTN": 534, "SAVANNA": 567}
 PED_MODELS = {"VLA1": 114, "VLA2": 115, "VLA3": 116, "HFYST": 41, "BFYPRO": 63}  # peds.ide ids (VLA: Varrios Los Aztecas)
@@ -183,9 +187,8 @@ def crowd_peds(crowd):
 
 
 def main():
-    if len(sys.argv) != 3:
-        sys.exit(__doc__)
-    src = os.path.join(sys.argv[1], "main", "oddjobs", "mini_games", "lowr.sc")
+    scm, out_dir = places.source(__doc__), places.tables()
+    src = os.path.join(scm, "main", "oddjobs", "mini_games", "lowr.sc")
     lines = open(src, encoding="latin-1").read().splitlines()
     text = "\n".join(lines)
 
@@ -269,13 +272,13 @@ def main():
         out.append("            { %s }," % ", ".join(fields))
     out.append("        },")
     out.append("    },")
-    out += all_places(sys.argv[1])
+    out += all_places(scm)
     out.append("}")
-    os.makedirs(sys.argv[2], exist_ok=True)
-    path = os.path.join(sys.argv[2], "scenes.lua")
+    path = os.path.join(out_dir, "scenes.lua")
     with open(path, "w") as f:
         f.write("\n".join(out) + "\n")
     print("%s: the meet (%d cars, %d peds) and %d places" % (path, len(car_pos), len(ped_model), len(PLACES) + len(OWN_PLACES)))
+    places.to_maps(out_dir, "scenes")
 
 
 if __name__ == "__main__":

@@ -42,7 +42,7 @@ pulled out) the flying stops and the game's physics has it: what's in the air co
 | `helis.map` | `helispot` (news: where a news helicopter circles, its radius and city) | Ours |
 
 - **Converting the flights:** `lua5.1 tools/convert/flights_to_maps.lua [folder with carrec.img]`
-  (from `vana-air/data/` by default) reads the recordings (32-byte frames: time, velocity /16384 in
+  (from `vana-retaildata/data/Paths/` by default) reads the recordings (32-byte frames: time, velocity /16384 in
   game units, right and forward /127, position), works out when the gear goes up (30 m over the
   runway) and down (60 m over it on the way in), and checks the result against the recordings. Ours,
   but close to vanilla's ticket desk (LS to LV: gear down at 105 s ours, 110 s vanilla).

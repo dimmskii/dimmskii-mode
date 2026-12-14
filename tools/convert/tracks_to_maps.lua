@@ -6,7 +6,7 @@ dofile("vana-lib/lib/map_data.lua")
 dofile("vana-trains/tracks_format.lua")
 dofile("vana-trains/tracks_data.lua")
 
-local from = arg[1] or "vana-trains/data"
+local from = arg[1] or "vana-retaildata/data/Paths"
 local OUT = "[data]/" .. TracksData.resource
 
 local function xml(s)

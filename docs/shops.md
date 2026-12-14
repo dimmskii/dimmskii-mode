@@ -207,7 +207,7 @@ Low Co. (LS) and Wheel Arch Angels (SF), all open.
   with the rest of it. A car saved while in a garage is saved as it will leave: in the doorway, with
   what was bought (element data `vana:garage`), not in the garage's dimension with a part on trial.
 - **Data:** `config/carmods_data.lua` (part IDs from `veh_mods.ide`, the palette from `carcols.dat`)
-  is seeded by `tools/seed/seed_carmods.py`; stock and prices are read from `data/shopping.dat`.
+  is seeded by `tools/seed/seed_carmods.py`; stock and prices are read from `shopping.dat` (vana-retaildata).
   `config/spoilers_data.lua` (each model's spoilers) is seeded by `tools/seed/seed_spoilers.py` from
   the San Andreas Online branch's `Server/mods/deathmatch/logic/CVehicleUpgrades.cpp`.
 - `garagetest` (console): the stock resolves, a Blade's menu builds as configured, light colours go on and off, a police car takes the

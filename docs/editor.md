@@ -100,14 +100,17 @@ Admin helpers that move a spot in game print the element to paste instead (e.g. 
 
 ## Re-seeding
 
-The seed scripts (`tools/seed/`) still read the retail game files, writing the old Lua tables into
-a folder of your choice; `tools/convert/to_maps.lua` turns those into the `.map` (replacing every
-element of that dataset, hand edits included) and regenerates the owner's EDF:
+The placement seed scripts (`tools/seed/`) still read the retail game files. Each writes its Lua table
+into a temporary folder (`vana-seed`, or one you name last) and prints the command that puts it in the
+`.map`, replacing the elements it seeds (hand edits included) and regenerating the owner's EDF:
 
 ```sh
-python3 tools/seed/seed_cargens.py "/path/to/GTA San Andreas" /tmp/seed
-lua5.1 tools/convert/to_maps.lua --from /tmp/seed cargens
+python3 tools/seed/seed_cargens.py "/path/to/GTA San Andreas"
+lua5.1 tools/convert/to_maps.lua --from /tmp/vana-seed cargens
 ```
+
+What no seed wrote a table for stays as the map has it (shop points when only the vendors were seeded;
+the races, which came from `main.scm` once).
 
 Spots aren't seeded: re-seeding keeps the map's spots. After changing a `config/maps.lua` schema,
 `lua5.1 tools/convert/to_maps.lua --edf` regenerates the EDFs. `tools/convert/spots.lua` did the
@@ -115,8 +118,8 @@ one-time move of the rule configs' positions into spots (checking the rewritten 
 exactly the original tables).
 
 The car generator map also holds the 179 script generators taken from `main.scm`, which no seed
-produces any more: re-seeding car generators drops them unless you merge them back. Editing in the
-Map Editor is the normal way to change placement data now.
+produces any more: re-seeding car generators keeps them, and any of our own (whatever doesn't name an
+IPL as its `source`). Editing in the Map Editor is the normal way to change placement data now.
 
 ## Not converted
 

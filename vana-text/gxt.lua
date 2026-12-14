@@ -7,15 +7,6 @@ local byte = string.byte
 local band, bxor, rshift = bitAnd, bitXor, bitRShift
 local function u32(s, o) local a, b, c, d = byte(s, o, o + 3) return a + b * 256 + c * 65536 + d * 16777216 end
 local function fixed(s, o, length) return (s:sub(o, o + length - 1):gsub("%z.*", "")) end
-local function readFile(path)
-    if not fileExists(path) then return nil end
-    local f = fileOpen(path, true)
-    if not f then return nil end
-    local s = fileRead(f, fileGetSize(f))
-    fileClose(f)
-    return s
-end
-
 local crcTable = {}
 for i = 0, 255 do
     local c = i
@@ -54,9 +45,9 @@ local function readTable(name)
     return strings
 end
 
--- Loads the file (default data/american.gxt). False if it's missing or not a GXT.
-function Gxt.load(path)
-    text, tableAt, loaded = readFile(path or "data/american.gxt"), {}, {}
+-- Takes the file's contents. False if there are none, or it's not a GXT.
+function Gxt.load(contents)
+    text, tableAt, loaded = contents, {}, {}
     if not text or text:sub(5, 8) ~= "TABL" then text = nil return false end
     -- 12-byte entries: an 8-byte name and an offset. MAIN's offset points at its TKEY; mission tables
     -- repeat their 8-byte name first.

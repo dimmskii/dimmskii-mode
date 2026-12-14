@@ -7,13 +7,16 @@
 
 Writes vana-shops/config/carmods_data.lua: facts only (IDs, colours).
 
-usage: seed_carmods.py <GTA San Andreas dir> <vana-shops/config dir>
+usage: seed_carmods.py <GTA San Andreas dir>
 """
 import os
 import re
 import sys
 
-GTA, OUT = sys.argv[1], sys.argv[2]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import places  # noqa: E402
+
+GTA, OUT = places.source(__doc__), places.config("vana-shops")
 
 ids = {}
 for line in open(os.path.join(GTA, "data", "maps", "veh_mods", "veh_mods.ide"), errors="ignore"):
@@ -33,7 +36,6 @@ for line in open(os.path.join(GTA, "data", "carcols.dat"), errors="ignore"):
         palette.append((r, g, b))
 assert len(ids) == 194 and len(palette) == 127, (len(ids), len(palette))
 
-os.makedirs(OUT, exist_ok=True)
 with open(os.path.join(OUT, "carmods_data.lua"), "w") as f:
     f.write("-- Origin: veh_mods.ide and carcols.dat via tools/seed/seed_carmods.py; rerunning it overwrites edits.\n")
     f.write("-- Vehicle upgrades' model IDs by name (shopping.dat's names).\n")

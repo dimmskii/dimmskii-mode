@@ -10,7 +10,7 @@ SetEditableMaterialsCB): (60, 255, 0) takes colour 1, (255, 0, 175) colour 2. Re
 
 Writes vana-shops/config/paint_data.lua: only models missing a colour are listed.
 
-usage: seed_paint.py <[vana] dir> [GTA: San Andreas folder]
+usage: seed_paint.py [GTA: San Andreas folder]
 """
 import glob
 import os
@@ -19,6 +19,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from places import VANA  # noqa: E402
 from seed_attractors import find, img_entries  # noqa: E402
 
 CLUMP, GEOMETRY_LIST, GEOMETRY, MATERIAL_LIST, MATERIAL, STRUCT = 0x10, 0x1A, 0x0F, 0x08, 0x07, 0x01
@@ -51,9 +52,14 @@ def colours(dff):
 
 
 def main():
-    if len(sys.argv) not in (2, 3):
+    args = sys.argv[1:]
+    if args and os.path.isdir(os.path.join(args[0], "vana-shops")):
+        args = args[1:]  # it used to take the [vana] folder first
+    if len(args) > 1:
         sys.exit(__doc__)
-    root, game = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None
+    root, game = VANA, args[0] if args else None
+    if game and not os.path.isdir(game):
+        sys.exit("No such folder: " + game)
     out = os.path.join(root, "vana-shops", "config", "paint_data.lua")
 
     added = {}

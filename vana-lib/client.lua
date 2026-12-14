@@ -5,7 +5,7 @@
 
 local owned = {} -- resource -> { texture, ... }: freed when that resource stops
 
--- A texture dictionary (a .txd any resource serves, e.g. ":vana-gametextures/hud.txd") as dx
+-- A texture dictionary (a .txd any resource serves, e.g. ":vana-retaildata/data/hud.txd") as dx
 -- textures: { [lowercase name] = texture }; nil when it's missing or not one. The textures are made
 -- here and live until the resource asking stops.
 function loadTxd(path)
@@ -25,13 +25,13 @@ function loadTxd(path)
     return out
 end
 
--- One of the game's own TXDs in vana-gametextures (copied at setup): "hud.txd", "LD_BEAT.txd",
--- "radar/radar00.txd" ... As loadTxd; nil while vana-gametextures isn't running here (missing files
--- on the server, or not started yet on this client: ask again later).
+-- One of the game's own TXDs in vana-retaildata (copied at setup): "hud.txd", "LD_BEAT.txd",
+-- "radar/radar00.txd" ... As loadTxd; nil while vana-retaildata isn't running here (not started yet on
+-- this client: ask again later), false when it doesn't have that file (it won't come: go without).
 function loadGameTxd(file)
-    local res = getResourceFromName("vana-gametextures")
+    local res = getResourceFromName("vana-retaildata")
     if type(file) ~= "string" or not res or getResourceState(res) ~= "running" then return nil end
-    return loadTxd(":vana-gametextures/data/" .. file) -- owned by the resource asking (sourceResource)
+    return loadTxd(":vana-retaildata/data/" .. file) or false -- owned by the resource asking (sourceResource)
 end
 
 addEventHandler("onClientResourceStop", root, function(res)

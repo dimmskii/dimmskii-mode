@@ -7,7 +7,7 @@ dofile("vana-lib/lib/map_data.lua")
 dofile("vana-paths/paths_format.lua")
 dofile("vana-paths/paths_data.lua")
 
-local from = arg[1] or "vana-paths/data"
+local from = arg[1] or "vana-retaildata/data/Paths"
 local OUT = "[data]/[paths]"
 
 local function xml(s)

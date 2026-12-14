@@ -45,7 +45,7 @@ Start here:
 | --- | --- |
 | `vana-lib` | Shared services: map data, the game's data files and textures, as exports (docs/libraries.md) |
 | `vana-appearance` | Players' faces, skin colours, hair and beards (test) |
-| `vana-gametextures` | The game's own textures players need (radar tiles, HUD sprites), copied at setup |
+| `vana-retaildata` | The files from your own GTA:SA install, all in one place, copied at setup (docs/setup.md) |
 | `vana-text` | The game's text (`american.gxt`) for every resource |
 | `vana-controls` | `/use` and `/interact`, every resource's actions as commands, the status line (the game's help box) |
 | `vana-core` | Players' script errors in the server log; debug switches (`/vanadebug`) and the stuck-ped detector |

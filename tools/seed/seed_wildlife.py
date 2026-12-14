@@ -12,14 +12,17 @@ Reads each animal folder (cleo/Animals/AnimN) once:
   vana-wildlife/config/species.lua.
 
 Usage (from the repo root):
-  python3 tools/seed/seed_wildlife.py "/path/to/Myths Maker/cleo/Animals" /tmp/seed
-  lua5.1 tools/convert/to_maps.lua --from /tmp/seed wildlife
+  python3 tools/seed/seed_wildlife.py "/path/to/Myths Maker/cleo/Animals" [folder for the table]
+then the tools/convert/to_maps.lua command it prints.
 """
 import hashlib
 import os
 import re
 import shutil
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import places  # noqa: E402
 
 # Folder -> species, from the pack's description and the marker files in its folders (Russian names:
 # заяц hare, олень deer, кабан boar, львица lioness, леопард-пантера leopard, волк wolf, медведь бурый
@@ -100,14 +103,13 @@ class Store:
 
 
 def main():
-    if len(sys.argv) < 3:
-        sys.exit(__doc__)
-    animals, seed_out = sys.argv[1], sys.argv[2]
+    animals, seed_out = places.source(__doc__), places.tables()
+    if not any(os.path.isdir(os.path.join(animals, "Anim%d" % n)) for folders in SPECIES.values() for n in folders):
+        sys.exit("No AnimN folders in " + animals)  # before anything of ours is replaced
     repo = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
     mods = os.path.join(repo, "vana-wildlife", "mods", "myths_maker")
     if os.path.isdir(mods):
         shutil.rmtree(mods)
-    os.makedirs(seed_out, exist_ok=True)
 
     spawners, species_lua = [], []
     for species, folders in SPECIES.items():
@@ -187,6 +189,7 @@ def main():
         f.write("}\n")
     print("%d spawners, %d species -> vana-wildlife/mods/myths_maker, config/species.lua, %s/wildlife_spawners.lua"
           % (len(spawners), len(SPECIES), seed_out))
+    places.to_maps(seed_out, "wildlife")
 
 
 if __name__ == "__main__":

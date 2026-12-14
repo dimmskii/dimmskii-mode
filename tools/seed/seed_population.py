@@ -5,14 +5,17 @@ groups.lua, each popcycle group's pedgrp.dat line (CPopulation::m_TranslationArr
 Zones (zones.lua) and gang weapons (gangs.lua) came from main.scm once and are canonical config now,
 hand-maintained; nothing regenerates them.
 
-usage: seed_population.py <GTA San Andreas dir> <vana-population/config dir>
+usage: seed_population.py <GTA San Andreas dir>
 """
 import hashlib
 import os
 import struct
 import sys
 
-GTA, OUT = sys.argv[1], sys.argv[2]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import places  # noqa: E402
+
+GTA, OUT = places.source(__doc__), places.config("vana-population")
 EXE = os.path.join(GTA, "gta_sa.exe")
 EXE_SHA256 = "a559aa772fd136379155efa71f00c47aad34bbfeae6196b0fe1047d0645cbd26"
 
@@ -43,7 +46,6 @@ def at(addr):
 
 translation = [struct.unpack_from("<3i", exe, at(0x8D2540) + 12 * i) for i in range(len(POPCYCLE_GROUPS))]
 
-os.makedirs(OUT, exist_ok=True)
 HEADER = "-- Seeded by tools/seed/seed_population.py from gta_sa.exe. Edit freely: this file is ours now.\n"
 
 with open(os.path.join(OUT, "groups.lua"), "w") as f:

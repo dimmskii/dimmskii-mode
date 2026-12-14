@@ -2,17 +2,20 @@
 """Seeds vana-shops' vending machines and food carts from retail map data.
 
 Reads (never executes) the text IPLs' inst sections and the binary IPLs in models/gta3.img and
-models/gta_int.img, and writes vana-shops/config/vendors.lua: every placed vending machine, candy
+models/gta_int.img, and writes vendors.lua: every placed vending machine, candy
 machine and food cart (the objects main.scm attaches the vending_machine / food_vendor brains to).
-Ours afterwards: edit freely.
+A table for tools/convert/to_maps.lua.
 
-usage: seed_vendors.py <GTA San Andreas dir> <vana-shops/config dir>
+usage: seed_vendors.py <GTA San Andreas dir> [folder for the table]
 """
 import os
 import struct
 import sys
 
-GTA, OUT = sys.argv[1], sys.argv[2]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import places  # noqa: E402
+
+GTA, OUT = places.source(__doc__), places.tables()
 KINDS = {
     "vendmach": "soda", "vendmachfd": "candy", "vendin3": "soda", "cj_sprunk1": "soda", "cj_ext_sprunk": "soda",
     "cj_candyvendor": "candy", "cj_ext_candy": "candy",
@@ -82,9 +85,8 @@ for archive in ("gta3.img", "gta_int.img"):
                 x, y, z, _, _, _, _, model, interior, _ = struct.unpack_from("<7f3i", data, at + 40 * k)
                 add(names.get(model, ""), interior & 0xFF, x, y, z)
 
-os.makedirs(OUT, exist_ok=True)
 with open(os.path.join(OUT, "vendors.lua"), "w") as f:
-    f.write("-- Seeded by tools/seed/seed_vendors.py from the map IPLs and gta3.img/gta_int.img. Edit freely: this file is ours now.\n")
+    f.write("-- Seeded by tools/seed/seed_vendors.py from the map IPLs and gta3.img/gta_int.img. For tools/convert/to_maps.lua.\n")
     f.write("-- Vending machines and food carts: kind (see VendorKinds in config/vendorkinds.lua), interior, position.\n")
     f.write("Vendors = {\n")
     for kind, interior, x, y, z in sorted(vendors):
@@ -94,3 +96,4 @@ counts = {}
 for v in vendors:
     counts[v[0]] = counts.get(v[0], 0) + 1
 print("vendors: %d %s" % (len(vendors), counts))
+places.to_maps(OUT, "shops")

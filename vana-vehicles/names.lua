@@ -12,7 +12,7 @@ end
 
 local function build()
     names = {}
-    local parsed = exports["vana-lib"]:parseGameFile(":vana-population/data/vehicles.ide", "ide", { "cars" })
+    local parsed = exports["vana-lib"]:parseGameFile("vehicles.ide", "ide", { "cars" })
     for _, f in ipairs(parsed and parsed.cars or {}) do
         local id = tonumber(f[1])
         -- 1 id, 2 model, 3 txd, 4 type, 5 handling, 6 game name (a GXT key)

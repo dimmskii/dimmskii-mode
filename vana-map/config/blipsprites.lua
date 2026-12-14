@@ -1,4 +1,4 @@
--- MTA's blip icons (0-63) and the radar sprites in hud.txd (data/hud.txd, copied at setup) that the
+-- MTA's blip icons (0-63) and the radar sprites in hud.txd (vana-retaildata, copied at setup) that the
 -- map (F11, mapview_client.lua) draws for them. 0 and 1 are plain squares (drawn in the blip's colour);
 -- 3 (map_here) has no sprite in hud.txd and is drawn as one too.
 BlipSprites = {

@@ -3,9 +3,9 @@
 AppearanceConfig = {
     -- Bald faces. tone: the face's own skin colour, which its body gets; light: how bright its plain
     -- skin is (0-1), so another skin colour comes out as given. (Both measured when the picture was made.)
-    -- sent: not in this repository (drawn from the game's own CJ), sent by the server when it has it.
+    -- retail: drawn from the game's own CJ, so in vana-retaildata, not this repository; offered if it's there.
     faces = {
-        { id = "cj", name = "CJ", file = "local/face_cj.png", sent = true, tone = { 92, 58, 45 }, light = 0.2619 },
+        { id = "cj", name = "CJ", file = "face_cj.png", retail = true, tone = { 92, 58, 45 }, light = 0.2619 },
         { id = "white", name = "White CJ", file = "mods/faces_white.png", tone = { 131, 89, 75 }, light = 0.3927 },
         { id = "cjhd", name = "CJ HD", file = "mods/faces_cjhd.png", tone = { 95, 64, 51 }, light = 0.2830 },
     },

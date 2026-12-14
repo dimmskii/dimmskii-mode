@@ -202,7 +202,7 @@ and that scores are client-judged.
 
 ### Race tournament (`CPRACE`)
 
-All 27 of vanilla's races, seeded from main.scm by `tools/seed/seed_races.py` into
+All 27 of vanilla's races, taken once from main.scm (no script makes them again) into
 `[data]/vana-data-activities/activities.map` (checkpoints, line-ups, laps, stadium grids). Press F (/use) on an entry marker and pick
 a race: Los Santos (races 0-8), San Fierro (9-14), Las Venturas (15-18), the LV airport's air races
 (19-24, against the clock), the LS stadium's 8-Track (12 laps) and the LV stadium's Dirt Track (6
@@ -309,7 +309,7 @@ it, and what to add while a bet is on it (a stake is lost).
   `DANCE_LOOP` between beats, each hit the next of `DANCE_G1`-`G16` in turn, each miss
   `DANCE_B1`-`B16`. Best scores are kept. Dance dates use the rhythm game with made-up beats.
 - **The rhythm game** (`games/rhythm_client.lua`) is drawn as vanilla's beat display (`BDISPLY`):
-  `LD_BEAT`'s arrows (`data/LD_BEAT.txd`, copied from your game at setup and sent to players) scroll
+  `LD_BEAT`'s arrows (`LD_BEAT.txd` in vana-retaildata, copied from your game at setup and sent to players) scroll
   along a track from 4.5 s ahead into the target ring, fading in, and out 0.8 s after it; a hit
   flashes the ring (`CHIT`), brighter and shorter the better. Judged and scored as vanilla's scripts:
   - Dance (`DANCE`): within 35 ms PERFECT, 60 good, 110 ok, a press further off "bad timing"; arrow

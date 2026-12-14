@@ -36,7 +36,7 @@ says what's in it and builds each track's tables from it.
 - **Stops:** the DAT files' last column is 1 on exactly six nodes of the mainland line, at the
   stations. Trains that stop halt with their middle there (ours: the platforms' extent isn't in the data).
 - **Converting:** `lua5.1 tools/convert/tracks_to_maps.lua [folder with tracks*.dat]` (from
-  `vana-trains/data/` by default) writes the resource, then reads it back the way the game does and
+  `vana-retaildata/data/Paths/` by default) writes the resource, then reads it back the way the game does and
   checks every node against the DAT files (positions keep MapData's 4 decimals). The DAT files are
   only needed for that ([setup.md](setup.md)).
 - **Crossings and platforms:** `lua5.1 tools/convert/track_places.lua` works them out from the map

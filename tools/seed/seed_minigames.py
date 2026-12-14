@@ -2,19 +2,22 @@
 """Seeds vana-activities' minigame spots from retail map data.
 
 Reads (never executes) the text IPLs and the binary IPLs in models/gta3.img and models/gta_int.img,
-and writes vana-activities/config/minigames.lua: every placed object vanilla attaches a minigame brain
+and writes minigames.lua: every placed object vanilla attaches a minigame brain
 to (slot machines, video poker, roulette and blackjack tables, the wheel of fortune, betting machines,
 arcade machines and consoles, basketball hoops, pool tables), with its interior, position and heading.
-Ours afterwards: edit freely.
+A table for tools/convert/to_maps.lua.
 
-usage: seed_minigames.py <GTA San Andreas dir> <vana-activities/config dir>
+usage: seed_minigames.py <GTA San Andreas dir> [folder for the table]
 """
 import math
 import os
 import struct
 import sys
 
-GTA, OUT = sys.argv[1], sys.argv[2]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import places  # noqa: E402
+
+GTA, OUT = places.source(__doc__), places.tables()
 KINDS = {
     "kb_bandit_u": "slots", "neil_slot": "videopoker", "cj_slot_bank": "videopoker", "roulette_tbl": "roulette",
     "blck_jack": "blackjack", "wheel_o_fortune": "wheel", "otb_machine": "betting",
@@ -86,9 +89,8 @@ for archive in ("gta3.img", "gta_int.img"):
                 x, y, z, qx, qy, qz, qw, model, interior, _ = struct.unpack_from("<7f3i", data, at + 40 * k)
                 add(names.get(model, ""), interior & 0xFF, x, y, z, qz, qw)
 
-os.makedirs(OUT, exist_ok=True)
 with open(os.path.join(OUT, "minigames.lua"), "w") as f:
-    f.write("-- Seeded by tools/seed/seed_minigames.py from the map IPLs and gta3.img/gta_int.img. Edit freely: this file is ours now.\n")
+    f.write("-- Seeded by tools/seed/seed_minigames.py from the map IPLs and gta3.img/gta_int.img. For tools/convert/to_maps.lua.\n")
     f.write("-- Minigame objects (vanilla attaches a script brain to each): kind, model, interior, position, heading.\n")
     f.write("MinigameSpots = {\n")
     for kind, model, interior, x, y, z, h in sorted(spots):
@@ -98,3 +100,4 @@ counts = {}
 for s in spots:
     counts[s[0]] = counts.get(s[0], 0) + 1
 print("minigames: %d %s" % (len(spots), counts))
+places.to_maps(OUT, "activities")

@@ -14,7 +14,7 @@ local isSpoiler = {}
 for _, id in ipairs(CarSpoilerIds) do isSpoiler[id] = true end
 
 local function loadStock()
-    local root = exports["vana-lib"]:parseGameFile(":vana-shops/data/shopping.dat", "sections")
+    local root = exports["vana-lib"]:parseGameFile("shopping.dat", "sections")
     if not root then return end
     local section = root.sections.prices and root.sections.prices.sections.carmods
     for _, words in ipairs(section and section.rows or {}) do

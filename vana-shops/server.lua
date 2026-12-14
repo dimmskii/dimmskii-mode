@@ -11,7 +11,7 @@ local open = {}     -- player -> shop name
 -- and "section shops" > one section per shop with its type and items. Parsed by vana-lib.
 local function loadShoppingDat()
     -- Missing, vana-lib says so (once) and the shops sell nothing.
-    local root = exports["vana-lib"]:parseGameFile(":vana-shops/data/shopping.dat", "sections")
+    local root = exports["vana-lib"]:parseGameFile("shopping.dat", "sections")
     if not root then return end
     for name, section in pairs(root.sections.prices and root.sections.prices.sections or {}) do
         for _, words in ipairs(section.rows) do

@@ -12,14 +12,17 @@
 Writes vana-radio/config/radio_data.lua: facts only (track IDs, durations, beat timings), no audio.
 The audio itself plays from each player's own install (playSFX "radio").
 
-usage: seed_radio.py <GTA San Andreas dir> <vana-radio/config dir>
+usage: seed_radio.py <GTA San Andreas dir>
 """
 import hashlib
 import os
 import struct
 import sys
 
-GTA, OUT = sys.argv[1], sys.argv[2]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import places  # noqa: E402
+
+GTA, OUT = places.source(__doc__), places.config("vana-radio")
 EXE_SHA256 = "a559aa772fd136379155efa71f00c47aad34bbfeae6196b0fe1047d0645cbd26"
 KEY = bytes([0xEA, 0x3A, 0xC4, 0xA1, 0x9A, 0xA8, 0x14, 0xF3, 0x48, 0xB0, 0xD7, 0x23, 0x9D, 0xE8, 0xFF, 0xF1])
 NONE = 1922  # the engine's "no track" (the track count)
@@ -122,7 +125,6 @@ def lua_pair(p):
     return "{ %d, %d }" % p if p else "nil"
 
 
-os.makedirs(OUT, exist_ok=True)
 with open(os.path.join(OUT, "radio_data.lua"), "w") as f:
     f.write("-- Origin: gta_sa.exe's radio tables and the audio streams' headers via tools/seed/seed_radio.py;\n")
     f.write("-- rerunning it overwrites edits. Facts only: track IDs (TrakLkup.dat order, 0-based), durations, beats.\n")

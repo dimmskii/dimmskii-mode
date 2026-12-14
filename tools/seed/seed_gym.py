@@ -2,17 +2,20 @@
 """Seeds vana-gym's equipment list from retail interior data.
 
 Reads (never executes) models/gta_int.img (binary IPL placements) and data/maps/**/*.ide (model
-names), and writes vana-gym/config/equipment.lua: every gym bike, treadmill, bench press and
-fight mat with its interior, position and heading. Ours afterwards: edit freely.
+names), and writes equipment.lua: every gym bike, treadmill, bench press and
+fight mat with its interior, position and heading. A table for tools/convert/to_maps.lua.
 
-usage: seed_gym.py <GTA San Andreas dir> <vana-gym/config dir>
+usage: seed_gym.py <GTA San Andreas dir> [folder for the table]
 """
 import math
 import os
 import struct
 import sys
 
-GTA, OUT = sys.argv[1], sys.argv[2]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import places  # noqa: E402
+
+GTA, OUT = places.source(__doc__), places.tables()
 KINDS = {"gym_bike": "bike", "gym_treadmill": "treadmill", "gym_bench1": "bench", "gym_mat1": "mat"}
 
 names = {}
@@ -53,12 +56,12 @@ with open(os.path.join(GTA, "models", "gta_int.img"), "rb") as img:
                 heading = -math.degrees(2 * math.atan2(qz, qw)) % 360
                 equipment.append((kind, interior & 0xFF, x, y, z, heading))
 
-os.makedirs(OUT, exist_ok=True)
 with open(os.path.join(OUT, "equipment.lua"), "w") as f:
-    f.write("-- Seeded by tools/seed/seed_gym.py from models/gta_int.img. Edit freely: this file is ours now.\n")
+    f.write("-- Seeded by tools/seed/seed_gym.py from models/gta_int.img. For tools/convert/to_maps.lua.\n")
     f.write("-- Gym equipment: kind (bike, treadmill, bench, mat), interior, position and the object's heading.\n")
     f.write("GymEquipment = {\n")
     for kind, interior, x, y, z, heading in sorted(equipment):
         f.write('    { kind = "%s", interior = %d, x = %.3f, y = %.3f, z = %.3f, heading = %.1f },\n' % (kind, interior, x, y, z, heading))
     f.write("}\n")
 print("gym equipment: %d (%s)" % (len(equipment), ", ".join("%s %d" % (k, sum(1 for e in equipment if e[0] == k)) for k in KINDS.values())))
+places.to_maps(OUT, "gym")

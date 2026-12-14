@@ -1,4 +1,4 @@
--- The retail population data in data/ (copied from the player's own GTA:SA install), parsed by vana-lib
+-- The retail population data (in vana-retaildata, copied from the player's own GTA:SA install), parsed by vana-lib
 -- (parseGameFile) and turned into what population.lua needs. A missing file is logged once (by
 -- vana-lib) and listed in PopData.missing; what it holds is then empty, and nothing spawns from it.
 PopData = {}
@@ -14,7 +14,7 @@ PopData.CITIES = { "los_santos", "san_fierro", "las_venturas" }
 
 PopData.missing = {}
 local function parse(path, kind, arg)
-    local out = exports["vana-lib"]:parseGameFile(":vana-population/" .. path, kind, arg)
+    local out = exports["vana-lib"]:parseGameFile(path, kind, arg)
     if out == nil then PopData.missing[#PopData.missing + 1] = path end
     return out
 end
@@ -38,14 +38,14 @@ end
 
 function PopData.load()
     -- Models
-    local pedFields, pedIds, pedCount = ide("data/peds.ide", "peds")
+    local pedFields, pedIds, pedCount = ide("peds.ide", "peds")
     PopData.peds, PopData.pedIds, PopData.pedCount = {}, pedIds, pedCount
     for id, f in pairs(pedFields) do
         -- radio1 / radio2: the favourite stations, 0-based (Playback FM = 0); MTA channels are one higher.
         PopData.peds[id] = { name = f[2], pedType = f[4], stat = f[5], race = raceOf(f[2]),
                              radio = { (tonumber(f[10]) or -1) + 1, (tonumber(f[11]) or -1) + 1 } }
     end
-    local vehFields, vehIds, vehCount = ide("data/vehicles.ide", "cars")
+    local vehFields, vehIds, vehCount = ide("vehicles.ide", "cars")
     PopData.vehicles, PopData.vehicleIds, PopData.vehicleCount = {}, vehIds, vehCount
     for id, f in pairs(vehFields) do
         PopData.vehicles[id] = { name = f[2], type = f[4], class = f[8] }
@@ -66,14 +66,14 @@ function PopData.load()
         for i, models in ipairs(out) do zeroBased[i - 1] = models end
         return zeroBased, #out, unknown
     end
-    PopData.pedGroups, PopData.pedGroupCount, PopData.unknownPeds = groups("data/pedgrp.dat", pedIds)
-    PopData.carGroups, PopData.carGroupCount, PopData.unknownCars = groups("data/cargrp.dat", vehIds)
+    PopData.pedGroups, PopData.pedGroupCount, PopData.unknownPeds = groups("pedgrp.dat", pedIds)
+    PopData.carGroups, PopData.carGroupCount, PopData.unknownCars = groups("cargrp.dat", vehIds)
 
     -- popcycle.dat: [zone type][1 weekday | 2 weekend][1..12 two-hour slot]
     PopData.popcycle = {}
     local names = {}
     for i, name in ipairs(PopData.ZONE_TYPES) do names[i] = name:upper() end
-    local sections = parse("data/popcycle.dat", "popcycle", names) or {}
+    local sections = parse("popcycle.dat", "popcycle", names) or {}
     for _, name in ipairs(PopData.ZONE_TYPES) do
         local rows = sections[name:upper()]
         if rows then
@@ -90,7 +90,7 @@ function PopData.load()
 
     -- pedstats.dat: personality per stat type (peds.ide names one per model).
     PopData.pedStats = {}
-    for _, f in ipairs(parse("data/pedstats.dat", "rows") or {}) do
+    for _, f in ipairs(parse("pedstats.dat", "rows") or {}) do
         if #f >= 11 then
             PopData.pedStats[f[1]] = {
                 fleeDistance = tonumber(f[2]), headingChangeRate = tonumber(f[3]), fear = tonumber(f[4]),
@@ -111,6 +111,6 @@ function PopData.load()
         table.sort(out, function(a, b) return a.area < b.area end)
         return out
     end
-    PopData.zones = zones("data/info.zon")
-    PopData.regions = zones("data/map.zon")
+    PopData.zones = zones("info.zon")
+    PopData.regions = zones("map.zon")
 end

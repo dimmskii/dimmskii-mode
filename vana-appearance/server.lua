@@ -33,17 +33,9 @@ addEventHandler("vana-appearance:set", resourceRoot, function(look)
     if look then setElementData(client, "vana:appearance", look) else removeElementData(client, "vana:appearance") end
 end)
 
--- A client is ready: the faces that aren't in the resource's files, and the look it had.
+-- A client is ready: the look it had.
 addEvent("vana-appearance:hello", true)
 addEventHandler("vana-appearance:hello", resourceRoot, function()
-    for _, f in ipairs(C.faces) do
-        if f.sent and fileExists(f.file) then
-            local file = fileOpen(f.file, true)
-            local data = fileRead(file, fileGetSize(file))
-            fileClose(file)
-            triggerLatentClientEvent(client, "vana-appearance:face", 500000, false, resourceRoot, f.id, data)
-        end
-    end
     local look = kept[getPlayerSerial(client)]
     if look then setElementData(client, "vana:appearance", look) end
 end)
@@ -67,11 +59,11 @@ addCommandHandler("appearancetest", function(source)
         need("mods/facial/" .. b.id .. ".png")
         if b.model then need("mods/cuts/" .. b.model .. ".dff") end
     end
-    for _, f in ipairs(C.faces) do if not f.sent then need(f.file) end end
+    for _, f in ipairs(C.faces) do if not f.retail then need(f.file) end end
     need("mods/body/player_torso.txd")
     local d = clean({ face = "nobody", skin = 5, cut = "mohawk", beard = "none", beardColour = "pink" })
     local looks = d.face == C.default.face and d.skin == "own" and d.cut == "mohawk" and d.beard == "none" and d.beardColour == "pink"
     outputServerLog(("[appearancetest] %d cuts, %d faces, %d beards, files missing: %s; looks checked: %s; CJ's own face here: %s"):format(#C.cuts, #C.faces, #C.beards,
-        #missing == 0 and "none" or table.concat(missing, ", "), tostring(looks), tostring(fileExists("local/face_cj.png"))))
+        #missing == 0 and "none" or table.concat(missing, ", "), tostring(looks), tostring(exports["vana-lib"]:gameFileExists("face_cj.png"))))
     outputServerLog("[appearancetest] " .. (#missing == 0 and looks and "PASS" or "FAIL"))
 end)

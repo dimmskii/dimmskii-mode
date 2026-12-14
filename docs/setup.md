@@ -46,29 +46,40 @@ discarded): commit or copy away your own work, then `git rm -r --cached -q . && 
 
 ## 3. Game files you must copy
 
-Rockstar's data files are not in this repository and must never be committed (see `.gitignore`).
-Copy them from your own retail GTA:SA install (PC v1.0) with one command (Python 3, Windows or
-Linux; names are matched whatever their case, and it says what it didn't find):
+Rockstar's files are not in this repository and must never be committed. They all go in one place,
+**`[vana]/vana-retaildata/data/`** (git ignores everything in it but its own note). One command copies
+them from your own retail GTA:SA install (PC v1.0; Python 3, Windows or Linux; names are matched
+whatever their case, and it says what it didn't find):
 
 ```sh
 python3 tools/setup_gamefiles.py "/path/to/GTA San Andreas"
 py tools\setup_gamefiles.py "C:\Program Files (x86)\Rockstar Games\GTA San Andreas"   # Windows
 ```
 
-| From your GTA:SA folder | To | Used by |
+**Updating from an older copy:** the files used to be spread over vana-gametextures, vana-map,
+vana-activities, vana-text, vana-shops, vana-population and others. The same command with no folder
+moves them (with a folder it does that first). Then name `vana-retaildata` in `mtaserver.conf` instead of
+`vana-gametextures`. Another machine needs no GTA:SA either: copy `vana-retaildata/data/` over.
+
+```sh
+py tools\setup_gamefiles.py
+```
+
+| From your GTA:SA folder | In `vana-retaildata/data/` | Without it |
 | --- | --- | --- |
-| `models/hud.txd`, `models/txd/LD_BEAT.txd`, the 144 radar tiles in `models/gta3.img` (`radar00`–`radar143.txd`) | `[vana]/vana-gametextures/data/` (`radar/` for the tiles) | Sent to players: the map's imagery and icons, the icons in the garage markers, the dance and lowrider beat display |
-| `text/american.gxt` | `[vana]/vana-text/data/` | All game text (item names, mission titles, objectives, help), for every resource |
-| `data/shopping.dat` | `[vana]/vana-shops/data/` | Shop prices and stock |
-| `data/popcycle.dat`, `pedgrp.dat`, `cargrp.dat`, `peds.ide`, `vehicles.ide`, `pedstats.dat`, `ped.dat`, `info.zon`, `map.zon` | `[vana]/vana-population/data/` | Who spawns where (see population.md) |
+| `models/hud.txd` | the same name | no map and radar icons (plain squares), none in the garage markers |
+| the 144 radar tiles in `models/gta3.img` | `radar/radar00.txd` … `radar143.txd` | no map imagery, tile by tile |
+| `models/txd/LD_BEAT.txd` | the same name | plain arrows on the dance floor and at the lowrider contest |
+| `text/american.gxt` | the same name | no game text (item names, mission titles, objectives): internal names |
+| `data/shopping.dat` | the same name | shops and mod garages sell nothing |
+| `data/popcycle.dat`, `pedgrp.dat`, `cargrp.dat`, `peds.ide`, `vehicles.ide`, `pedstats.dat`, `ped.dat`, `info.zon`, `map.zon` | the same names | nobody spawns: no traffic, pedestrians or parked cars ([population.md](population.md)) |
+| (none: made from CJ's own face, [appearance.md](appearance.md)) | `face_cj.png` | CJ's own face isn't offered |
 
-Any of them missing, the server still runs: what it holds goes without, and the log says what once
-(no game text: internal names; no `shopping.dat`: shops sell nothing; no textures: no map imagery).
-vana-gametextures needs all of its files: without one it doesn't load at all (MTA refuses a resource
-with a missing file), and only what draws them goes without.
-
-**From an older copy:** `hud.txd` and `radar/` used to be in `vana-map/data/`, `LD_BEAT.txd` in
-`vana-activities/data/`. Move them to `vana-gametextures/data/`, or run the command again.
+Each missing file costs only what its row says, never the others, and the server runs anyway: its
+meta lists the files players get by pattern (`data/*.txd`), and MTA doesn't mind a pattern with
+nothing to match. The `.txd` and `.png` files are sent to players; the rest is read by the server.
+Everything goes through vana-lib (`parseGameFile`, `loadGameTxd`: [libraries.md](libraries.md)), which
+needs its ACL request allowed (step 5): until then the log calls every file missing.
 
 A resource missing what it can't work without goes **dormant**: it keeps running, does nothing, says
 why once (`[vana-core] vana-traffic is dormant: needs vana-paths (no path graph)`), and comes back
@@ -84,19 +95,17 @@ body vanish: its settings `autoCleanMinutes` (0: off) and `autoCleanRange` (`/va
 
 The path graph (roads, footpaths, traffic lights) ships converted, as map data in
 `[data]/[paths]` ([paths-and-lights.md](paths-and-lights.md)); nothing to copy. Only to convert it
-again (`tools/convert/paths_to_maps.lua`) copy `data/Paths/NODES0.DAT` … `NODES63.DAT` into
-`[vana]/vana-paths/data/` (`tools/setup_gamefiles.py ... --converters` copies these, the tracks and
-`carrec.img` too). `pathstest` (step 6) checks the graph; it must print `PASS`.
+again (`tools/convert/paths_to_maps.lua`) run the command above with `--converters`: it also copies the
+converters' inputs (`data/Paths/NODES0.DAT` … `NODES63.DAT`, `tracks*.dat`, `carrec.img`) into
+`vana-retaildata/data/Paths/`, where they read them. `pathstest` (step 6) checks the graph; it must print `PASS`.
 
 The railway tracks ship converted the same way, as map data in `[data]/vana-data-trains`
-([trains.md](trains.md)); nothing to copy. Only to convert them again
-(`tools/convert/tracks_to_maps.lua`) copy `data/Paths/tracks.dat`, `tracks2.dat`, `tracks3.dat` and
-`tracks4.dat` into `[vana]/vana-trains/data/`. Their crossings and platform spots come from our own
+([trains.md](trains.md)); nothing to copy (to convert them again: `tools/convert/tracks_to_maps.lua`,
+after `--converters`). Their crossings and platform spots come from our own
 map data (`tools/convert/track_places.lua`).
 
-Vanilla's flight recordings ship converted too, in `[data]/vana-data-air` ([air.md](air.md)); only to
-convert them again (`tools/convert/flights_to_maps.lua`) copy `data/Paths/carrec.img` into
-`[vana]/vana-air/data/`.
+Vanilla's flight recordings ship converted too, in `[data]/vana-data-air` ([air.md](air.md);
+`tools/convert/flights_to_maps.lua`, the same way).
 
 ## 4. mtaserver.conf
 
@@ -107,7 +116,7 @@ all: vana-lib reads their files; they only have to be in `resources/`.
 
 ```xml
 <resource src="vana-lib" startup="1" protected="0" />
-<resource src="vana-gametextures" startup="1" protected="0" />
+<resource src="vana-retaildata" startup="1" protected="0" />
 <resource src="vana-core" startup="1" protected="0" />
 <resource src="vana-text" startup="1" protected="0" />
 <resource src="vana-controls" startup="1" protected="0" />
@@ -135,6 +144,7 @@ all: vana-lib reads their files; they only have to be in `resources/`.
 <resource src="vana-wildlife" startup="1" protected="0" />
 <resource src="vana-encounters" startup="1" protected="0" />
 <resource src="vana-scenes" startup="1" protected="0" />
+<resource src="vana-appearance" startup="1" protected="0" />
 <resource src="vana-player" startup="1" protected="0" />
 ```
 
@@ -268,37 +278,41 @@ isn't needed for setup: it's reading material for porting more of vanilla.
 Placement data (car generators, entrances, shop points, vendors, gym equipment, minigame spots,
 burglary doors) lives in the `[data]/vana-data-*` map resources and is edited in the Map Editor. Its
 seed scripts (`seed_cargens`, `seed_interiors`, `seed_vendors`, `seed_gym`, `seed_minigames`,
-`seed_burglary`) still work, through `tools/convert/to_maps.lua`: see [editor.md](editor.md).
+`seed_burglary`, `seed_scenes`, `seed_wildlife`) write Lua tables in a temporary folder and print the
+`tools/convert/to_maps.lua` command that puts them in the maps: see [editor.md](editor.md).
+
+The others write straight into the config they're for. All of them know where that is
+(`tools/seed/places.py`) and only need the game's folder:
 
 The popcycle group table (`vana-population/config/groups.lua`) comes from the US 1.0 `gta_sa.exe`:
 
 ```sh
-python3 tools/seed/seed_population.py "/path/to/GTA San Andreas" "vana-population/config"
+python3 tools/seed/seed_population.py "/path/to/GTA San Andreas"
 ```
 
 The radio's track data (`vana-radio/config/radio_data.lua`: track IDs, durations, beats; see
 [radio.md](radio.md)) comes from the US 1.0 `gta_sa.exe` and `audio/`:
 
 ```sh
-python3 tools/seed/seed_radio.py "/path/to/GTA San Andreas" "vana-radio/config"
+python3 tools/seed/seed_radio.py "/path/to/GTA San Andreas"
 ```
 
 The mod garages' part IDs and colour palette (`vana-shops/config/carmods_data.lua`; see
 [shops.md](shops.md)) come from `veh_mods.ide` and `carcols.dat`:
 
 ```sh
-python3 tools/seed/seed_carmods.py "/path/to/GTA San Andreas" "vana-shops/config"
+python3 tools/seed/seed_carmods.py "/path/to/GTA San Andreas"
 ```
 
 Each model's spoilers (`vana-shops/config/spoilers_data.lua`) come from the San Andreas Online branch's source:
 
 ```sh
-python3 tools/seed/seed_spoilers.py "/path/to/san-andreas-online/Server/mods/deathmatch/logic/CVehicleUpgrades.cpp" "vana-shops/config"
+python3 tools/seed/seed_spoilers.py "/path/to/san-andreas-online/Server/mods/deathmatch/logic/CVehicleUpgrades.cpp"
 ```
 
 Which paint colours each model shows (`vana-shops/config/paint_data.lua`) comes from the models; without
 the GTA folder, only vana-cars' are read:
 
 ```sh
-python3 tools/seed/seed_paint.py . "/path/to/GTA San Andreas"
+python3 tools/seed/seed_paint.py "/path/to/GTA San Andreas"
 ```

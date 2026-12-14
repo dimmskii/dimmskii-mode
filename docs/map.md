@@ -49,8 +49,8 @@ commands": disabled with `toggleControl`, they reach script command handlers ins
 player binds to them (F11, the numpad) opens and drives ours. `radar_opacity_*` aren't: ours is opaque.
 
 - **Imagery:** GTA's 144 radar tiles (`radar00`–`radar143`, 500 m squares, `radar00` the north-west
-  corner) and the blip sprites from `hud.txd`, both in vana-gametextures (copied at setup:
-  `tools/setup_gamefiles.py`), read with vana-lib's `loadGameTxd`. Without vana-gametextures the map
+  corner) and the blip sprites from `hud.txd`, both in vana-retaildata (copied at setup:
+  `tools/setup_gamefiles.py`), read with vana-lib's `loadGameTxd`. Without them the map
   still works, with no imagery or vanilla icons. Full screen, opaque.
 - **On it:** every blip in your dimension and interior (all of them, short-range or not: filters will
   come from the legend), at a smaller size than MTA's; radar areas; you (the radar's arrow, turned your

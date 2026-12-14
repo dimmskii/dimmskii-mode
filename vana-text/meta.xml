@@ -1,5 +1,6 @@
 <meta>
     <info author="ProjectVana" name="Vana text" description="The game's text (american.gxt), for every resource" version="1.1.0" type="script" />
+    <include resource="vana-lib" />
     <include resource="vana-core" />
     <script src="gxt.lua" type="server" />
     <script src="server.lua" type="server" />

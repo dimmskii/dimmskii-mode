@@ -1,6 +1,7 @@
 <meta>
     <info author="ProjectVana" name="Vana appearance" description="Players' faces, skin colours, haircuts and facial hair (an in-game test so far)" version="0.1.0" type="script" />
     <include resource="vana-controls" />
+    <include resource="vana-lib" />
     <script src="config/appearance.lua" type="shared" />
     <script src="server.lua" type="server" />
     <script src="client.lua" type="client" />

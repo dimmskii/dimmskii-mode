@@ -40,12 +40,12 @@ local TRACK = { x = 265, y = 390, width = 355, arrow = 32, ring = 64, future = 4
 local FLASH = { perfect = { 255, 25 }, good = { 190, 80 }, other = { 90, 100 } }
 local FLASH_FADE_MS = 270 -- vanilla fades per frame; this is its fade at the game's 30 fps
 
-local sprites -- LD_BEAT's textures (vana-gametextures, copied at setup); nil until they load: plain arrows
+local sprites -- LD_BEAT's textures (vana-retaildata, copied at setup); nil until they load, false: plain arrows
 
 local function textures()
-    if not sprites then
+    if sprites == nil then
         local loaded = exports["vana-lib"]:loadGameTxd("LD_BEAT.txd")
-        sprites = loaded and loaded.cring and loaded or nil
+        if loaded ~= nil then sprites = loaded and loaded.cring and loaded or false end
     end
     return sprites or false
 end

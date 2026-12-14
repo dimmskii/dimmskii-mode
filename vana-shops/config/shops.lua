@@ -9,7 +9,7 @@ ShopConfig = {
     -- Eating: "calories N" restores N health and adds fat (fatPerCalorie per point); "health N"
     -- restores N health only.
     fatPerCalorie = 2,
-    -- Fallback names for food items (menus use vanilla GXT names from data/american.gxt when present).
+    -- Fallback names for food items (menus use vanilla GXT names from american.gxt when present).
     foodNames = {
         clucklow = "Cluckin' Little Meal", cluckmed = "Cluckin' Big Meal", cluckhigh = "Cluckin' Huge Meal", cluck_healthy = "Salad Meal",
         pizzalow = "Buster", pizzamed = "Double D-Luxe", pizzahigh = "Full Rack", pizza_healthy = "Salad Meal",

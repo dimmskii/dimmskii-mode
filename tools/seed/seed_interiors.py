@@ -5,20 +5,23 @@ Reads (never executes):
   - data/maps/**/*.ipl: the "enex" sections (entry/exit markers, 376 lines)
   - data/maps/**/*.ide + models/gta_int.img: interior object placements, to find shop counters
 
-Writes, ours afterwards (edit freely):
-  - vana-interiors/config/entrances.lua
-  - vana-shops/config/points.lua: where a customer stands to shop, per shop interior. Found from a
+Writes tables for tools/convert/to_maps.lua:
+  - entrances.lua
+  - points.lua: where a customer stands to shop, per shop interior. Found from a
     counter/till object near the shop's inside door; otherwise a few metres inside the door. Refine
     in game with /shoppoint.
 
-usage: seed_interiors.py <GTA San Andreas dir> <vana-interiors/config> <vana-shops/config>
+usage: seed_interiors.py <GTA San Andreas dir> [folder for the tables]
 """
 import math
 import os
 import struct
 import sys
 
-GTA, OUT_INTERIORS, OUT_SHOPS = sys.argv[1], sys.argv[2], sys.argv[3]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import places  # noqa: E402
+
+GTA, OUT = places.source(__doc__), places.tables()
 MAPS = os.path.join(GTA, "data", "maps")
 
 # --- enex ------------------------------------------------------------------------------------------
@@ -123,9 +126,8 @@ for kind, shop_names in SHOPS.items():
             px, py, pz, how = door["ex"] + ix * 4, door["ey"] + iy * 4, door["ez"], "4 m inside the door (no counter found)"
         points.append((name, kind, door["interior"], px, py, pz, how))
 
-os.makedirs(OUT_INTERIORS, exist_ok=True)
-with open(os.path.join(OUT_INTERIORS, "entrances.lua"), "w") as f:
-    f.write("-- Seeded by tools/seed/seed_interiors.py from the map IPLs' enex sections. Edit freely: this file is ours now.\n")
+with open(os.path.join(OUT, "entrances.lua"), "w") as f:
+    f.write("-- Seeded by tools/seed/seed_interiors.py from the map IPLs' enex sections. For tools/convert/to_maps.lua.\n")
     f.write("-- Each entry is one marker: stepping into it takes you to a same-named entry in another area, placed at\n")
     f.write("-- that entry's exit point (ex, ey, ez, heading). interior: the area the marker is in. open/close: hours.\n")
     f.write("-- size: the IPL's full trigger widths. Set enabled = false to close an entrance.\n")
@@ -138,9 +140,8 @@ with open(os.path.join(OUT_INTERIORS, "entrances.lua"), "w") as f:
                 % (e["name"], e["x"], e["y"], e["z"], e["sx"], e["sy"], e["ex"], e["ey"], e["ez"], e["heading"], e["interior"], e["flags"], e["open"], e["close"]))
     f.write("}\n")
 
-os.makedirs(OUT_SHOPS, exist_ok=True)
-with open(os.path.join(OUT_SHOPS, "points.lua"), "w") as f:
-    f.write("-- Seeded by tools/seed/seed_interiors.py. Edit freely: this file is ours now.\n")
+with open(os.path.join(OUT, "points.lua"), "w") as f:
+    f.write("-- Seeded by tools/seed/seed_interiors.py. For tools/convert/to_maps.lua.\n")
     f.write("-- Where a customer stands to shop, per shop interior (enex name). Found from a counter object where the\n")
     f.write("-- interior has one, else a few metres inside the door. Refine in game with /shoppoint <name>.\n")
     f.write("ShopPoints = {\n")
@@ -151,3 +152,4 @@ with open(os.path.join(OUT_SHOPS, "points.lua"), "w") as f:
 
 found = sum(1 for p in points if p[6].startswith("counter"))
 print("entrances %d (%d names); shop points %d (%d from counters)" % (len(entrances), len({e['name'] for e in entrances}), len(points), found))
+places.to_maps(OUT, "entrances", "shops")

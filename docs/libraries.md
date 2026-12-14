@@ -40,7 +40,7 @@ their exports, never from their own timers or handlers.
 | `vana-controls` | Actions, prompts, menus, the status line ([controls.md](controls.md)) | `getActions` (yours, collected), `addPrompt` + `onVanaPromptUse`, `createMenu` + its events, `status(player, text)` |
 | `vana-map` | Map points ([map.md](map.md)) | element data `vana:map:<id>` on your resource root |
 | `vana-trains` | Level crossings ([trains.md](trains.md)) | `getCrossingIndex(kind)`, `getClosedCrossings()` (vana-traffic and vana-peds; optional) |
-| `vana-gametextures` | The game's own textures players need (no scripts) | read through vana-lib's `loadGameTxd` |
+| `vana-retaildata` | The files from your GTA:SA install, all of them (no scripts; [setup.md](setup.md), step 3) | read through vana-lib's `parseGameFile` and `loadGameTxd` |
 
 ### `vana-lib`
 
@@ -55,10 +55,10 @@ The modules in `vana-lib/lib/` are its own scripts (and the offline tools', whic
 | `spotAt(dataResource, id [, extras])`, `spotSet(dataResource, set)` | both | A config's `At(id)` / `Spots(set)` over that data resource's spots. A missing spot is logged and comes back empty |
 | `mapFileElements(dataResource)` | server | A data resource's `.map` elements as their attributes (strings, as written) |
 | `recordFromAttributes(schema, attrs)`, `recordToAttributes(schema, rec)` | server | One element's attributes to a record and back |
-| `parseGameFile(path, kind [, arg])` | server | A game file (`":vana-population/data/peds.ide"`) parsed: `"ide"` (arg: sections), `"rows"`, `"popcycle"` (arg: section names), `"zones"`, `"sections"` (shopping.dat), `"text"`. nil and why when missing, said once in the log |
+| `parseGameFile(name, kind [, arg])` | server | One of vana-retaildata's files (`"peds.ide"`) parsed: `"ide"` (arg: sections), `"rows"`, `"popcycle"` (arg: section names), `"zones"`, `"sections"` (shopping.dat), `"text"`. nil and why when missing, said once in the log |
 | `indexIdeRows(rows)` | server | `.ide` rows by id, ids by lowercase name, count |
 | `loadTxd(path)` | client | A `.txd` any resource serves (`":vana-vehicles/mods/gasoline/gasoline.txd"`) as dx textures, `{ [lowercase name] = texture }`; freed when the resource asking stops |
-| `loadGameTxd(file)` | client | The same for one of vana-gametextures' (`"hud.txd"`, `"LD_BEAT.txd"`, `"radar/radar00.txd"`); nil while it isn't running here: ask again later |
+| `loadGameTxd(file)` | client | The same for one of vana-retaildata's (`"hud.txd"`, `"LD_BEAT.txd"`, `"radar/radar00.txd"`); nil while that isn't running here (ask again later), false when it doesn't have the file (go without) |
 
 Reading other resources' files takes `general.ModifyOtherObjects`, which only vana-lib asks for.
 Until its ACL request is allowed it reads nothing and says so once (and vana-core says how to allow

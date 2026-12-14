@@ -3,21 +3,24 @@
 
 Reads (never executes) the text IPLs' enex sections, the models in models/gta3.img (their "enex" 2DFX
 effects: most house doors live there, not in the IPLs) and the IPL placements of those models, and
-writes vana-activities/config/burglary_houses.lua:
+writes burglary_houses.lua:
 
 - BurglaryHouses: each furnished house interior the doors lead to (its hub entry: interior, trigger
   position and where you arrive inside).
 - BurglaryDoors: every door with the burglary-access flag (0x1000), with the house it leads to and
-  where you come back out. Ours afterwards: edit freely.
+  where you come back out. A table for tools/convert/to_maps.lua.
 
-usage: seed_burglary.py <GTA San Andreas dir> <vana-activities/config dir>
+usage: seed_burglary.py <GTA San Andreas dir> [folder for the table]
 """
 import math
 import os
 import struct
 import sys
 
-GTA, OUT = sys.argv[1], sys.argv[2]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import places  # noqa: E402
+
+GTA, OUT = places.source(__doc__), places.tables()
 BURGLARY = 0x1000
 
 
@@ -125,9 +128,8 @@ known = [d for d in doors if d[0] in hubs]
 dropped = sorted({d[0] for d in doors if d[0] not in hubs})
 used = sorted({d[0] for d in known})
 
-os.makedirs(OUT, exist_ok=True)
 with open(os.path.join(OUT, "burglary_houses.lua"), "w") as out:
-    out.write("-- Seeded by tools/seed/seed_burglary.py from the map IPLs and gta3.img. Edit freely: this file is ours now.\n")
+    out.write("-- Seeded by tools/seed/seed_burglary.py from the map IPLs and gta3.img. For tools/convert/to_maps.lua.\n")
     out.write("-- Houses: the furnished interiors burglary doors lead to (hub: interior, trigger x/y/z, arrival ex/ey/ez).\n")
     out.write("BurglaryHouses = {\n")
     for name in used:
@@ -144,3 +146,4 @@ with open(os.path.join(OUT, "burglary_houses.lua"), "w") as out:
     out.write("}\n")
 print("burglary: %d houses, %d doors (%d dropped: no interior named %s)"
       % (len(used), len(known), len(doors) - len(known), ", ".join(dropped)))
+places.to_maps(OUT, "activities")

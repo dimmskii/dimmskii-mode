@@ -26,5 +26,8 @@
 # Mod assets we use (not Rockstar's): committed, credited in docs/credits.md
 !vana-*/mods/**
 
-# Pictures made from Rockstar's own (CJ's face): kept on the server, sent by it
-vana-appearance/local/
+# The retail files' folder: nothing in it but its own note
+vana-retaildata/data/*
+!vana-retaildata/data/_COPY_RETAIL_FILES_HERE.md
+
+__pycache__/

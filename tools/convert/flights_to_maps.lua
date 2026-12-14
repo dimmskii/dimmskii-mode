@@ -7,7 +7,7 @@ dofile("vana-lib/lib/sa_reader.lua")
 dofile("vana-lib/lib/map_data.lua")
 dofile("vana-air/air_data.lua")
 
-local from = arg[1] or "vana-air/data"
+local from = arg[1] or "vana-retaildata/data/Paths"
 local OUT = "[data]/" .. AirData.resource
 local RECORDINGS = { 41, 42, 43, 44, 46, 48, 49 }
 -- Where each lands or takes off from: the nearest airport.

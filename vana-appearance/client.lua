@@ -6,13 +6,26 @@
 local C = AppearanceConfig
 local HAIR_SLOT, SUIT_SLOT, HEAD = 1, 17, "va_head"
 local dressed = {}   -- ped -> { sign, shaders = { ... }, hair = { texture, model } before ours }
-local textures = {}  -- path (or a sent face's id) -> texture
+local textures = {}  -- path -> texture (false: there's none)
 local files = {}     -- TXDs and DFFs in use: the game reads them from here
 local ready          -- our models and body are in the game
 local showSkin = false
 
 local function texture(path)
     if not textures[path] then textures[path] = dxCreateTexture(path) or nil end
+    return textures[path]
+end
+
+-- A face's picture: one of ours, or one from vana-retaildata; nil while that isn't running here,
+-- false when it doesn't have it.
+local function faceTexture(face)
+    if not face.retail then return texture(face.file) or false end
+    local path = ":vana-retaildata/data/" .. face.file
+    if textures[path] == nil then
+        local res = getResourceFromName("vana-retaildata")
+        if not res or getResourceState(res) ~= "running" then return nil end
+        textures[path] = fileExists(path) and dxCreateTexture(path) or false
+    end
     return textures[path]
 end
 
@@ -119,8 +132,8 @@ local function dress(ped, look, sign)
         end
     end
 
-    local facePicture = face.sent and textures[face.id] or not face.sent and texture(face.file)
-    if not facePicture then return end -- CJ's own hasn't come yet: again when it does
+    local facePicture = faceTexture(face)
+    if not facePicture then return end -- CJ's own isn't here (yet): again when it is
     local head = shade("head.fx", "cj_ped_head")
     if not head then return end
     dxSetShaderValue(head, "gFace", facePicture)
@@ -157,7 +170,7 @@ local function check(ped)
     local function signNow()
         local suit, piece = getPedClothes(ped, SUIT_SLOT)
         return toJSON({ look or false, look and model or false, look and suit or false, look and piece or false, showSkin,
-            face and face.sent and textures[face.id] ~= nil or false })
+            face and faceTexture(face) and true or false })
     end
     local sign = signNow()
     if dressed[ped] and dressed[ped].sign == sign then return end
@@ -179,9 +192,6 @@ end, 200, 0)
 addEventHandler("onClientElementStreamOut", root, function() if dressed[source] then undress(source) end end)
 addEventHandler("onClientElementDestroy", root, function() if dressed[source] then undress(source) end end)
 
-addEvent("vana-appearance:face", true)
-addEventHandler("vana-appearance:face", resourceRoot, function(id, data) textures[id] = dxCreateTexture(data) or nil end)
-
 addEventHandler("onClientResourceStart", resourceRoot, function() triggerServerEvent("vana-appearance:hello", resourceRoot) end)
 
 -- The test menu (/appearance): every choice changes in place and shows at once.
@@ -193,7 +203,7 @@ local SHIRTS = { none = { "player_torso", "torso" }, vest = { "vest", "vest" }, 
 local function choicesOf(list, first)
     local out = { first }
     for _, e in ipairs(C[list]) do
-        if not e.sent or textures[e.id] then out[#out + 1] = { e.name, e.id } end
+        if not e.retail or faceTexture(e) then out[#out + 1] = { e.name, e.id } end
     end
     return out
 end

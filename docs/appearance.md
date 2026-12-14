@@ -2,8 +2,7 @@
 
 Every player is CJ with a face, a skin colour, a haircut and facial hair of their own, over any clothes.
 **An in-game test so far** (2026-12-13): admins change theirs with `/appearance`
-(`command.appearance`); it isn't saved or sold yet, and the resource isn't in `mtaserver.conf`
-(`start vana-appearance` at the console). What comes next: [todo.md](todo.md).
+(`command.appearance`); it isn't saved or sold yet, and is in `mtaserver.conf` with the rest. What comes next: [todo.md](todo.md).
 
 A look is element data `vana:appearance` on the player: `{ face, skin, cut, cutColour, beard,
 beardColour }`, ids from `config/appearance.lua`, checked by the server, drawn by every client.
@@ -29,6 +28,6 @@ beardColour }`, ids from `config/appearance.lua`, checked by the server, drawn b
   and some shirts and jackets have CJ's dark neck painted in (seen in game 2026-12-13, left for now).
   Hats don't trim our haircuts.
 - **Files:** `mods/` (credits.md). CJ's own face comes from the game's picture, so it's not in the
-  repository: the server sends `local/face_cj.png` if it has it; without it there's only the
-  other face. All are made by `assets.py` and `assets2.py` in `~/ProjectVana/notes/appearance` on the dev machine.
+  repository: it's `face_cj.png` in vana-retaildata; without it that face isn't
+  offered. All are made by `assets.py` and `assets2.py` in `~/ProjectVana/notes/appearance` on the dev machine.
 - `appearancetest` (console): the files are there and looks are checked.

@@ -1,6 +1,7 @@
 -- vana-lib's server exports (docs/libraries.md): map data and the game's data files, read here for
 -- every resource. Reading another resource's files takes general.ModifyOtherObjects, which only
--- vana-lib asks for (meta.xml). Callers name the files: their own data resources and data/ folders.
+-- vana-lib asks for (meta.xml). Callers name the data resource, or the
+-- retail file.
 
 local function caller()
     return sourceResource and getResourceName(sourceResource) or "vana-lib"
@@ -29,7 +30,11 @@ function recordToAttributes(schema, record) return MapData.toAttributes(schema, 
 
 -- The game's data files -------------------------------------------------------------------------
 
--- A game file (a path like ":vana-population/data/peds.ide") parsed as `kind`:
+-- The game's own files are all in vana-retaildata/data (copied at setup: docs/setup.md), so a name is
+-- enough: "peds.ide".
+local RETAIL = ":vana-retaildata/data/"
+
+-- A retail file parsed as `kind`:
 --   "ide"       SAIde.parse(text, arg = wanted sections)       "rows"     SADat.rows(text)
 --   "popcycle"  SADat.popcycle(text, arg = section names)        "zones"    SADat.zones(text)
 --   "sections"  SADat.sections(text) (shopping.dat)              "text"     the file as a string
@@ -44,21 +49,21 @@ local PARSERS = {
     text = function(text) return text end,
 }
 
-function parseGameFile(path, kind, arg)
+function parseGameFile(name, kind, arg)
     local parse = PARSERS[kind]
-    if type(path) ~= "string" or not parse then return nil, "bad arguments" end
+    if type(name) ~= "string" or not parse then return nil, "bad arguments" end
     if not canReadOthers() then return nil, "not allowed" end
-    local text = SA.readFile(path)
+    local text = SA.readFile(RETAIL .. name)
     if not text then
-        if not reported[path] then
-            reported[path] = true
-            warn(("%s: %s is missing: copy it from your game (docs/setup.md, tools/setup_gamefiles.py)"):format(caller(), path))
+        if not reported[name] then
+            reported[name] = true
+            warn(("%s: vana-retaildata has no %s: run tools/setup_gamefiles.py (docs/setup.md, step 3)"):format(caller(), name))
         end
         return nil, "missing"
     end
     local ok, out = pcall(parse, text, arg)
     if not ok then
-        warn(("%s: %s didn't parse: %s"):format(caller(), path, tostring(out)))
+        warn(("%s: %s didn't parse: %s"):format(caller(), name, tostring(out)))
         return nil, "unreadable"
     end
     return out
@@ -70,6 +75,6 @@ function indexIdeRows(rows)
     return SAIde.index(rows)
 end
 
-function gameFileExists(path)
-    return type(path) == "string" and fileExists(path)
+function gameFileExists(name)
+    return type(name) == "string" and canReadOthers() and fileExists(RETAIL .. name)
 end

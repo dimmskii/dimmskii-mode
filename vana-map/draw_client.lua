@@ -1,5 +1,5 @@
 -- What the map (F11, mapview_client.lua) and the radar (radar_client.lua) draw: GTA's radar tiles and blip
--- sprites (vana-gametextures, copied at setup), our categories' own images, the player's preferences for them, and
+-- sprites (vana-retaildata, copied at setup), our categories' own images, the player's preferences for them, and
 -- the list of things on the map: vana-map's points (client.lua: no MTA blips of their own) and every MTA
 -- blip other scripts make.
 MapDraw = { WORLD = 6000, TILES = 12, TILE = 500 }
@@ -7,14 +7,14 @@ local tiles, sprites
 local loadTried = -math.huge
 local images, imageTried = {}, {} -- category -> texture; when it was last tried (owners start later)
 
--- The tiles and sprites, once vana-gametextures runs here (without it: no imagery, no vanilla icons;
--- asked again every few seconds).
+-- The tiles and sprites, once vana-retaildata runs here (asked again every few seconds until then).
+-- Each does without the others: no hud.txd, no icons; a tile it doesn't have, no imagery there.
 function MapDraw.load()
     if tiles or getTickCount() - loadTried < 5000 then return end
     loadTried = getTickCount()
     local hud = exports["vana-lib"]:loadGameTxd("hud.txd")
-    if not hud then return end
-    tiles, sprites = {}, hud
+    if hud == nil then return end
+    tiles, sprites = {}, hud or {}
     for i = 0, MapDraw.TILES * MapDraw.TILES - 1 do
         local name = ("radar%02d"):format(i)
         local t = exports["vana-lib"]:loadGameTxd("radar/" .. name .. ".txd")
@@ -69,7 +69,7 @@ function MapDraw.items(dim, int)
         for _, p in pairs(Map.points) do
             local c = MapCategories[p.category]
             if c and not Map.hidden[p.category] and (p.interior or 0) == int then
-                -- Colour and size: a white square while its icon can't be had (vana-gametextures isn't running).
+                -- Colour and size: a white square while its icon can't be had (no hud.txd).
                 out[#out + 1] = { x = p.x, y = p.y, z = p.z, tex = MapDraw.categoryImage(p.category), order = 0, colour = 0xFFFFFFFF, size = 1,
                                   range = c.short and MapShortRange or nil, label = p.label or c.name }
             end

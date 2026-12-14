@@ -2,26 +2,33 @@
 -- resource's EDF (Map Editor definition), generated from its dataset schema (config/maps.lua).
 -- Checks the result: every table rebuilt from the written .map must equal the original.
 -- The placement configs it converted are gone (the .map files are canonical now); it's kept for
--- re-seeding: a seed writes the old-style Lua table into a folder, this turns it into the .map
--- (replacing every element of that dataset, hand edits included).
+-- re-seeding: a seed (tools/seed) writes the old-style Lua table into a folder and prints the command
+-- that turns it into the .map here, replacing the elements it seeds, hand edits included. What the
+-- folder has no file for stays as the map has it (the races came from main.scm once, like the parked
+-- cars in `keep`).
 -- usage (from the repo root): lua5.1 tools/convert/to_maps.lua --from <folder with the .lua files> [dataset ...]
 dofile("vana-lib/lib/map_data.lua")
 
 local DATASETS = {
-    restarts = { owner = "vana-player", configs = { "vana-player/config/restarts.lua" } },
-    cargens = { owner = "vana-parked", configs = { "vana-parked/config/cargens.lua" } },
-    entrances = { owner = "vana-interiors", configs = { "vana-interiors/config/entrances.lua" } },
-    shops = { owner = "vana-shops", configs = { "vana-shops/config/points.lua", "vana-shops/config/vendors.lua" }, notes = true },
-    gym = { owner = "vana-gym", configs = { "vana-gym/config/equipment.lua" } },
+    restarts = { owner = "vana-player", configs = { "restarts.lua" } },
+    cargens = { owner = "vana-parked", configs = { "cargens.lua" },
+        -- A seed only knows the IPLs' car generators: main.scm's and our own stay.
+        keep = function(seeded, map)
+            for _, c in ipairs(map.CarGenerators) do
+                if not (c.source or ""):find("%.ipl$") then table.insert(seeded.CarGenerators, c) end
+            end
+        end },
+    entrances = { owner = "vana-interiors", configs = { "entrances.lua" } },
+    shops = { owner = "vana-shops", configs = { "points.lua", "vendors.lua" }, notes = true },
+    gym = { owner = "vana-gym", configs = { "equipment.lua" } },
     encounters = { owner = "vana-encounters", configs = { "bigfoot.lua" } },
     wildlife = { owner = "vana-wildlife", configs = { "wildlife_spawners.lua" } },
     radio = { owner = "vana-radio", configs = {}, hand = true }, -- placed by hand: no seed to convert
     paths = { owner = "vana-paths", configs = {}, hand = true }, -- converted by tools/convert/paths_to_maps.lua (per area)
     trains = { owner = "vana-trains", configs = {}, hand = true }, -- converted by tools/convert/tracks_to_maps.lua
     air = { owner = "vana-air", configs = {}, hand = true }, -- flights converted by tools/convert/flights_to_maps.lua; airports, helis ours
-    scenes = { owner = "vana-scenes", configs = { "vana-scenes/config/scenes.lua" } }, -- seeded by tools/seed/seed_scenes.py
-    activities = { owner = "vana-activities", configs = { "vana-activities/config/minigames.lua",
-        "vana-activities/config/burglary_houses.lua", "vana-activities/config/races.lua" }, notes = true },
+    scenes = { owner = "vana-scenes", configs = { "scenes.lua" } }, -- seeded by tools/seed/seed_scenes.py
+    activities = { owner = "vana-activities", configs = { "minigames.lua", "burglary_houses.lua", "races.lua" }, notes = true },
 }
 local DATA_DIR = "[data]"
 
@@ -183,31 +190,54 @@ if arg[1] == "--edf" then
 end
 assert(from, "usage: lua5.1 tools/convert/to_maps.lua --from <folder> [dataset ...] | --edf")
 local owners, failed = {}, false
-for name, d in pairs(DATASETS) do
-    if (not next(wanted) or wanted[name]) and not d.hand then
-        dofile(d.owner .. "/config/maps.lua")
-        local dataset = MapDatasets[name]
-        local original = {}
-        for _, path in ipairs(d.configs) do
-            local file = from .. "/" .. path:match("[^/]+$")
+
+-- The tables a dataset's seed files hold (global name -> value), and how many files there were.
+local function seeded(d)
+    local tables, files = {}, 0
+    for _, config in ipairs(d.configs) do
+        local file = from .. "/" .. config
+        local there = io.open(file)
+        if there then
+            there:close()
+            files = files + 1
             local env = setmetatable({}, { __index = _G })
             setfenv(assert(loadfile(file)), env)()
             if d.notes then attachNotes(file, env) end
-            for k, v in pairs(env) do original[k] = v end
+            for k, v in pairs(env) do tables[k] = v end
         end
-        local records = dataset.toRecords(original)
-        local path = writeMap(dataset, records)
-        local rebuilt = dataset.fromRecords(readMap(dataset, path))
-        local count = 0
-        for _, list in pairs(records) do count = count + #list end
-        for global, value in pairs(rebuilt) do
-            local ok, why = same(original[global], value, global)
-            if not ok then failed = true print(("FAIL %s: %s"):format(name, why)) end
-        end
-        print(("%-10s %5d elements -> %s"):format(name, count, path))
-        owners[d.owner] = owners[d.owner] or {}
-        table.insert(owners[d.owner], dataset)
     end
+    return tables, files
+end
+
+local function convert(name, d)
+    local original, files = seeded(d)
+    if files == 0 then
+        -- Asked for by name, that's a mistake; converting whatever the folder has, it's just not in it.
+        assert(not wanted[name], ("%s: no %s in %s"):format(name, table.concat(d.configs, ", "), from))
+        return
+    end
+    dofile(d.owner .. "/config/maps.lua")
+    local dataset = MapDatasets[name]
+    local map = dataset.fromRecords(readMap(dataset, DATA_DIR .. "/" .. dataset.resource .. "/" .. dataset.file))
+    for global, value in pairs(map) do
+        if original[global] == nil then original[global] = value end
+    end
+    if d.keep then d.keep(original, map) end
+    local records = dataset.toRecords(original)
+    local path = writeMap(dataset, records)
+    local count = 0
+    for _, list in pairs(records) do count = count + #list end
+    for global, value in pairs(dataset.fromRecords(readMap(dataset, path))) do
+        local ok, why = same(original[global], value, global)
+        if not ok then failed = true print(("FAIL %s: %s"):format(name, why)) end
+    end
+    print(("%-10s %5d elements -> %s"):format(name, count, path))
+    owners[d.owner] = owners[d.owner] or {}
+    table.insert(owners[d.owner], dataset)
+end
+
+for name, d in pairs(DATASETS) do
+    if (not next(wanted) or wanted[name]) and not d.hand then convert(name, d) end
 end
 for owner, datasets in pairs(owners) do
     local lines = writeEdf(owner, datasets)
