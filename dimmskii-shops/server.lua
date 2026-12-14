@@ -433,7 +433,15 @@ local function shopOf(target)
     return markers[target]
 end
 
+-- Whose client has our scripts. Markers made while someone stands there (a restart) serve them at once: without
+-- this they'd be seated with no menu to leave by.
+local ready = {}
+addEvent("dimmskii-shops:ready", true)
+addEventHandler("dimmskii-shops:ready", resourceRoot, function() ready[client] = true end)
+addEventHandler("onPlayerQuit", root, function() ready[source] = nil end)
+
 local function serve(player, shopName)
+    if not ready[player] then return false end
     if open[player] then return false, "You're already being served." end
     local point = ShopPoints[shopName]
     if not point or getPedOccupiedVehicle(player) then return false end

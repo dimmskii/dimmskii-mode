@@ -123,6 +123,8 @@ end)
 
 local function close() exports["dimmskii-controls"]:closeMenu(list) end
 
+addEventHandler("onClientResourceStart", resourceRoot, function() triggerServerEvent("dimmskii-shops:ready", resourceRoot) end)
+
 addEventHandler("onClientPlayerWasted", localPlayer, close)
 
 -- The shop is being robbed: the server already let us go.
