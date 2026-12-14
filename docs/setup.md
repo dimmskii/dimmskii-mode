@@ -269,7 +269,7 @@ in that order. Distances are metres from a player. `/gamesettings` refuses ones 
 | parked | `parkedAppearMin` 120, `parkedAppearMax` 160, `parkedRemove` 220, `parkedMaxDay` 5, `parkedMaxNight` 10 |
 | services | `unitsAppearMin` 140, `unitsAppearMax` 200, `unitsRemove` 230; `helisAppearMax` 200, `helisRemove` 330 |
 | trains | `trainsAppearMax` 350, `trainsRemove` 500; people on platforms: `waitingAppearMin` 20, `waitingAppearMax` 150, `waitingRemove` 220, `waitingMax` 6 |
-| air | `planesAppearMax` 600, `planesRemove` 800 (every aircraft) |
+| air | `planesAppearMax` 600, `planesRemove` 800 (every aircraft); `cartsAppearMax` 200, `cartsRemove` 240, `cartsMax` 6 (driving baggage carts) |
 | wildlife | `animalsAppearMin` 30, `animalsRemoveMargin` 60 (past the spot's own `findRadius`, map data), `animalsMax` 12, `animalsMaxTotal` 60 |
 | scenes | `scenesRemoveMargin` 20 (past the scene's own `radius`, map data) |
 

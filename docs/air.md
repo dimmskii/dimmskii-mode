@@ -87,6 +87,23 @@ high, of the parked vehicles (cargens), of the runways and of each other, by the
 machine, `~/ProjectVana/notes/airports`). Planes landing at Los Santos on flight 48 cross over two of the stands 22 m up. Move them in the
 Map Editor, or note better places in game with `/air mark <LS|SF|LV> <stand|taxi>` (they go to the server log).
 
+## Baggage carts (`carts.lua`)
+
+Ours: vanilla has at most three moving vehicles in its baggage areas, none with trailers, and its road paths
+don't reach the planes.
+
+- **Driving:** a cart (485) with one or two baggage trailers (606, 607) on each of seven rounds (`cartroute`, `cartpoint` in
+  `airports.map`): two at Los Santos, three at Las Venturas, two at San Fierro. It stands 15-20 s at the stops. Its
+  driver is vanilla's baggage handler (`BMYAP`).
+- **Never in a plane's way:** the rounds are on tarmac no plane's wings pass over, parked, taxiing, landing or taking
+  off (worked out on the collision maps with the stands; `airtest` checks it), so nobody waits for anybody.
+- **Near players only** (`cartsAppearMax` 200 m): GTA's own driving takes it from point to point on the nearest
+  player's client. Far away it goes round on paper.
+- **Taken or wrecked,** it's left to the world, its driver walks off, and another comes after 3 minutes. Stuck for 15 s
+  with nobody within 70 m, it's put back on its round.
+- **Parked:** beside every stand, a cart with trailers, and at the big ones boarding stairs (608): 64 vehicles in all, as car generators
+  (`cargens.map`, source `airport stands (ours)`) that don't count towards the parked-car limit.
+
 ## Verdant Meadows circuit
 
 Two Dodos and two Rustlers (`circuit` models) fly the same loop round and round, spaced evenly
@@ -123,12 +140,14 @@ the pack's airliner), never in vanilla's no-plane zones and
 | `/air mark <LS\|SF\|LV> <stand\|taxi>` | Notes where you are in the server log, for a stand or a taxi point |
 | `/air near` | Every vehicle but cars within 150 m of you (or the first player, from the console): our craft, who syncs it, its driver, where its leg wants it |
 | `/air debug on\|off` | The `dimmskii-air:sync` debug switch ([debug.md](debug.md)) |
-| `airtest` (console) | 4 hours of the timetable and the circuit: every plane keeps flying, never jumps, no two within 25 m on the ground or in a hold, nobody waits 15 minutes, circuit planes never within 100 m |
+| `airtest` (console) | 4 hours of the timetable and the circuit: every plane keeps flying, never jumps, no two within 25 m on the ground or in a hold, nobody waits 15 minutes, circuit planes never within 100 m; the baggage carts' rounds turn gently and stay clear of every wing |
+| `carttest` (console) | Every baggage cart made, its driver in and its trailers on, and taken away |
 
 ## Not yet
 
 - **In-game checks:** everything flown (orientation from the recordings, gear, the hold and its
   rejoin, handovers, a pilot shot in flight).
 - **The stands in game:** planes on their wheels there, nothing in the way that has no collision (paint, plants), the turns.
+- **The baggage carts:** how they drive with trailers on, the turns, the parked ones beside the stands.
 - **The ticket desk** (vanilla `PLANES`): buying a seat on the next real flight.
 - **Riding along:** players boarding an airliner as passengers.

@@ -45,6 +45,20 @@
         <data name="nextid" type="string" default="" required="false" description="the next taxipoint, none at the end" />
         <marker type="corona" size="1" color="#FFD04080" />
     </element>
+    <element name="cartroute" friendlyname="Baggage cart's round">
+        <data name="position" type="coord3d" default="0,0,0" />
+        <data name="airport" type="string" default="" required="false" description="its airport (id)" />
+        <data name="first" type="string" default="" required="false" description="its first cartpoint (the last one leads back to it)" />
+        <data name="model" type="integer" default="485" required="false" description="what tows: 485 the baggage cart, 583 the tug" />
+        <data name="trailers" type="string" default="" required="false" description="what it tows, front to back: 606 and 607 baggage, 608 stairs" />
+        <marker type="corona" size="1.5" color="#FF40C0A0" />
+    </element>
+    <element name="cartpoint" friendlyname="Baggage cart's point">
+        <data name="position" type="coord3d" default="0,0,0" />
+        <data name="nextid" type="string" default="" required="false" description="the next cartpoint, none at the end" />
+        <data name="stop" type="integer" default="0" required="false" description="seconds it stands there" />
+        <marker type="corona" size="1" color="#FF40C080" />
+    </element>
     <element name="circuit" friendlyname="Circuit (planes fly it round and round)">
         <data name="position" type="coord3d" default="0,0,0" />
         <data name="airport" type="string" default="" required="false" description="its airstrip (airport id)" />

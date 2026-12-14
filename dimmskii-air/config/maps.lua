@@ -16,7 +16,7 @@ MapDatasets.air = {
 if getElementsByType then -- in the game (the converter loads this file too): dimmskii-lib reads the data
     local data = MapDatasets.air.fromRecords((exports["dimmskii-lib"]:loadMapData(MapDatasets.air.resource, MapDatasets.air.types, MapDatasets.air.clients)))
     Flights = AirData.buildFlights(data.flightpath or {}, data.flightframe or {})
-    Airports, AirSpots, TaxiRoutes, Circuits, HeliSpots = {}, {}, {}, {}, {}
+    Airports, AirSpots, TaxiRoutes, CartRoutes, Circuits, HeliSpots = {}, {}, {}, {}, {}, {}
     for _, a in ipairs(data.airport or {}) do Airports[a.id] = a end
     for _, s in ipairs(data.airspot or {}) do
         s.departs, s.arrives = AirData.list(s.departs), AirData.list(s.arrives)
@@ -27,6 +27,11 @@ if getElementsByType then -- in the game (the converter loads this file too): di
         for _, p in ipairs(exports["dimmskii-lib"]:followRecords(data.taxipoint or {}, r.first)) do r.points[#r.points + 1] = { p.x, p.y, p.z } end
         r.runways = AirData.list(r.runways)
         TaxiRoutes[#TaxiRoutes + 1] = r
+    end
+    for _, r in ipairs(data.cartroute or {}) do
+        r.points = {}
+        for _, p in ipairs(exports["dimmskii-lib"]:followRecords(data.cartpoint or {}, r.first)) do r.points[#r.points + 1] = { x = p.x, y = p.y, z = p.z, stop = p.stop } end
+        if #r.points > 2 then CartRoutes[#CartRoutes + 1] = r end
     end
     for _, c in ipairs(data.circuit or {}) do
         c.points = {}

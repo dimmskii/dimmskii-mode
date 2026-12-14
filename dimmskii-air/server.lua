@@ -478,15 +478,17 @@ end
 
 -- meta.xml settings (/gamesettings, dimmskii-core's bindSettings)
 local SETTINGS = { planesAppearMax = "spawnRange", planesRemove = "despawn" } -- the streaming ones, in AirConfig
+local CARTS = { cartsAppearMax = "spawnRange", cartsRemove = "despawn", cartsMax = "max" } -- carts.lua's, in AirConfig.carts
 local function apply(name, value)
-    if SETTINGS[name] then C[SETTINGS[name]] = value else counts[name] = value end
+    if CARTS[name] then C.carts[CARTS[name]] = value elseif SETTINGS[name] then C[SETTINGS[name]] = value else counts[name] = value end
 end
 local fields = { at400 = "number", andromada = "number", shamal = "number", nevada = "number" }
 for name in pairs(SETTINGS) do fields[name] = "number" end
+for name in pairs(CARTS) do fields[name] = "number" end
 for name, value in pairs(exports["dimmskii-core"]:bindSettings(fields)) do apply(name, value) end
 addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value)
     if value ~= nil then apply(name, value) end
-    if not SETTINGS[name] then rebuild(name, value) end
+    if not SETTINGS[name] and not CARTS[name] then rebuild(name, value) end
 end)
 addEventHandler("onResourceStart", resourceRoot, function()
     if not next(Flights or {}) and not next(Airports or {}) then
@@ -609,5 +611,6 @@ addCommandHandler("air", function(source, _, action, value, kind)
         table.sort(lines)
         reply(("Aircraft are %s. Usage: /air on|off|reset|at400|andromada|shamal|nevada <count>|pass|near|mark <LS|SF|LV> <stand|taxi>|debug on|off"):format(enabled and "on" or "off"))
         for _, line in ipairs(lines) do reply(line) end
+        for _, line in ipairs(CartLines()) do reply(line) end
     end
 end, true)

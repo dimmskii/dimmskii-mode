@@ -119,6 +119,36 @@ function AirTest.run(seed)
         lines[#lines + 1] = ("     circuit %s: %d planes, %.0f s a lap"):format(c.id, count, lap / 1000)
         check(nearest > 100, ("circuit %s planes never within 100 m (closest %.0f m)"):format(c.id, nearest))
     end
+    -- The baggage carts' rounds: no sharp turns with trailers on, and nowhere a plane's wings can be, parked or taxiing.
+    for _, r in ipairs(CartRoutes) do
+        local length, sharpest = CartLap(r)
+        local nearest, where = math.huge, "nothing"
+        local function against(x, y, half, what)
+            for i, p in ipairs(r.points) do
+                local q = r.points[i % #r.points + 1]
+                local dx, dy = q.x - p.x, q.y - p.y
+                local t = math.max(0, math.min(1, ((x - p.x) * dx + (y - p.y) * dy) / math.max(dx * dx + dy * dy, 0.01)))
+                local d = math.sqrt((p.x + dx * t - x) ^ 2 + (p.y + dy * t - y) ^ 2) - half
+                if d < nearest then nearest, where = d, what end
+            end
+        end
+        for id, s in pairs(AirSpots) do
+            if s.airport == r.airport then against(s.x, s.y, AirConfig.halfSize[s.stand == "small" and "small" or "big"], id) end
+        end
+        for _, way in ipairs(TaxiRoutes) do
+            local from, to = AirSpots[way.from], AirSpots[way.to]
+            if from and to and from.airport == r.airport then
+                local half = AirConfig.halfSize[(from.stand == "small" or to.stand == "small") and "small" or "big"]
+                for i = 2, #way.points do
+                    local a, b = way.points[i - 1], way.points[i]
+                    local steps = math.ceil(getDistanceBetweenPoints2D(a[1], a[2], b[1], b[2]) / 4)
+                    for k = 0, steps do against(a[1] + (b[1] - a[1]) * k / steps, a[2] + (b[2] - a[2]) * k / steps, half, way.id) end
+                end
+            end
+        end
+        lines[#lines + 1] = ("     carts %s: %d points, %.0f m round, sharpest turn %.0f degrees, %.0f m from the nearest wing (%s)"):format(r.id, #r.points, length, sharpest, nearest, where)
+        check(sharpest < 65 and nearest > 2, "carts " .. r.id .. " turn gently and stay clear of the planes")
+    end
     lines[#lines + 1] = ok and ("PASS: %d planes, %d h"):format(n, HOURS) or "FAIL"
     AirSchedule.swapBookings(live)
     return ok, lines

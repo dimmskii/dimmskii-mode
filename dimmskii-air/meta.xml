@@ -11,6 +11,9 @@
         <setting name="*nevada" value="2" desc="Nevada planes" accept="0-6" />
         <setting name="*planesAppearMax" value="600" desc="Aircraft are in the world from this near a player (m) (MTA shows vehicles and peds within 250 m)" accept="1-1500" />
         <setting name="*planesRemove" value="800" desc="and out of it once no player is within this (m)" accept="1-2000" />
+        <setting name="*cartsAppearMax" value="200" desc="Baggage carts are in the world from this near a player (m) (MTA shows vehicles and peds within 250 m)" accept="1-250" />
+        <setting name="*cartsRemove" value="240" desc="and out of it once no player is within this (m)" accept="1-300" />
+        <setting name="*cartsMax" value="6" desc="At most this many driving at once, trailers not counted (0: none)" accept="0-20" />
     </settings>
     <script src="air_data.lua" type="server" />
     <script src="config/maps.lua" type="server" />
@@ -18,8 +21,10 @@
     <script src="legs.lua" type="shared" />
     <script src="schedule.lua" type="server" />
     <script src="server.lua" type="server" />
+    <script src="carts.lua" type="server" />
     <script src="test.lua" type="server" />
     <script src="client.lua" type="client" />
+    <script src="carts_client.lua" type="client" />
     <script src="help.lua" type="server" />
     <export function="getHelpPages" type="server" />
 </meta>

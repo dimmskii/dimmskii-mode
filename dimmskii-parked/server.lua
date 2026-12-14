@@ -59,9 +59,9 @@ end
 
 local function parkedNear(x, y, z)
     local n = 0
-    for vehicle in pairs(parked) do
+    for vehicle, g in pairs(parked) do
         local vx, vy, vz = getElementPosition(vehicle)
-        if getDistanceBetweenPoints3D(x, y, z, vx, vy, vz) < CONFIG.genRadius then n = n + 1 end
+        if not g.ignoreLimit and getDistanceBetweenPoints3D(x, y, z, vx, vy, vz) < CONFIG.genRadius then n = n + 1 end
     end
     return n
 end

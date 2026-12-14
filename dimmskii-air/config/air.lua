@@ -30,6 +30,13 @@ AirConfig = {
     -- Elements only near players (dimension 0, outside interiors).
     spawnRange = 600, despawn = 800, -- the meta.xml settings (planesAppearMax, planesRemove) go before these
     tick = 500,
+    -- Baggage carts driving round the airports (carts.lua; ours). The first three are meta.xml settings.
+    carts = { spawnRange = 200, despawn = 240, max = 6,
+              speed = 7, driver = 16,          -- m/s; BMYAP, the baggage handler of vanilla's runway crews
+              trailerGap = 3.7,                -- m between one's middle and the next's, when they're made
+              turnAt = 5, stopAt = 3,          -- m: this near a point it's there (a stop's reached more closely)
+              hiddenAt = 70,                   -- m: not made, or put back on its route, with anyone nearer
+              tick = 500, stuckMs = 15000, replaceMs = 180000 }, -- one taken or wrecked is replaced after this long
     abandonedMs = 60000,       -- a plane a player took and left, removed after this once nobody is near
 
     -- News helicopters (ours): one per city by day, circling one of its heli spots for a while.

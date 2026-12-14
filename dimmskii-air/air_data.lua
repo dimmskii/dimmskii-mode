@@ -3,7 +3,7 @@
 --   flights.map   vanilla's flight recordings (data/Paths/carrec.img; the airport ticket desk's,
 --                 main.scm PLANES): flightpath (one per recording) and its flightframes, converted
 --   airports.map  ours, seeded from the ATP airport-traffic CLEO mod: airports, the spots planes wait
---                 at, taxi routes between them; Verdant Meadows' training circuit (the flight
+--                 at, taxi routes between them, the baggage carts' rounds; Verdant Meadows' training circuit (the flight
 --                 school's rings)
 --   helis.map     ours: where news helicopters circle
 AirData = {}
@@ -44,6 +44,16 @@ local fields = {
     taxipoint = {
         { "nextid", "string", nil, "the next taxipoint, none at the end" },
     },
+    cartroute = {
+        { "airport", "string", nil, "its airport (id)" },
+        { "first", "string", nil, "its first cartpoint (the last one leads back to it)" },
+        { "model", "int", 485, "what tows: 485 the baggage cart, 583 the tug" },
+        { "trailers", "ints", nil, "what it tows, front to back: 606 and 607 baggage, 608 stairs" },
+    },
+    cartpoint = {
+        { "nextid", "string", nil, "the next cartpoint, none at the end" },
+        { "stop", "int", 0, "seconds it stands there" },
+    },
     circuit = {
         { "airport", "string", nil, "its airstrip (airport id)" },
         { "first", "string", nil, "its first circuitpoint" },
@@ -76,6 +86,8 @@ AirData.airportSchemas = {
     schema("airspot", "Air spot (a plane waits here)", { rotation = "heading" }, '<marker type="corona" size="3" color="#40FF40A0" />'),
     schema("taxiroute", "Taxi route", nil, '<marker type="corona" size="1.5" color="#FFD040A0" />'),
     schema("taxipoint", "Taxi point", nil, '<marker type="corona" size="1" color="#FFD04080" />'),
+    schema("cartroute", "Baggage cart's round", nil, '<marker type="corona" size="1.5" color="#FF40C0A0" />'),
+    schema("cartpoint", "Baggage cart's point", nil, '<marker type="corona" size="1" color="#FF40C080" />'),
     schema("circuit", "Circuit (planes fly it round and round)", nil, '<marker type="corona" size="3" color="#FF8040A0" />'),
     schema("circuitpoint", "Circuit point", nil, '<marker type="corona" size="2" color="#FF804080" />'),
 }
