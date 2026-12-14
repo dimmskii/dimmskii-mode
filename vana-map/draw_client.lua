@@ -69,7 +69,8 @@ function MapDraw.items(dim, int)
         for _, p in pairs(Map.points) do
             local c = MapCategories[p.category]
             if c and not Map.hidden[p.category] and (p.interior or 0) == int then
-                out[#out + 1] = { x = p.x, y = p.y, z = p.z, tex = MapDraw.categoryImage(p.category), order = 0,
+                -- Colour and size: a white square while its icon can't be had (vana-gametextures isn't running).
+                out[#out + 1] = { x = p.x, y = p.y, z = p.z, tex = MapDraw.categoryImage(p.category), order = 0, colour = 0xFFFFFFFF, size = 1,
                                   range = c.short and MapShortRange or nil, label = p.label or c.name }
             end
         end

@@ -67,6 +67,9 @@ Any of them missing, the server still runs: what it holds goes without, and the 
 vana-gametextures needs all of its files: without one it doesn't load at all (MTA refuses a resource
 with a missing file), and only what draws them goes without.
 
+**From an older copy:** `hud.txd` and `radar/` used to be in `vana-map/data/`, `LD_BEAT.txd` in
+`vana-activities/data/`. Move them to `vana-gametextures/data/`, or run the command again.
+
 A resource missing what it can't work without goes **dormant**: it keeps running, does nothing, says
 why once (`[vana-core] vana-traffic is dormant: needs vana-paths (no path graph)`), and comes back
 after a restart with its data. Those that depend on another check it each tick, so they come back by
@@ -172,6 +175,7 @@ on every start (`adminRights` in `vana-player/config/player.lua`; the `Console` 
 <right name="command.spawncar" access="true"></right>
 <right name="command.trains" access="true"></right>
 <right name="command.air" access="true"></right>
+<right name="command.appearance" access="true"></right>
 ```
 
 After editing `acl.xml` on a running server, run `reloadacl` in the console.
