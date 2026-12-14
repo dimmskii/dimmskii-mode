@@ -25,8 +25,16 @@ ShopConfig = {
         { name = "Fire Extinguisher", weapon = 42, ammo = 500, price = 200 },
         { name = "Parachute", weapon = 46, ammo = 1, price = 500 },
     },
-    -- Ours: a misc counter's own stock and menu title in place of the 24/7's, by shop point name.
+    -- Ours: a counter's own stock and menu title, by shop point name: in place of the 24/7's for a misc one, of
+    -- shopping.dat's for food. An item is a weapon (ID, ammo) or a meal (health it gives; fattening: fat as
+    -- calories do; tray: the model the keeper brings it on, none: handed over).
     stocks = {
+        DINER1 = { title = "Diner", items = {
+            { name = "Number 9", price = 5, health = 40, fattening = true, tray = 2214 },
+            { name = "Number 45", price = 8, health = 60, fattening = true, tray = 2212 },
+            { name = "Number 45 with cheese", price = 10, health = 70, fattening = true, tray = 2212 },
+            { name = "Large soda", price = 2, health = 20, fattening = true },
+        } },
         SEXSHOP = { title = "Sex Shop", items = {
             { name = "Dildo", weapon = 10, ammo = 1, price = 50 },
             { name = "Flowers", weapon = 14, ammo = 1, price = 20 },
@@ -95,7 +103,7 @@ ShopConfig = {
     -- cooldownMs. The shop reopens once no player has been within resetRadius for resetMs.
     robbery = {
         cashSeconds = 3, aimTimeoutMs = 1500,
-        cash = { food = { 80, 300 }, hair = { 60, 250 }, tattoo = { 100, 400 }, clothes = { 150, 600 }, convenience = { 100, 450 } },
+        cash = { food = { 80, 300 }, hair = { 60, 250 }, tattoo = { 100, 400 }, clothes = { 150, 600 }, convenience = { 100, 450 }, diner = { 80, 300 } },
         cooldownMs = 600000, resetRadius = 25, resetMs = 8000,
         clerkWeapon = 22, clerkAmmo = 30000,
     },

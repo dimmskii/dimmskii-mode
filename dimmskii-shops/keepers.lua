@@ -276,7 +276,7 @@ Flows.food = {
     end,
     browse = function(player, ped, entry)
         local c = step(player)
-        local model = entry and KeeperLayouts.food.models[entry.key]
+        local model = entry and (entry.tray or KeeperLayouts.food.models[entry.key])
         if model == c.holding then
             -- The same one again before it was up (a purchase doesn't interrupt; scrolling away and back does).
             if not model or c.up then return end
@@ -341,6 +341,8 @@ Flows.food = {
         afterLeaving(shopName, delay + 1170, function() Flows.food.idle(ped) end)
     end,
 }
+
+Flows.diner = Flows.food
 
 -- 24/7s (ours: vanilla has nobody behind these counters): the clerk stands at the till and rings
 -- up what you buy; you shop standing at the counter.

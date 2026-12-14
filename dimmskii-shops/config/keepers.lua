@@ -53,6 +53,8 @@ KeeperLayouts = {
     -- Ours: 24/7 counters. Each shop gives its own keeper point (the stores' counters differ); you
     -- shop standing, so there's no customer seat or camera.
     convenience = {},
+    -- Ours: food from a counter with its own stock: trays as in fast food, but you order standing, seen as you are.
+    diner = {},
 }
 
 -- 24/7 clerks (ours), by where the store is: the locals you see on its streets. A store's `models`
@@ -98,6 +100,7 @@ Keepers = {
     X7_11C = { layout = "convenience", models = ClerkModels.city, keeper = { -22.21, -140.42, 1002.55, 0 } }, -- no street door yet
     X7_11D = { layout = "convenience", models = ClerkModels.city, keeper = { -29.12, -186.85, 1002.55, 1 } }, -- no street door yet
     X711S3 = { layout = "convenience", models = ClerkModels.country, keeper = { 2.12, -30.70, 1002.55, 2 } }, -- no street door (a country store, when it gets one)
+    DINER1 = { layout = "diner", model = 269, keeper = { 449.94, -82.18, 998.55, 181 }, eat = "EAT_Burger" }, -- SMOKE (Big Smoke), in the diner
     SEXSHOP = { layout = "convenience", model = 246, keeper = { -103.80, -24.21, 999.72, 1 } }, -- VHFYST3, the LV sex shop's
     CSEXL = { layout = "clothes", model = 217, offset = { 1.2, -114.524, -1.51 }, keeper = { 204.366, -157.789, 999.563, 180 }, door = 2879 },
     -- The safehouse closet (vanilla WARROBE): the clothes shops' changing room in the room every

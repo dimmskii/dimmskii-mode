@@ -40,10 +40,10 @@ local function playerCall(fn, ...)
     return ok and result or nil
 end
 
--- A misc counter's stock: its own (config/shops.lua stocks) or the 24/7's.
-local function miscStock(shopName)
+-- A counter's own stock (config/shops.lua stocks), or a misc one's the 24/7's. nil: shopping.dat's.
+local function ownStock(shopName)
     local own = ShopConfig.stocks[shopName]
-    return own and own.items or ShopConfig.misc
+    return own and own.items or ShopPoints[shopName].kind == "misc" and ShopConfig.misc or nil
 end
 
 -- Everything a barber does, from dimmskii-appearance: the key is "<part>:<id>", the category the part; what the
@@ -104,8 +104,8 @@ local function catalogue(shopName, player)
         end
         return items
     end
-    if point.kind == "misc" then
-        for i, item in ipairs(miscStock(shopName)) do items[#items + 1] = { key = "misc" .. i, label = item.name, price = item.price } end
+    if ownStock(shopName) then
+        for i, item in ipairs(ownStock(shopName)) do items[#items + 1] = { key = "misc" .. i, label = item.name, price = item.price, tray = item.tray } end
         return items
     end
     local shop = stock[shopName:lower()]
@@ -159,12 +159,18 @@ local function maxHealth(player)
     return 100 + (getPedStat(player, 24) - 569) * 76 / 431
 end
 
+-- A meal: health, and fat for the calories.
+local function eat(player, health, fattening)
+    setElementHealth(player, math.min(maxHealth(player), getElementHealth(player) + health))
+    if fattening then setPedStat(player, 21, math.min(1000, getPedStat(player, 21) + health * ShopConfig.fatPerCalorie)) end
+end
+
 -- Applies one purchase; returns false and a reason if it can't be done.
 local function deliver(player, kind, key, shopName)
-    if kind == "misc" then
-        local item = miscStock(shopName)[tonumber(key:match("%d+"))]
+    if ownStock(shopName) then
+        local item = ownStock(shopName)[tonumber(key:match("%d+"))]
         if not item then return false, "Not sold here." end
-        giveWeapon(player, item.weapon, item.ammo, true)
+        if item.health then eat(player, item.health, item.fattening) else giveWeapon(player, item.weapon, item.ammo, true) end
     elseif kind == "weapons" then
         local f = prices.weapons[key]
         if key == "armour" then
@@ -176,12 +182,7 @@ local function deliver(player, kind, key, shopName)
         end
     elseif kind == "food" then
         local f = prices.food[key]
-        local stat, value = f[3], tonumber(f[4]) or 0
-        local health = math.min(maxHealth(player), getElementHealth(player) + value)
-        setElementHealth(player, health)
-        if stat == "calories" then
-            setPedStat(player, 21, math.min(1000, getPedStat(player, 21) + value * ShopConfig.fatPerCalorie))
-        end
+        eat(player, tonumber(f[4]) or 0, f[3] == "calories")
     elseif kind == "hair" then
         if getElementModel(player) ~= 0 then return false, "Only CJ can get a haircut here." end
         local A = exports["dimmskii-appearance"]

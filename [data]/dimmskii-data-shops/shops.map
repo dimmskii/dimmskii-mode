@@ -14,6 +14,7 @@
     <shoppoint id="CSDESGN" posX="208.82" posY="-3.92" posZ="1000.22" interior="5" kind="clothes" note="vanilla: the changing room" />
     <shoppoint id="CSEXL" posX="215.82" posY="-155.18" posZ="999.52" interior="14" kind="clothes" note="vanilla: the changing room" />
     <shoppoint id="CSSPRT" posX="201.97" posY="-131.41" posZ="1002.51" interior="3" kind="clothes" note="vanilla: the changing room" />
+    <shoppoint id="DINER1" posX="450.03" posY="-83.89" posZ="998.55" interior="4" kind="food" note="ours: the diner's counter, Big Smoke serving (in game); its own stock (config/shops.lua stocks)" />
     <shoppoint id="FDBURG" posX="375.57" posY="-68.22" posZ="1000.55" interior="10" kind="food" note="vanilla: at the till" />
     <shoppoint id="FDCHICK" posX="368.79" posY="-6.86" posZ="1000.84" interior="9" kind="food" note="vanilla: at the till" />
     <shoppoint id="FDPIZA" posX="374" posY="-119.64" posZ="1000.54" interior="5" kind="food" note="vanilla: at the till" />
