@@ -2,6 +2,7 @@
     <info author="Dimmskii Mode" name="Dimmskii radio" description="Radio stations on one server clock: vanilla's programme, car and outside radios, music zones" version="0.1.0" type="script" edf:definition="edf/dimmskii-radio.edf" />
     <include resource="dimmskii-lib" />
     <include resource="dimmskii-controls" />
+    <include resource="dimmskii-weather" />
     <script src="config/radio.lua" type="shared" />
     <script src="config/maps.lua" type="server" />
     <script src="config/radio_data.lua" type="server" />

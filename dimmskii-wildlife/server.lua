@@ -59,6 +59,7 @@ local function nearest(x, y, z, players)
 end
 
 local function open(s, hour)
+    if s.weather and s.weather >= 0 and not exports["dimmskii-weather"]:isWeatherAt(s[1], s[2], s.weather) then return false end
     if s.startHour == s.endHour then return true end
     if s.startHour < s.endHour then return hour >= s.startHour and hour < s.endHour end
     return hour >= s.startHour or hour < s.endHour

@@ -39,6 +39,7 @@ their exports, never from their own timers or handlers.
 | `dimmskii-core` | Debug switches ([debug.md](debug.md)), settings (`/gamesettings`, [setup.md](setup.md)), dormant resources (`/status`) | `debugOn(topic)`, `debugLog(topic, text)` (either side); `bindSettings(fields)` and the `onDimmskiiSettingChange` event; `setDormant(reason)`, `isActive(name)`, `dormantReason(name)` (server) |
 | `dimmskii-controls` | Actions, prompts, menus, the status line ([controls.md](controls.md)) | `getActions` (yours, collected), `addPrompt` + `onDimmskiiPromptUse`, `createMenu` + its events, `status(player, text)` |
 | `dimmskii-map` | Map points ([map.md](map.md)) | element data `dimmskii:map:<id>` on your resource root |
+| `dimmskii-weather` | The weather at a place ([weather.md](weather.md)) | `getConditionsAt(x, y)`, `isWeatherAt(x, y, id)` and others. Server |
 | `dimmskii-trains` | Level crossings ([trains.md](trains.md)) | `getCrossingIndex(kind)`, `getClosedCrossings()` (dimmskii-traffic and dimmskii-peds; optional) |
 | `dimmskii-retaildata` | The files from your GTA:SA install, all of them (no scripts; [setup.md](setup.md), step 3) | read through dimmskii-lib's `parseGameFile` and `loadGameTxd` |
 

@@ -2,6 +2,7 @@
     <info author="Dimmskii Mode" name="Dimmskii encounters" description="Creatures and NPCs that appear at their places each day: Bigfoot" version="0.1.0" type="script" edf:definition="edf/dimmskii-encounters.edf" />
     <include resource="dimmskii-lib" />
     <include resource="dimmskii-core" />
+    <include resource="dimmskii-weather" />
     <script src="config/encounters.lua" type="shared" />
     <script src="config/maps.lua" type="server" />
     <script src="server.lua" type="server" />

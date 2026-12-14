@@ -1,0 +1,19 @@
+<meta>
+    <info author="Dimmskii Mode" name="Dimmskii weather" description="Vanilla's weather by region, changing every game hour, counted by the server" version="0.1.0" type="script" />
+    <include resource="dimmskii-core" />
+    <settings>
+        <setting name="*locked" value="auto" friendlyname="Weather" desc="auto: it changes by itself; or a weather everywhere: sunny, clear, smog, cloudy, rain, fog, sandstorm or 0-19 (/weather sets it)" />
+    </settings>
+    <script src="config/weather.lua" type="shared" />
+    <script src="regions.lua" type="shared" />
+    <script src="server.lua" type="server" />
+    <script src="client.lua" type="client" />
+    <script src="help.lua" type="server" />
+    <export function="getHelpPages" type="server" />
+    <export function="getWeatherAt" type="server" />
+    <export function="getConditionsAt" type="server" />
+    <export function="isWeatherAt" type="server" />
+    <export function="isWeatherComing" type="server" />
+    <export function="getPedFactorAt" type="server" />
+    <export function="getDriveFactorAt" type="server" />
+</meta>

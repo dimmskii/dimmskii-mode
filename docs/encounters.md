@@ -63,7 +63,8 @@ at one of its 38 spots, out of sight, in fog or not).
   the mod's DFF and TXD onto it and shows it on the server's ped (`dimmskii:creature` = `bigfoot`).
 - **Placed:** one, `bigfoot.whetstone` in Shady Creeks (Whetstone), all day from midnight (the first
   test). The mod's own 38 spots are there too, switched off (`bigfoot.mod1`-`38`, `enabled="false"`;
-  its fog-only ones say `weather=9` in `params`, its walk targets kept): switch one on to use it.
+  its fog-only ones say `weather=9` in `params`, its walk targets kept): switch one on to use it. With `weather=<id>`
+  one is only out in that weather where it is ([weather.md](weather.md)).
 
 ## Not verified in game
 

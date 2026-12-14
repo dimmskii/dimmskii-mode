@@ -157,7 +157,7 @@ Ported in `dimmskii-radio/sources/vanilla.lua`.
     - 22:00 to 2:59: night, 30%
     - otherwise: general
   - The other 40% of the time there's no banter, so the caller plays an advert. Weather "coming" is
-    `ForecastWeather(id, 3)`; the server uses its current weather or the one it's blending into.
+    `ForecastWeather(id, 3)`; the server asks dimmskii-weather for where most listeners are ([weather.md](weather.md)).
     SF-UR has no idents and WCTR no banter in the tables.
   - The sun list's condition (hour under 8 and at least 6, with sunny weather) is never reached in
     practice.

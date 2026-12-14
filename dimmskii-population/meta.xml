@@ -2,6 +2,7 @@
     <info author="Dimmskii Mode" name="Dimmskii population" description="Vanilla population rules: zones, popcycle, ped/car groups, gangs" version="0.1.0" type="script" />
     <include resource="dimmskii-core" />
     <include resource="dimmskii-lib" />
+    <include resource="dimmskii-weather" />
     <script src="config/zones.lua" type="server" />
     <script src="config/gangs.lua" type="server" />
     <script src="config/groups.lua" type="server" />

@@ -75,6 +75,7 @@ local function sendTarget(unit, target)
     unit.target, unit.sentAt, unit.sends = target, getTickCount(), (unit.sends or 0) + 1
     if not isElement(unit.owner) then return end
     local speed = panicking(unit) and CONFIG.panicCruise or target.hold and CONFIG.cruise or unit.cruise
+    if not panicking(unit) then speed = speed * (exports["dimmskii-weather"]:getDriveFactorAt(target.x, target.y) or 1) end -- easing off in rain, fog, sand
     local style = panicking(unit) and "avoid_cars" or "stop_for_cars_ignore_lights"
     triggerClientEvent(unit.owner, "dimmskii-traffic:drive", resourceRoot, unit.vehicle, unit.ped,
         target.x, target.y, target.z, speed, target.mode, style)

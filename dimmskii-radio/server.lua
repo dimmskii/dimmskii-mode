@@ -31,12 +31,19 @@ for _, def in ipairs(config.stations) do
 end
 carStations[#carStations + 1] = 0
 
---- What vanilla's DJ banter depends on.
+--- What vanilla's DJ banter depends on. One broadcast for everyone: the weather coming where most listeners are.
 local context = {
     hour = 0,
     weather = function(id)
-        local current, blendingTo = getWeather()
-        return current == id or blendingTo == id
+        local coming, all = 0, 0
+        for player in pairs(listeners) do
+            if isElement(player) and getElementInterior(player) == 0 then
+                local x, y = getElementPosition(player)
+                all = all + 1
+                if exports["dimmskii-weather"]:isWeatherComing(x, y, id, 3) then coming = coming + 1 end
+            end
+        end
+        return all > 0 and coming * 2 >= all
     end,
 }
 

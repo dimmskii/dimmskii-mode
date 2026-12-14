@@ -30,7 +30,9 @@ local function scaled(x, y, z, scale)
 end
 
 function pickPed(x, y, z, counts, scale)
-    return Population.pickPed(scaled(x, y, z, scale), counts or {})
+    local p = scaled(x, y, z, scale)
+    p.peds.civilian = p.peds.civilian * (exports["dimmskii-weather"]:getPedFactorAt(x, y) or 1) -- fewer in the rain (vanilla)
+    return Population.pickPed(p, counts or {})
 end
 
 function pickCar(x, y, z, counts, scale)

@@ -4,6 +4,7 @@
     <include resource="dimmskii-paths" />
     <include resource="dimmskii-lights" />
     <include resource="dimmskii-population" />
+    <include resource="dimmskii-weather" />
     <!-- The levers: /gamesettings traffic <name> <value> (or /traffic density), or the admin panel. -->
     <settings>
         <setting name="*density" value="1" desc="Multiplies vanilla's popcycle targets (1 = vanilla)" accept="0-3" />

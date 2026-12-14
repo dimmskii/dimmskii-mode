@@ -160,6 +160,7 @@ all: dimmskii-lib reads their files; they only have to be in `resources/`.
 <resource src="dimmskii-encounters" startup="1" protected="0" />
 <resource src="dimmskii-scenes" startup="1" protected="0" />
 <resource src="dimmskii-appearance" startup="1" protected="0" />
+<resource src="dimmskii-weather" startup="1" protected="0" />
 <resource src="dimmskii-player" startup="1" protected="0" />
 ```
 
@@ -201,6 +202,7 @@ on every start (`adminRights` in `dimmskii-player/config/player.lua`; the `Conso
 <right name="command.trains" access="true"></right>
 <right name="command.air" access="true"></right>
 <right name="command.appearance" access="true"></right>
+<right name="command.weather" access="true"></right>
 ```
 
 After editing `acl.xml` on a running server, run `reloadacl` in the console.

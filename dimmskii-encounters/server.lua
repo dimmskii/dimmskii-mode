@@ -113,7 +113,8 @@ local function think(st, hour, now)
         st.killed = false
     end
     st.lastHour = hour
-    local open = encounterOpen(e, hour)
+    local only = tonumber((e.params or ""):match("weather=(%d+)")) -- out in one weather only (the Bigfoot mod's: 9, fog)
+    local open = encounterOpen(e, hour) and (not only or exports["dimmskii-weather"]:isWeatherAt(e.x, e.y, only))
     if not open then
         if st.ped then
             debugLog(("%s (%s) cleaned up at %02d:00"):format(nameOf(e), e.id, hour))
