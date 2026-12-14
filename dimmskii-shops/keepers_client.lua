@@ -3,7 +3,7 @@
 -- as it was held. Local objects only.
 local held = {} -- ped -> object
 local laid = {} -- ped -> true: its object is on the counter
-local HAND = 25 -- right hand bone
+local HAND = 24 -- the hand itself (PED_HANDR), as vanilla's; 25 is the fingers, bent away from it
 local REACH, COUNTER = 0.6, 0.8 -- how far in front of the hand a counter is looked for, and how far below
 
 local function update(ped)

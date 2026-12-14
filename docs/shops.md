@@ -291,8 +291,9 @@ gyms and Madd Dogg's home gym. Vanilla's gym scripts (`GYMBIKE`, `GYMBENC`, `GYM
   poses, `CLO_Buy`, `CLO_Out`) is partly guessed; vanilla also goes in and out of the room between
   items.
 - **Placement to check in game:** keepers and seated customers stand at the script's ground z + 1
-  (vanilla's convention); held items sit exactly on the hand bone with no offset. The food tray
-  preview is rotated 90 degrees for at least the Well Stacked Pizza meals.
+  (vanilla's convention); held items sit exactly on the hand bone (24) with no offset, as
+  vanilla's. Until 2026-12-14 it was the fingers' (25), which stood the food trays on edge. The gym's
+  barbell and dumbbells still use the fingers' (25, 35 in `config/gym.lua`): to check in game.
 - **24/7 stores:** `X7_11C`, `X7_11D` and `X711S3` (clerks placed) have no street door; vanilla
   leaves them unused on purpose, and doors for them wait for a custom map. A Flint County door for
   `X711S3` (24.5, -2646.6) is kept commented out in `entrances.map`.
