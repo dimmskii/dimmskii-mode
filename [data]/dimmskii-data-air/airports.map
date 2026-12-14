@@ -17,46 +17,370 @@
     <airspot id="SF.dep.44" posX="-1594.2548" posY="-106.94" posZ="14.0829" rotX="0" rotY="0" rotZ="315" airport="SF" runway="SF" departs="44" />
     <airspot id="SF.arr.43" posX="-1542.307" posY="-47.1985" posZ="14.0603" rotX="0" rotY="0" rotZ="135" airport="SF" runway="SF" arrives="43,42" />
     <airspot id="SF.arr.41" posX="-1606.5895" posY="-116.576" posZ="15.3408" rotX="0" rotY="0" rotZ="135" airport="SF" runway="SF" arrives="41" />
+    <airspot id="LS.b1" posX="1945" posY="-2402" posZ="13.47" rotX="0" rotY="0" rotZ="90" airport="LS" stand="big" />
+    <airspot id="LS.b2" posX="1418" posY="-2449" posZ="13.47" rotX="0" rotY="0" rotZ="270" airport="LS" stand="big" />
+    <airspot id="LS.b3" posX="1428" posY="-2541" posZ="13.47" rotX="0" rotY="0" rotZ="0" airport="LS" stand="big" />
+    <airspot id="LS.s1" posX="1859" posY="-2386" posZ="13.47" rotX="0" rotY="0" rotZ="0" airport="LS" stand="small" />
+    <airspot id="LS.s2" posX="1821" posY="-2429" posZ="13.47" rotX="0" rotY="0" rotZ="0" airport="LS" stand="small" />
+    <airspot id="LS.s3" posX="1728" posY="-2418" posZ="13.47" rotX="0" rotY="0" rotZ="0" airport="LS" stand="small" />
+    <airspot id="LS.s4" posX="1645" posY="-2425" posZ="13.47" rotX="0" rotY="0" rotZ="0" airport="LS" stand="small" />
+    <airspot id="LV.b1" posX="1396" posY="1740" posZ="10.75" rotX="0" rotY="0" rotZ="270" airport="LV" stand="big" />
+    <airspot id="LV.b2" posX="1396" posY="1665" posZ="10.75" rotX="0" rotY="0" rotZ="270" airport="LV" stand="big" />
+    <airspot id="LV.b3" posX="1396" posY="1590" posZ="10.75" rotX="0" rotY="0" rotZ="270" airport="LV" stand="big" />
+    <airspot id="LV.b4" posX="1577" posY="1598" posZ="10.75" rotX="0" rotY="0" rotZ="90" airport="LV" stand="big" />
+    <airspot id="LV.s1" posX="1425" posY="1829" posZ="10.75" rotX="0" rotY="0" rotZ="180" airport="LV" stand="small" />
+    <airspot id="LV.s2" posX="1477" posY="1829" posZ="10.75" rotX="0" rotY="0" rotZ="180" airport="LV" stand="small" />
+    <airspot id="LV.s3" posX="1522" posY="1829" posZ="10.75" rotX="0" rotY="0" rotZ="180" airport="LV" stand="small" />
+    <airspot id="SF.b1" posX="-1683" posY="-232" posZ="14.06" rotX="0" rotY="0" rotZ="315" airport="SF" stand="big" />
+    <airspot id="SF.b2" posX="-1517" posY="-127" posZ="14.06" rotX="0" rotY="0" rotZ="45" airport="SF" stand="big" />
+    <airspot id="SF.b3" posX="-1415" posY="-78" posZ="14.06" rotX="0" rotY="0" rotZ="45" airport="SF" stand="big" />
+    <airspot id="SF.b4" posX="-1325" posY="5" posZ="14.06" rotX="0" rotY="0" rotZ="45" airport="SF" stand="big" />
+    <airspot id="SF.s1" posX="-1598" posY="-206" posZ="14.06" rotX="0" rotY="0" rotZ="315" airport="SF" stand="small" />
+    <airspot id="SF.s2" posX="-1556" posY="-184" posZ="14.06" rotX="0" rotY="0" rotZ="45" airport="SF" stand="small" />
+    <airspot id="SF.s3" posX="-1345" posY="70" posZ="14.06" rotX="0" rotY="0" rotZ="45" airport="SF" stand="small" />
+    <taxiroute id="LS.49-b1" posX="1993.19" posY="-2488.13" posZ="13.47" from="LS.arr.49" to="LS.b1" first="LS.49-b1.1" runways="LS.north" />
+    <taxiroute id="LS.48-b1" posX="2046.31" posY="-2492.63" posZ="13.47" from="LS.arr.48" to="LS.b1" first="LS.48-b1.1" runways="LS.north" />
+    <taxiroute id="LS.b1-north" posX="1945" posY="-2402" posZ="13.47" from="LS.b1" to="LS.dep.north" first="LS.b1-north.1" runways="LS.north" />
+    <taxiroute id="LS.49-b2" posX="1993.19" posY="-2488.13" posZ="13.47" from="LS.arr.49" to="LS.b2" first="LS.49-b2.1" runways="LS.north" />
+    <taxiroute id="LS.48-b2" posX="2046.31" posY="-2492.63" posZ="13.47" from="LS.arr.48" to="LS.b2" first="LS.48-b2.1" runways="LS.north" />
+    <taxiroute id="LS.b2-north" posX="1418" posY="-2449" posZ="13.47" from="LS.b2" to="LS.dep.north" first="LS.b2-north.1" runways="LS.north" />
+    <taxiroute id="LS.49-b3" posX="1993.19" posY="-2488.13" posZ="13.47" from="LS.arr.49" to="LS.b3" first="LS.49-b3.1" runways="LS.north" />
+    <taxiroute id="LS.48-b3" posX="2046.31" posY="-2492.63" posZ="13.47" from="LS.arr.48" to="LS.b3" first="LS.48-b3.1" runways="LS.north" />
+    <taxiroute id="LS.b3-north" posX="1428" posY="-2541" posZ="13.47" from="LS.b3" to="LS.dep.north" first="LS.b3-north.1" runways="LS.north" />
+    <taxiroute id="LS.b3-south" posX="1428" posY="-2541" posZ="13.47" from="LS.b3" to="LS.dep.south" first="LS.b3-south.1" runways="LS.south" />
+    <taxiroute id="LS.49-s1" posX="1993.19" posY="-2488.13" posZ="13.47" from="LS.arr.49" to="LS.s1" first="LS.49-s1.1" runways="LS.north" />
+    <taxiroute id="LS.48-s1" posX="2046.31" posY="-2492.63" posZ="13.47" from="LS.arr.48" to="LS.s1" first="LS.48-s1.1" runways="LS.north" />
+    <taxiroute id="LS.s1-north" posX="1859" posY="-2386" posZ="13.47" from="LS.s1" to="LS.dep.north" first="LS.s1-north.1" runways="LS.north" />
+    <taxiroute id="LS.49-s2" posX="1993.19" posY="-2488.13" posZ="13.47" from="LS.arr.49" to="LS.s2" first="LS.49-s2.1" runways="LS.north" />
+    <taxiroute id="LS.48-s2" posX="2046.31" posY="-2492.63" posZ="13.47" from="LS.arr.48" to="LS.s2" first="LS.48-s2.1" runways="LS.north" />
+    <taxiroute id="LS.s2-north" posX="1821" posY="-2429" posZ="13.47" from="LS.s2" to="LS.dep.north" first="LS.s2-north.1" runways="LS.north" />
+    <taxiroute id="LS.49-s3" posX="1993.19" posY="-2488.13" posZ="13.47" from="LS.arr.49" to="LS.s3" first="LS.49-s3.1" runways="LS.north" />
+    <taxiroute id="LS.48-s3" posX="2046.31" posY="-2492.63" posZ="13.47" from="LS.arr.48" to="LS.s3" first="LS.48-s3.1" runways="LS.north" />
+    <taxiroute id="LS.s3-north" posX="1728" posY="-2418" posZ="13.47" from="LS.s3" to="LS.dep.north" first="LS.s3-north.1" runways="LS.north" />
+    <taxiroute id="LS.49-s4" posX="1993.19" posY="-2488.13" posZ="13.47" from="LS.arr.49" to="LS.s4" first="LS.49-s4.1" runways="LS.north" />
+    <taxiroute id="LS.48-s4" posX="2046.31" posY="-2492.63" posZ="13.47" from="LS.arr.48" to="LS.s4" first="LS.48-s4.1" runways="LS.north" />
+    <taxiroute id="LS.s4-north" posX="1645" posY="-2425" posZ="13.47" from="LS.s4" to="LS.dep.north" first="LS.s4-north.1" runways="LS.north" />
+    <taxiroute id="LV.46-b1" posX="1476.47" posY="1718.76" posZ="10.75" from="LV.arr.46" to="LV.b1" first="LV.46-b1.1" runways="LV" />
+    <taxiroute id="LV.44-b1" posX="1480.41" posY="1697.75" posZ="10.75" from="LV.arr.44" to="LV.b1" first="LV.44-b1.1" runways="LV" />
+    <taxiroute id="LV.b1-43" posX="1396" posY="1740" posZ="10.75" from="LV.b1" to="LV.dep.43" first="LV.b1-43.1" runways="LV" />
+    <taxiroute id="LV.b1-48" posX="1396" posY="1740" posZ="10.75" from="LV.b1" to="LV.dep.48" first="LV.b1-48.1" runways="LV" />
+    <taxiroute id="LV.46-b2" posX="1476.47" posY="1718.76" posZ="10.75" from="LV.arr.46" to="LV.b2" first="LV.46-b2.1" runways="LV" />
+    <taxiroute id="LV.44-b2" posX="1480.41" posY="1697.75" posZ="10.75" from="LV.arr.44" to="LV.b2" first="LV.44-b2.1" runways="LV" />
+    <taxiroute id="LV.b2-43" posX="1396" posY="1665" posZ="10.75" from="LV.b2" to="LV.dep.43" first="LV.b2-43.1" runways="LV" />
+    <taxiroute id="LV.b2-48" posX="1396" posY="1665" posZ="10.75" from="LV.b2" to="LV.dep.48" first="LV.b2-48.1" runways="LV" />
+    <taxiroute id="LV.46-b3" posX="1476.47" posY="1718.76" posZ="10.75" from="LV.arr.46" to="LV.b3" first="LV.46-b3.1" runways="LV" />
+    <taxiroute id="LV.44-b3" posX="1480.41" posY="1697.75" posZ="10.75" from="LV.arr.44" to="LV.b3" first="LV.44-b3.1" runways="LV" />
+    <taxiroute id="LV.b3-43" posX="1396" posY="1590" posZ="10.75" from="LV.b3" to="LV.dep.43" first="LV.b3-43.1" runways="LV" />
+    <taxiroute id="LV.b3-48" posX="1396" posY="1590" posZ="10.75" from="LV.b3" to="LV.dep.48" first="LV.b3-48.1" runways="LV" />
+    <taxiroute id="LV.46-b4" posX="1476.47" posY="1718.76" posZ="10.75" from="LV.arr.46" to="LV.b4" first="LV.46-b4.1" runways="LV" />
+    <taxiroute id="LV.44-b4" posX="1480.41" posY="1697.75" posZ="10.75" from="LV.arr.44" to="LV.b4" first="LV.44-b4.1" runways="LV" />
+    <taxiroute id="LV.b4-43" posX="1577" posY="1598" posZ="10.75" from="LV.b4" to="LV.dep.43" first="LV.b4-43.1" runways="LV" />
+    <taxiroute id="LV.b4-48" posX="1577" posY="1598" posZ="10.75" from="LV.b4" to="LV.dep.48" first="LV.b4-48.1" runways="LV" />
+    <taxiroute id="LV.46-s1" posX="1476.47" posY="1718.76" posZ="10.75" from="LV.arr.46" to="LV.s1" first="LV.46-s1.1" runways="LV" />
+    <taxiroute id="LV.44-s1" posX="1480.41" posY="1697.75" posZ="10.75" from="LV.arr.44" to="LV.s1" first="LV.44-s1.1" runways="LV" />
+    <taxiroute id="LV.s1-43" posX="1425" posY="1829" posZ="10.75" from="LV.s1" to="LV.dep.43" first="LV.s1-43.1" runways="LV" />
+    <taxiroute id="LV.s1-48" posX="1425" posY="1829" posZ="10.75" from="LV.s1" to="LV.dep.48" first="LV.s1-48.1" runways="LV" />
+    <taxiroute id="LV.46-s2" posX="1476.47" posY="1718.76" posZ="10.75" from="LV.arr.46" to="LV.s2" first="LV.46-s2.1" runways="LV" />
+    <taxiroute id="LV.44-s2" posX="1480.41" posY="1697.75" posZ="10.75" from="LV.arr.44" to="LV.s2" first="LV.44-s2.1" runways="LV" />
+    <taxiroute id="LV.s2-43" posX="1477" posY="1829" posZ="10.75" from="LV.s2" to="LV.dep.43" first="LV.s2-43.1" runways="LV" />
+    <taxiroute id="LV.s2-48" posX="1477" posY="1829" posZ="10.75" from="LV.s2" to="LV.dep.48" first="LV.s2-48.1" runways="LV" />
+    <taxiroute id="LV.46-s3" posX="1476.47" posY="1718.76" posZ="10.75" from="LV.arr.46" to="LV.s3" first="LV.46-s3.1" runways="LV" />
+    <taxiroute id="LV.44-s3" posX="1480.41" posY="1697.75" posZ="10.75" from="LV.arr.44" to="LV.s3" first="LV.44-s3.1" runways="LV" />
+    <taxiroute id="LV.s3-43" posX="1522" posY="1829" posZ="10.75" from="LV.s3" to="LV.dep.43" first="LV.s3-43.1" runways="LV" />
+    <taxiroute id="LV.s3-48" posX="1522" posY="1829" posZ="10.75" from="LV.s3" to="LV.dep.48" first="LV.s3-48.1" runways="LV" />
+    <taxiroute id="SF.43-b1" posX="-1542.31" posY="-47.2" posZ="14.06" from="SF.arr.43" to="SF.b1" first="SF.43-b1.1" runways="SF" />
+    <taxiroute id="SF.41-b1" posX="-1606.59" posY="-116.58" posZ="14.06" from="SF.arr.41" to="SF.b1" first="SF.41-b1.1" runways="SF" />
+    <taxiroute id="SF.b1-49" posX="-1683" posY="-232" posZ="14.06" from="SF.b1" to="SF.dep.49" first="SF.b1-49.1" runways="SF" />
+    <taxiroute id="SF.b1-44" posX="-1683" posY="-232" posZ="14.06" from="SF.b1" to="SF.dep.44" first="SF.b1-44.1" runways="SF" />
+    <taxiroute id="SF.43-b2" posX="-1542.31" posY="-47.2" posZ="14.06" from="SF.arr.43" to="SF.b2" first="SF.43-b2.1" runways="SF" />
+    <taxiroute id="SF.41-b2" posX="-1606.59" posY="-116.58" posZ="14.06" from="SF.arr.41" to="SF.b2" first="SF.41-b2.1" runways="SF" />
+    <taxiroute id="SF.b2-49" posX="-1517" posY="-127" posZ="14.06" from="SF.b2" to="SF.dep.49" first="SF.b2-49.1" runways="SF" />
+    <taxiroute id="SF.b2-44" posX="-1517" posY="-127" posZ="14.06" from="SF.b2" to="SF.dep.44" first="SF.b2-44.1" runways="SF" />
+    <taxiroute id="SF.43-b3" posX="-1542.31" posY="-47.2" posZ="14.06" from="SF.arr.43" to="SF.b3" first="SF.43-b3.1" runways="SF" />
+    <taxiroute id="SF.41-b3" posX="-1606.59" posY="-116.58" posZ="14.06" from="SF.arr.41" to="SF.b3" first="SF.41-b3.1" runways="SF" />
+    <taxiroute id="SF.b3-49" posX="-1415" posY="-78" posZ="14.06" from="SF.b3" to="SF.dep.49" first="SF.b3-49.1" runways="SF" />
+    <taxiroute id="SF.b3-44" posX="-1415" posY="-78" posZ="14.06" from="SF.b3" to="SF.dep.44" first="SF.b3-44.1" runways="SF" />
+    <taxiroute id="SF.43-b4" posX="-1542.31" posY="-47.2" posZ="14.06" from="SF.arr.43" to="SF.b4" first="SF.43-b4.1" runways="SF" />
+    <taxiroute id="SF.41-b4" posX="-1606.59" posY="-116.58" posZ="14.06" from="SF.arr.41" to="SF.b4" first="SF.41-b4.1" runways="SF" />
+    <taxiroute id="SF.b4-49" posX="-1325" posY="5" posZ="14.06" from="SF.b4" to="SF.dep.49" first="SF.b4-49.1" runways="SF" />
+    <taxiroute id="SF.b4-44" posX="-1325" posY="5" posZ="14.06" from="SF.b4" to="SF.dep.44" first="SF.b4-44.1" runways="SF" />
+    <taxiroute id="SF.43-s1" posX="-1542.31" posY="-47.2" posZ="14.06" from="SF.arr.43" to="SF.s1" first="SF.43-s1.1" runways="SF" />
+    <taxiroute id="SF.41-s1" posX="-1606.59" posY="-116.58" posZ="14.06" from="SF.arr.41" to="SF.s1" first="SF.41-s1.1" runways="SF" />
+    <taxiroute id="SF.s1-49" posX="-1598" posY="-206" posZ="14.06" from="SF.s1" to="SF.dep.49" first="SF.s1-49.1" runways="SF" />
+    <taxiroute id="SF.s1-44" posX="-1598" posY="-206" posZ="14.06" from="SF.s1" to="SF.dep.44" first="SF.s1-44.1" runways="SF" />
+    <taxiroute id="SF.43-s2" posX="-1542.31" posY="-47.2" posZ="14.06" from="SF.arr.43" to="SF.s2" first="SF.43-s2.1" runways="SF" />
+    <taxiroute id="SF.41-s2" posX="-1606.59" posY="-116.58" posZ="14.06" from="SF.arr.41" to="SF.s2" first="SF.41-s2.1" runways="SF" />
+    <taxiroute id="SF.s2-49" posX="-1556" posY="-184" posZ="14.06" from="SF.s2" to="SF.dep.49" first="SF.s2-49.1" runways="SF" />
+    <taxiroute id="SF.s2-44" posX="-1556" posY="-184" posZ="14.06" from="SF.s2" to="SF.dep.44" first="SF.s2-44.1" runways="SF" />
+    <taxiroute id="SF.43-s3" posX="-1542.31" posY="-47.2" posZ="14.06" from="SF.arr.43" to="SF.s3" first="SF.43-s3.1" runways="SF" />
+    <taxiroute id="SF.41-s3" posX="-1606.59" posY="-116.58" posZ="14.06" from="SF.arr.41" to="SF.s3" first="SF.41-s3.1" runways="SF" />
+    <taxiroute id="SF.s3-49" posX="-1345" posY="70" posZ="14.06" from="SF.s3" to="SF.dep.49" first="SF.s3-49.1" runways="SF" />
+    <taxiroute id="SF.s3-44" posX="-1345" posY="70" posZ="14.06" from="SF.s3" to="SF.dep.44" first="SF.s3-44.1" runways="SF" />
+    <taxipoint id="LS.49-b1.1" posX="1993.19" posY="-2488.13" posZ="13.47" nextid="LS.49-b1.2" />
+    <taxipoint id="LS.49-b1.2" posX="1945" posY="-2492" posZ="13.47" nextid="LS.49-b1.3" />
+    <taxipoint id="LS.49-b1.3" posX="1945" posY="-2402" posZ="13.47" />
+    <taxipoint id="LS.48-b1.1" posX="2046.31" posY="-2492.63" posZ="13.47" nextid="LS.48-b1.2" />
+    <taxipoint id="LS.48-b1.2" posX="1945" posY="-2492" posZ="13.47" nextid="LS.48-b1.3" />
+    <taxipoint id="LS.48-b1.3" posX="1945" posY="-2402" posZ="13.47" />
+    <taxipoint id="LS.b1-north.1" posX="1945" posY="-2402" posZ="13.47" nextid="LS.b1-north.2" />
+    <taxipoint id="LS.b1-north.2" posX="1945" posY="-2492" posZ="13.47" nextid="LS.b1-north.3" />
+    <taxipoint id="LS.b1-north.3" posX="1577.52" posY="-2493.56" posZ="13.47" />
+    <taxipoint id="LS.49-b2.1" posX="1993.19" posY="-2488.13" posZ="13.47" nextid="LS.49-b2.2" />
+    <taxipoint id="LS.49-b2.2" posX="1497" posY="-2493" posZ="13.47" nextid="LS.49-b2.3" />
+    <taxipoint id="LS.49-b2.3" posX="1480" posY="-2465" posZ="13.47" nextid="LS.49-b2.4" />
+    <taxipoint id="LS.49-b2.4" posX="1418" posY="-2449" posZ="13.47" />
+    <taxipoint id="LS.48-b2.1" posX="2046.31" posY="-2492.63" posZ="13.47" nextid="LS.48-b2.2" />
+    <taxipoint id="LS.48-b2.2" posX="1497" posY="-2493" posZ="13.47" nextid="LS.48-b2.3" />
+    <taxipoint id="LS.48-b2.3" posX="1480" posY="-2465" posZ="13.47" nextid="LS.48-b2.4" />
+    <taxipoint id="LS.48-b2.4" posX="1418" posY="-2449" posZ="13.47" />
+    <taxipoint id="LS.b2-north.1" posX="1418" posY="-2449" posZ="13.47" nextid="LS.b2-north.2" />
+    <taxipoint id="LS.b2-north.2" posX="1480" posY="-2465" posZ="13.47" nextid="LS.b2-north.3" />
+    <taxipoint id="LS.b2-north.3" posX="1497" posY="-2493" posZ="13.47" nextid="LS.b2-north.4" />
+    <taxipoint id="LS.b2-north.4" posX="1577.52" posY="-2493.56" posZ="13.47" />
+    <taxipoint id="LS.49-b3.1" posX="1993.19" posY="-2488.13" posZ="13.47" nextid="LS.49-b3.2" />
+    <taxipoint id="LS.49-b3.2" posX="1505" posY="-2493" posZ="13.47" nextid="LS.49-b3.3" />
+    <taxipoint id="LS.49-b3.3" posX="1485" posY="-2520" posZ="13.47" nextid="LS.49-b3.4" />
+    <taxipoint id="LS.49-b3.4" posX="1455" posY="-2535" posZ="13.47" nextid="LS.49-b3.5" />
+    <taxipoint id="LS.49-b3.5" posX="1428" posY="-2541" posZ="13.47" />
+    <taxipoint id="LS.48-b3.1" posX="2046.31" posY="-2492.63" posZ="13.47" nextid="LS.48-b3.2" />
+    <taxipoint id="LS.48-b3.2" posX="1505" posY="-2493" posZ="13.47" nextid="LS.48-b3.3" />
+    <taxipoint id="LS.48-b3.3" posX="1485" posY="-2520" posZ="13.47" nextid="LS.48-b3.4" />
+    <taxipoint id="LS.48-b3.4" posX="1455" posY="-2535" posZ="13.47" nextid="LS.48-b3.5" />
+    <taxipoint id="LS.48-b3.5" posX="1428" posY="-2541" posZ="13.47" />
+    <taxipoint id="LS.b3-north.1" posX="1428" posY="-2541" posZ="13.47" nextid="LS.b3-north.2" />
+    <taxipoint id="LS.b3-north.2" posX="1455" posY="-2535" posZ="13.47" nextid="LS.b3-north.3" />
+    <taxipoint id="LS.b3-north.3" posX="1485" posY="-2520" posZ="13.47" nextid="LS.b3-north.4" />
+    <taxipoint id="LS.b3-north.4" posX="1505" posY="-2493" posZ="13.47" nextid="LS.b3-north.5" />
+    <taxipoint id="LS.b3-north.5" posX="1577.52" posY="-2493.56" posZ="13.47" />
+    <taxipoint id="LS.b3-south.1" posX="1428" posY="-2541" posZ="13.47" nextid="LS.b3-south.2" />
+    <taxipoint id="LS.b3-south.2" posX="1450" posY="-2575" posZ="13.47" nextid="LS.b3-south.3" />
+    <taxipoint id="LS.b3-south.3" posX="1494.1" posY="-2593.7" posZ="13.47" />
+    <taxipoint id="LS.49-s1.1" posX="1993.19" posY="-2488.13" posZ="13.47" nextid="LS.49-s1.2" />
+    <taxipoint id="LS.49-s1.2" posX="1868" posY="-2492" posZ="13.47" nextid="LS.49-s1.3" />
+    <taxipoint id="LS.49-s1.3" posX="1862" posY="-2450" posZ="13.47" nextid="LS.49-s1.4" />
+    <taxipoint id="LS.49-s1.4" posX="1859" posY="-2420" posZ="13.47" nextid="LS.49-s1.5" />
+    <taxipoint id="LS.49-s1.5" posX="1859" posY="-2386" posZ="13.47" />
+    <taxipoint id="LS.48-s1.1" posX="2046.31" posY="-2492.63" posZ="13.47" nextid="LS.48-s1.2" />
+    <taxipoint id="LS.48-s1.2" posX="1868" posY="-2492" posZ="13.47" nextid="LS.48-s1.3" />
+    <taxipoint id="LS.48-s1.3" posX="1862" posY="-2450" posZ="13.47" nextid="LS.48-s1.4" />
+    <taxipoint id="LS.48-s1.4" posX="1859" posY="-2420" posZ="13.47" nextid="LS.48-s1.5" />
+    <taxipoint id="LS.48-s1.5" posX="1859" posY="-2386" posZ="13.47" />
+    <taxipoint id="LS.s1-north.1" posX="1859" posY="-2386" posZ="13.47" nextid="LS.s1-north.2" />
+    <taxipoint id="LS.s1-north.2" posX="1859" posY="-2420" posZ="13.47" nextid="LS.s1-north.3" />
+    <taxipoint id="LS.s1-north.3" posX="1862" posY="-2450" posZ="13.47" nextid="LS.s1-north.4" />
+    <taxipoint id="LS.s1-north.4" posX="1868" posY="-2492" posZ="13.47" nextid="LS.s1-north.5" />
+    <taxipoint id="LS.s1-north.5" posX="1577.52" posY="-2493.56" posZ="13.47" />
+    <taxipoint id="LS.49-s2.1" posX="1993.19" posY="-2488.13" posZ="13.47" nextid="LS.49-s2.2" />
+    <taxipoint id="LS.49-s2.2" posX="1821" posY="-2492" posZ="13.47" nextid="LS.49-s2.3" />
+    <taxipoint id="LS.49-s2.3" posX="1821" posY="-2429" posZ="13.47" />
+    <taxipoint id="LS.48-s2.1" posX="2046.31" posY="-2492.63" posZ="13.47" nextid="LS.48-s2.2" />
+    <taxipoint id="LS.48-s2.2" posX="1821" posY="-2492" posZ="13.47" nextid="LS.48-s2.3" />
+    <taxipoint id="LS.48-s2.3" posX="1821" posY="-2429" posZ="13.47" />
+    <taxipoint id="LS.s2-north.1" posX="1821" posY="-2429" posZ="13.47" nextid="LS.s2-north.2" />
+    <taxipoint id="LS.s2-north.2" posX="1821" posY="-2492" posZ="13.47" nextid="LS.s2-north.3" />
+    <taxipoint id="LS.s2-north.3" posX="1577.52" posY="-2493.56" posZ="13.47" />
+    <taxipoint id="LS.49-s3.1" posX="1993.19" posY="-2488.13" posZ="13.47" nextid="LS.49-s3.2" />
+    <taxipoint id="LS.49-s3.2" posX="1741" posY="-2492" posZ="13.47" nextid="LS.49-s3.3" />
+    <taxipoint id="LS.49-s3.3" posX="1741" posY="-2456" posZ="13.47" nextid="LS.49-s3.4" />
+    <taxipoint id="LS.49-s3.4" posX="1733" posY="-2438" posZ="13.47" nextid="LS.49-s3.5" />
+    <taxipoint id="LS.49-s3.5" posX="1728" posY="-2418" posZ="13.47" />
+    <taxipoint id="LS.48-s3.1" posX="2046.31" posY="-2492.63" posZ="13.47" nextid="LS.48-s3.2" />
+    <taxipoint id="LS.48-s3.2" posX="1741" posY="-2492" posZ="13.47" nextid="LS.48-s3.3" />
+    <taxipoint id="LS.48-s3.3" posX="1741" posY="-2456" posZ="13.47" nextid="LS.48-s3.4" />
+    <taxipoint id="LS.48-s3.4" posX="1733" posY="-2438" posZ="13.47" nextid="LS.48-s3.5" />
+    <taxipoint id="LS.48-s3.5" posX="1728" posY="-2418" posZ="13.47" />
+    <taxipoint id="LS.s3-north.1" posX="1728" posY="-2418" posZ="13.47" nextid="LS.s3-north.2" />
+    <taxipoint id="LS.s3-north.2" posX="1733" posY="-2438" posZ="13.47" nextid="LS.s3-north.3" />
+    <taxipoint id="LS.s3-north.3" posX="1741" posY="-2456" posZ="13.47" nextid="LS.s3-north.4" />
+    <taxipoint id="LS.s3-north.4" posX="1741" posY="-2492" posZ="13.47" nextid="LS.s3-north.5" />
+    <taxipoint id="LS.s3-north.5" posX="1577.52" posY="-2493.56" posZ="13.47" />
+    <taxipoint id="LS.49-s4.1" posX="1993.19" posY="-2488.13" posZ="13.47" nextid="LS.49-s4.2" />
+    <taxipoint id="LS.49-s4.2" posX="1645" posY="-2492" posZ="13.47" nextid="LS.49-s4.3" />
+    <taxipoint id="LS.49-s4.3" posX="1645" posY="-2425" posZ="13.47" />
+    <taxipoint id="LS.48-s4.1" posX="2046.31" posY="-2492.63" posZ="13.47" nextid="LS.48-s4.2" />
+    <taxipoint id="LS.48-s4.2" posX="1645" posY="-2492" posZ="13.47" nextid="LS.48-s4.3" />
+    <taxipoint id="LS.48-s4.3" posX="1645" posY="-2425" posZ="13.47" />
+    <taxipoint id="LS.s4-north.1" posX="1645" posY="-2425" posZ="13.47" nextid="LS.s4-north.2" />
+    <taxipoint id="LS.s4-north.2" posX="1645" posY="-2492" posZ="13.47" nextid="LS.s4-north.3" />
+    <taxipoint id="LS.s4-north.3" posX="1577.52" posY="-2493.56" posZ="13.47" />
+    <taxipoint id="LV.46-b1.1" posX="1476.47" posY="1718.76" posZ="10.75" nextid="LV.46-b1.2" />
+    <taxipoint id="LV.46-b1.2" posX="1477" posY="1740" posZ="10.75" nextid="LV.46-b1.3" />
+    <taxipoint id="LV.46-b1.3" posX="1396" posY="1740" posZ="10.75" />
+    <taxipoint id="LV.44-b1.1" posX="1480.41" posY="1697.75" posZ="10.75" nextid="LV.44-b1.2" />
+    <taxipoint id="LV.44-b1.2" posX="1477" posY="1740" posZ="10.75" nextid="LV.44-b1.3" />
+    <taxipoint id="LV.44-b1.3" posX="1396" posY="1740" posZ="10.75" />
+    <taxipoint id="LV.b1-43.1" posX="1396" posY="1740" posZ="10.75" nextid="LV.b1-43.2" />
+    <taxipoint id="LV.b1-43.2" posX="1477" posY="1740" posZ="10.75" nextid="LV.b1-43.3" />
+    <taxipoint id="LV.b1-43.3" posX="1475.7" posY="1642.63" posZ="10.75" />
+    <taxipoint id="LV.b1-48.1" posX="1396" posY="1740" posZ="10.75" nextid="LV.b1-48.2" />
+    <taxipoint id="LV.b1-48.2" posX="1477" posY="1740" posZ="10.75" nextid="LV.b1-48.3" />
+    <taxipoint id="LV.b1-48.3" posX="1479.77" posY="1716.34" posZ="10.75" />
+    <taxipoint id="LV.46-b2.1" posX="1476.47" posY="1718.76" posZ="10.75" nextid="LV.46-b2.2" />
+    <taxipoint id="LV.46-b2.2" posX="1477" posY="1665" posZ="10.75" nextid="LV.46-b2.3" />
+    <taxipoint id="LV.46-b2.3" posX="1396" posY="1665" posZ="10.75" />
+    <taxipoint id="LV.44-b2.1" posX="1480.41" posY="1697.75" posZ="10.75" nextid="LV.44-b2.2" />
+    <taxipoint id="LV.44-b2.2" posX="1477" posY="1665" posZ="10.75" nextid="LV.44-b2.3" />
+    <taxipoint id="LV.44-b2.3" posX="1396" posY="1665" posZ="10.75" />
+    <taxipoint id="LV.b2-43.1" posX="1396" posY="1665" posZ="10.75" nextid="LV.b2-43.2" />
+    <taxipoint id="LV.b2-43.2" posX="1477" posY="1665" posZ="10.75" nextid="LV.b2-43.3" />
+    <taxipoint id="LV.b2-43.3" posX="1475.7" posY="1642.63" posZ="10.75" />
+    <taxipoint id="LV.b2-48.1" posX="1396" posY="1665" posZ="10.75" nextid="LV.b2-48.2" />
+    <taxipoint id="LV.b2-48.2" posX="1477" posY="1665" posZ="10.75" nextid="LV.b2-48.3" />
+    <taxipoint id="LV.b2-48.3" posX="1479.77" posY="1716.34" posZ="10.75" />
+    <taxipoint id="LV.46-b3.1" posX="1476.47" posY="1718.76" posZ="10.75" nextid="LV.46-b3.2" />
+    <taxipoint id="LV.46-b3.2" posX="1477" posY="1590" posZ="10.75" nextid="LV.46-b3.3" />
+    <taxipoint id="LV.46-b3.3" posX="1396" posY="1590" posZ="10.75" />
+    <taxipoint id="LV.44-b3.1" posX="1480.41" posY="1697.75" posZ="10.75" nextid="LV.44-b3.2" />
+    <taxipoint id="LV.44-b3.2" posX="1477" posY="1590" posZ="10.75" nextid="LV.44-b3.3" />
+    <taxipoint id="LV.44-b3.3" posX="1396" posY="1590" posZ="10.75" />
+    <taxipoint id="LV.b3-43.1" posX="1396" posY="1590" posZ="10.75" nextid="LV.b3-43.2" />
+    <taxipoint id="LV.b3-43.2" posX="1477" posY="1590" posZ="10.75" nextid="LV.b3-43.3" />
+    <taxipoint id="LV.b3-43.3" posX="1475.7" posY="1642.63" posZ="10.75" />
+    <taxipoint id="LV.b3-48.1" posX="1396" posY="1590" posZ="10.75" nextid="LV.b3-48.2" />
+    <taxipoint id="LV.b3-48.2" posX="1477" posY="1590" posZ="10.75" nextid="LV.b3-48.3" />
+    <taxipoint id="LV.b3-48.3" posX="1479.77" posY="1716.34" posZ="10.75" />
+    <taxipoint id="LV.46-b4.1" posX="1476.47" posY="1718.76" posZ="10.75" nextid="LV.46-b4.2" />
+    <taxipoint id="LV.46-b4.2" posX="1477" posY="1598" posZ="10.75" nextid="LV.46-b4.3" />
+    <taxipoint id="LV.46-b4.3" posX="1577" posY="1598" posZ="10.75" />
+    <taxipoint id="LV.44-b4.1" posX="1480.41" posY="1697.75" posZ="10.75" nextid="LV.44-b4.2" />
+    <taxipoint id="LV.44-b4.2" posX="1477" posY="1598" posZ="10.75" nextid="LV.44-b4.3" />
+    <taxipoint id="LV.44-b4.3" posX="1577" posY="1598" posZ="10.75" />
+    <taxipoint id="LV.b4-43.1" posX="1577" posY="1598" posZ="10.75" nextid="LV.b4-43.2" />
+    <taxipoint id="LV.b4-43.2" posX="1477" posY="1598" posZ="10.75" nextid="LV.b4-43.3" />
+    <taxipoint id="LV.b4-43.3" posX="1475.7" posY="1642.63" posZ="10.75" />
+    <taxipoint id="LV.b4-48.1" posX="1577" posY="1598" posZ="10.75" nextid="LV.b4-48.2" />
+    <taxipoint id="LV.b4-48.2" posX="1477" posY="1598" posZ="10.75" nextid="LV.b4-48.3" />
+    <taxipoint id="LV.b4-48.3" posX="1479.77" posY="1716.34" posZ="10.75" />
+    <taxipoint id="LV.46-s1.1" posX="1476.47" posY="1718.76" posZ="10.75" nextid="LV.46-s1.2" />
+    <taxipoint id="LV.46-s1.2" posX="1477" posY="1785" posZ="10.75" nextid="LV.46-s1.3" />
+    <taxipoint id="LV.46-s1.3" posX="1440" posY="1800" posZ="10.75" nextid="LV.46-s1.4" />
+    <taxipoint id="LV.46-s1.4" posX="1425" posY="1829" posZ="10.75" />
+    <taxipoint id="LV.44-s1.1" posX="1480.41" posY="1697.75" posZ="10.75" nextid="LV.44-s1.2" />
+    <taxipoint id="LV.44-s1.2" posX="1477" posY="1785" posZ="10.75" nextid="LV.44-s1.3" />
+    <taxipoint id="LV.44-s1.3" posX="1440" posY="1800" posZ="10.75" nextid="LV.44-s1.4" />
+    <taxipoint id="LV.44-s1.4" posX="1425" posY="1829" posZ="10.75" />
+    <taxipoint id="LV.s1-43.1" posX="1425" posY="1829" posZ="10.75" nextid="LV.s1-43.2" />
+    <taxipoint id="LV.s1-43.2" posX="1440" posY="1800" posZ="10.75" nextid="LV.s1-43.3" />
+    <taxipoint id="LV.s1-43.3" posX="1477" posY="1785" posZ="10.75" nextid="LV.s1-43.4" />
+    <taxipoint id="LV.s1-43.4" posX="1475.7" posY="1642.63" posZ="10.75" />
+    <taxipoint id="LV.s1-48.1" posX="1425" posY="1829" posZ="10.75" nextid="LV.s1-48.2" />
+    <taxipoint id="LV.s1-48.2" posX="1440" posY="1800" posZ="10.75" nextid="LV.s1-48.3" />
+    <taxipoint id="LV.s1-48.3" posX="1477" posY="1785" posZ="10.75" nextid="LV.s1-48.4" />
+    <taxipoint id="LV.s1-48.4" posX="1479.77" posY="1716.34" posZ="10.75" />
+    <taxipoint id="LV.46-s2.1" posX="1476.47" posY="1718.76" posZ="10.75" nextid="LV.46-s2.2" />
+    <taxipoint id="LV.46-s2.2" posX="1477" posY="1785" posZ="10.75" nextid="LV.46-s2.3" />
+    <taxipoint id="LV.46-s2.3" posX="1477" posY="1829" posZ="10.75" />
+    <taxipoint id="LV.44-s2.1" posX="1480.41" posY="1697.75" posZ="10.75" nextid="LV.44-s2.2" />
+    <taxipoint id="LV.44-s2.2" posX="1477" posY="1785" posZ="10.75" nextid="LV.44-s2.3" />
+    <taxipoint id="LV.44-s2.3" posX="1477" posY="1829" posZ="10.75" />
+    <taxipoint id="LV.s2-43.1" posX="1477" posY="1829" posZ="10.75" nextid="LV.s2-43.2" />
+    <taxipoint id="LV.s2-43.2" posX="1477" posY="1785" posZ="10.75" nextid="LV.s2-43.3" />
+    <taxipoint id="LV.s2-43.3" posX="1475.7" posY="1642.63" posZ="10.75" />
+    <taxipoint id="LV.s2-48.1" posX="1477" posY="1829" posZ="10.75" nextid="LV.s2-48.2" />
+    <taxipoint id="LV.s2-48.2" posX="1477" posY="1785" posZ="10.75" nextid="LV.s2-48.3" />
+    <taxipoint id="LV.s2-48.3" posX="1479.77" posY="1716.34" posZ="10.75" />
+    <taxipoint id="LV.46-s3.1" posX="1476.47" posY="1718.76" posZ="10.75" nextid="LV.46-s3.2" />
+    <taxipoint id="LV.46-s3.2" posX="1477" posY="1785" posZ="10.75" nextid="LV.46-s3.3" />
+    <taxipoint id="LV.46-s3.3" posX="1512" posY="1800" posZ="10.75" nextid="LV.46-s3.4" />
+    <taxipoint id="LV.46-s3.4" posX="1522" posY="1829" posZ="10.75" />
+    <taxipoint id="LV.44-s3.1" posX="1480.41" posY="1697.75" posZ="10.75" nextid="LV.44-s3.2" />
+    <taxipoint id="LV.44-s3.2" posX="1477" posY="1785" posZ="10.75" nextid="LV.44-s3.3" />
+    <taxipoint id="LV.44-s3.3" posX="1512" posY="1800" posZ="10.75" nextid="LV.44-s3.4" />
+    <taxipoint id="LV.44-s3.4" posX="1522" posY="1829" posZ="10.75" />
+    <taxipoint id="LV.s3-43.1" posX="1522" posY="1829" posZ="10.75" nextid="LV.s3-43.2" />
+    <taxipoint id="LV.s3-43.2" posX="1512" posY="1800" posZ="10.75" nextid="LV.s3-43.3" />
+    <taxipoint id="LV.s3-43.3" posX="1477" posY="1785" posZ="10.75" nextid="LV.s3-43.4" />
+    <taxipoint id="LV.s3-43.4" posX="1475.7" posY="1642.63" posZ="10.75" />
+    <taxipoint id="LV.s3-48.1" posX="1522" posY="1829" posZ="10.75" nextid="LV.s3-48.2" />
+    <taxipoint id="LV.s3-48.2" posX="1512" posY="1800" posZ="10.75" nextid="LV.s3-48.3" />
+    <taxipoint id="LV.s3-48.3" posX="1477" posY="1785" posZ="10.75" nextid="LV.s3-48.4" />
+    <taxipoint id="LV.s3-48.4" posX="1479.77" posY="1716.34" posZ="10.75" />
+    <taxipoint id="SF.43-b1.1" posX="-1542.31" posY="-47.2" posZ="14.06" nextid="SF.43-b1.2" />
+    <taxipoint id="SF.43-b1.2" posX="-1702" posY="-213" posZ="14.06" nextid="SF.43-b1.3" />
+    <taxipoint id="SF.43-b1.3" posX="-1683" posY="-232" posZ="14.06" />
+    <taxipoint id="SF.41-b1.1" posX="-1606.59" posY="-116.58" posZ="14.06" nextid="SF.41-b1.2" />
+    <taxipoint id="SF.41-b1.2" posX="-1702" posY="-213" posZ="14.06" nextid="SF.41-b1.3" />
+    <taxipoint id="SF.41-b1.3" posX="-1683" posY="-232" posZ="14.06" />
+    <taxipoint id="SF.b1-49.1" posX="-1683" posY="-232" posZ="14.06" nextid="SF.b1-49.2" />
+    <taxipoint id="SF.b1-49.2" posX="-1702" posY="-213" posZ="14.06" nextid="SF.b1-49.3" />
+    <taxipoint id="SF.b1-49.3" posX="-1627.58" posY="-138.9" posZ="14.06" />
+    <taxipoint id="SF.b1-44.1" posX="-1683" posY="-232" posZ="14.06" nextid="SF.b1-44.2" />
+    <taxipoint id="SF.b1-44.2" posX="-1702" posY="-213" posZ="14.06" nextid="SF.b1-44.3" />
+    <taxipoint id="SF.b1-44.3" posX="-1594.25" posY="-106.94" posZ="14.06" />
+    <taxipoint id="SF.43-b2.1" posX="-1542.31" posY="-47.2" posZ="14.06" nextid="SF.43-b2.2" />
+    <taxipoint id="SF.43-b2.2" posX="-1566.5" posY="-77.5" posZ="14.06" nextid="SF.43-b2.3" />
+    <taxipoint id="SF.43-b2.3" posX="-1517" posY="-127" posZ="14.06" />
+    <taxipoint id="SF.41-b2.1" posX="-1606.59" posY="-116.58" posZ="14.06" nextid="SF.41-b2.2" />
+    <taxipoint id="SF.41-b2.2" posX="-1566.5" posY="-77.5" posZ="14.06" nextid="SF.41-b2.3" />
+    <taxipoint id="SF.41-b2.3" posX="-1517" posY="-127" posZ="14.06" />
+    <taxipoint id="SF.b2-49.1" posX="-1517" posY="-127" posZ="14.06" nextid="SF.b2-49.2" />
+    <taxipoint id="SF.b2-49.2" posX="-1566.5" posY="-77.5" posZ="14.06" nextid="SF.b2-49.3" />
+    <taxipoint id="SF.b2-49.3" posX="-1627.58" posY="-138.9" posZ="14.06" />
+    <taxipoint id="SF.b2-44.1" posX="-1517" posY="-127" posZ="14.06" nextid="SF.b2-44.2" />
+    <taxipoint id="SF.b2-44.2" posX="-1566.5" posY="-77.5" posZ="14.06" nextid="SF.b2-44.3" />
+    <taxipoint id="SF.b2-44.3" posX="-1594.25" posY="-106.94" posZ="14.06" />
+    <taxipoint id="SF.43-b3.1" posX="-1542.31" posY="-47.2" posZ="14.06" nextid="SF.43-b3.2" />
+    <taxipoint id="SF.43-b3.2" posX="-1523" posY="-34" posZ="14.06" nextid="SF.43-b3.3" />
+    <taxipoint id="SF.43-b3.3" posX="-1415" posY="-78" posZ="14.06" />
+    <taxipoint id="SF.41-b3.1" posX="-1606.59" posY="-116.58" posZ="14.06" nextid="SF.41-b3.2" />
+    <taxipoint id="SF.41-b3.2" posX="-1523" posY="-34" posZ="14.06" nextid="SF.41-b3.3" />
+    <taxipoint id="SF.41-b3.3" posX="-1415" posY="-78" posZ="14.06" />
+    <taxipoint id="SF.b3-49.1" posX="-1415" posY="-78" posZ="14.06" nextid="SF.b3-49.2" />
+    <taxipoint id="SF.b3-49.2" posX="-1523" posY="-34" posZ="14.06" nextid="SF.b3-49.3" />
+    <taxipoint id="SF.b3-49.3" posX="-1627.58" posY="-138.9" posZ="14.06" />
+    <taxipoint id="SF.b3-44.1" posX="-1415" posY="-78" posZ="14.06" nextid="SF.b3-44.2" />
+    <taxipoint id="SF.b3-44.2" posX="-1523" posY="-34" posZ="14.06" nextid="SF.b3-44.3" />
+    <taxipoint id="SF.b3-44.3" posX="-1594.25" posY="-106.94" posZ="14.06" />
+    <taxipoint id="SF.43-b4.1" posX="-1542.31" posY="-47.2" posZ="14.06" nextid="SF.43-b4.2" />
+    <taxipoint id="SF.43-b4.2" posX="-1440.5" posY="48.5" posZ="14.06" nextid="SF.43-b4.3" />
+    <taxipoint id="SF.43-b4.3" posX="-1325" posY="5" posZ="14.06" />
+    <taxipoint id="SF.41-b4.1" posX="-1606.59" posY="-116.58" posZ="14.06" nextid="SF.41-b4.2" />
+    <taxipoint id="SF.41-b4.2" posX="-1440.5" posY="48.5" posZ="14.06" nextid="SF.41-b4.3" />
+    <taxipoint id="SF.41-b4.3" posX="-1325" posY="5" posZ="14.06" />
+    <taxipoint id="SF.b4-49.1" posX="-1325" posY="5" posZ="14.06" nextid="SF.b4-49.2" />
+    <taxipoint id="SF.b4-49.2" posX="-1440.5" posY="48.5" posZ="14.06" nextid="SF.b4-49.3" />
+    <taxipoint id="SF.b4-49.3" posX="-1627.58" posY="-138.9" posZ="14.06" />
+    <taxipoint id="SF.b4-44.1" posX="-1325" posY="5" posZ="14.06" nextid="SF.b4-44.2" />
+    <taxipoint id="SF.b4-44.2" posX="-1440.5" posY="48.5" posZ="14.06" nextid="SF.b4-44.3" />
+    <taxipoint id="SF.b4-44.3" posX="-1594.25" posY="-106.94" posZ="14.06" />
+    <taxipoint id="SF.43-s1.1" posX="-1542.31" posY="-47.2" posZ="14.06" nextid="SF.43-s1.2" />
+    <taxipoint id="SF.43-s1.2" posX="-1658.5" posY="-169.5" posZ="14.06" nextid="SF.43-s1.3" />
+    <taxipoint id="SF.43-s1.3" posX="-1598" posY="-206" posZ="14.06" />
+    <taxipoint id="SF.41-s1.1" posX="-1606.59" posY="-116.58" posZ="14.06" nextid="SF.41-s1.2" />
+    <taxipoint id="SF.41-s1.2" posX="-1658.5" posY="-169.5" posZ="14.06" nextid="SF.41-s1.3" />
+    <taxipoint id="SF.41-s1.3" posX="-1598" posY="-206" posZ="14.06" />
+    <taxipoint id="SF.s1-49.1" posX="-1598" posY="-206" posZ="14.06" nextid="SF.s1-49.2" />
+    <taxipoint id="SF.s1-49.2" posX="-1658.5" posY="-169.5" posZ="14.06" nextid="SF.s1-49.3" />
+    <taxipoint id="SF.s1-49.3" posX="-1627.58" posY="-138.9" posZ="14.06" />
+    <taxipoint id="SF.s1-44.1" posX="-1598" posY="-206" posZ="14.06" nextid="SF.s1-44.2" />
+    <taxipoint id="SF.s1-44.2" posX="-1658.5" posY="-169.5" posZ="14.06" nextid="SF.s1-44.3" />
+    <taxipoint id="SF.s1-44.3" posX="-1594.25" posY="-106.94" posZ="14.06" />
+    <taxipoint id="SF.43-s2.1" posX="-1542.31" posY="-47.2" posZ="14.06" nextid="SF.43-s2.2" />
+    <taxipoint id="SF.43-s2.2" posX="-1618.5" posY="-129.5" posZ="14.06" nextid="SF.43-s2.3" />
+    <taxipoint id="SF.43-s2.3" posX="-1556" posY="-184" posZ="14.06" />
+    <taxipoint id="SF.41-s2.1" posX="-1606.59" posY="-116.58" posZ="14.06" nextid="SF.41-s2.2" />
+    <taxipoint id="SF.41-s2.2" posX="-1618.5" posY="-129.5" posZ="14.06" nextid="SF.41-s2.3" />
+    <taxipoint id="SF.41-s2.3" posX="-1556" posY="-184" posZ="14.06" />
+    <taxipoint id="SF.s2-49.1" posX="-1556" posY="-184" posZ="14.06" nextid="SF.s2-49.2" />
+    <taxipoint id="SF.s2-49.2" posX="-1618.5" posY="-129.5" posZ="14.06" nextid="SF.s2-49.3" />
+    <taxipoint id="SF.s2-49.3" posX="-1627.58" posY="-138.9" posZ="14.06" />
+    <taxipoint id="SF.s2-44.1" posX="-1556" posY="-184" posZ="14.06" nextid="SF.s2-44.2" />
+    <taxipoint id="SF.s2-44.2" posX="-1618.5" posY="-129.5" posZ="14.06" nextid="SF.s2-44.3" />
+    <taxipoint id="SF.s2-44.3" posX="-1594.25" posY="-106.94" posZ="14.06" />
+    <taxipoint id="SF.43-s3.1" posX="-1542.31" posY="-47.2" posZ="14.06" nextid="SF.43-s3.2" />
+    <taxipoint id="SF.43-s3.2" posX="-1382" posY="107" posZ="14.06" nextid="SF.43-s3.3" />
+    <taxipoint id="SF.43-s3.3" posX="-1345" posY="70" posZ="14.06" />
+    <taxipoint id="SF.41-s3.1" posX="-1606.59" posY="-116.58" posZ="14.06" nextid="SF.41-s3.2" />
+    <taxipoint id="SF.41-s3.2" posX="-1382" posY="107" posZ="14.06" nextid="SF.41-s3.3" />
+    <taxipoint id="SF.41-s3.3" posX="-1345" posY="70" posZ="14.06" />
+    <taxipoint id="SF.s3-49.1" posX="-1345" posY="70" posZ="14.06" nextid="SF.s3-49.2" />
+    <taxipoint id="SF.s3-49.2" posX="-1382" posY="107" posZ="14.06" nextid="SF.s3-49.3" />
+    <taxipoint id="SF.s3-49.3" posX="-1627.58" posY="-138.9" posZ="14.06" />
+    <taxipoint id="SF.s3-44.1" posX="-1345" posY="70" posZ="14.06" nextid="SF.s3-44.2" />
+    <taxipoint id="SF.s3-44.2" posX="-1382" posY="107" posZ="14.06" nextid="SF.s3-44.3" />
+    <taxipoint id="SF.s3-44.3" posX="-1594.25" posY="-106.94" posZ="14.06" />
     <!-- Taxi route -->
-    <taxiroute id="LS.49-north" posX="1993.1895" posY="-2488.1265" posZ="13.4627" from="LS.arr.49" to="LS.dep.north" first="LS.49-north.1" runways="LS.north" />
-    <taxiroute id="LS.49-south" posX="1993.1895" posY="-2488.1265" posZ="13.4627" from="LS.arr.49" to="LS.dep.south" first="LS.49-south.1" runways="LS.north,LS.south" />
-    <taxiroute id="LS.48-north" posX="2046.3146" posY="-2492.6272" posZ="13.4629" from="LS.arr.48" to="LS.dep.north" first="LS.48-north.1" runways="LS.north" />
-    <taxiroute id="LS.48-south" posX="2046.3146" posY="-2492.6272" posZ="13.4629" from="LS.arr.48" to="LS.dep.south" first="LS.48-south.1" runways="LS.north,LS.south" />
-    <taxiroute id="LV.46-43" posX="1476.4661" posY="1718.7635" posZ="10.7288" from="LV.arr.46" to="LV.dep.43" first="LV.46-43.1" runways="LV" />
-    <taxiroute id="LV.46-48" posX="1476.4661" posY="1718.7635" posZ="10.7288" from="LV.arr.46" to="LV.dep.48" first="LV.46-48.1" runways="LV" />
-    <taxiroute id="LV.44-48" posX="1480.411" posY="1697.752" posZ="10.7323" from="LV.arr.44" to="LV.dep.48" first="LV.44-48.1" runways="LV" />
-    <taxiroute id="LV.44-43" posX="1480.411" posY="1697.752" posZ="10.7323" from="LV.arr.44" to="LV.dep.43" first="LV.44-43.1" runways="LV" />
-    <taxiroute id="SF.43-49" posX="-1542.307" posY="-47.1985" posZ="14.0603" from="SF.arr.43" to="SF.dep.49" first="SF.43-49.1" runways="SF" />
-    <taxiroute id="SF.43-44" posX="-1542.307" posY="-47.1985" posZ="14.0603" from="SF.arr.43" to="SF.dep.44" first="SF.43-44.1" runways="SF" />
-    <taxiroute id="SF.41-44" posX="-1606.5895" posY="-116.576" posZ="15.3408" from="SF.arr.41" to="SF.dep.44" first="SF.41-44.1" runways="SF" />
-    <taxiroute id="SF.41-49" posX="-1606.5895" posY="-116.576" posZ="15.3408" from="SF.arr.41" to="SF.dep.49" first="SF.41-49.1" runways="SF" />
     <!-- Taxi point -->
-    <taxipoint id="LS.49-north.1" posX="1993.1895" posY="-2488.1265" posZ="13.4627" nextid="LS.49-north.2" />
-    <taxipoint id="LS.49-north.2" posX="1577.5233" posY="-2493.5564" posZ="13.4705" />
-    <taxipoint id="LS.49-south.1" posX="1993.1895" posY="-2488.1265" posZ="13.4627" nextid="LS.49-south.2" />
-    <taxipoint id="LS.49-south.2" posX="1494.0999" posY="-2490.5" posZ="13.47" nextid="LS.49-south.3" />
-    <taxipoint id="LS.49-south.3" posX="1494.0999" posY="-2593.6995" posZ="14.7567" />
-    <taxipoint id="LS.48-north.1" posX="2046.3146" posY="-2492.6272" posZ="13.4629" nextid="LS.48-north.2" />
-    <taxipoint id="LS.48-north.2" posX="1577.5233" posY="-2493.5564" posZ="13.4705" />
-    <taxipoint id="LS.48-south.1" posX="2046.3146" posY="-2492.6272" posZ="13.4629" nextid="LS.48-south.2" />
-    <taxipoint id="LS.48-south.2" posX="1494.0999" posY="-2492.6272" posZ="13.4629" nextid="LS.48-south.3" />
-    <taxipoint id="LS.48-south.3" posX="1494.0999" posY="-2593.6995" posZ="14.7567" />
-    <taxipoint id="LV.46-43.1" posX="1476.4661" posY="1718.7635" posZ="10.7288" nextid="LV.46-43.2" />
-    <taxipoint id="LV.46-43.2" posX="1475.702" posY="1642.6296" posZ="10.7448" />
-    <taxipoint id="LV.46-48.1" posX="1476.4661" posY="1718.7635" posZ="10.7288" nextid="LV.46-48.2" />
-    <taxipoint id="LV.46-48.2" posX="1479.7693" posY="1716.343" posZ="10.7705" />
-    <taxipoint id="LV.44-48.1" posX="1480.411" posY="1697.752" posZ="10.7323" nextid="LV.44-48.2" />
-    <taxipoint id="LV.44-48.2" posX="1479.7693" posY="1716.343" posZ="10.7705" />
-    <taxipoint id="LV.44-43.1" posX="1480.411" posY="1697.752" posZ="10.7323" nextid="LV.44-43.2" />
-    <taxipoint id="LV.44-43.2" posX="1475.702" posY="1642.6296" posZ="10.7448" />
-    <taxipoint id="SF.43-49.1" posX="-1542.307" posY="-47.1985" posZ="14.0603" nextid="SF.43-49.2" />
-    <taxipoint id="SF.43-49.2" posX="-1627.5796" posY="-138.8973" posZ="14.0598" />
-    <taxipoint id="SF.43-44.1" posX="-1542.307" posY="-47.1985" posZ="14.0603" nextid="SF.43-44.2" />
-    <taxipoint id="SF.43-44.2" posX="-1594.2548" posY="-106.94" posZ="14.0829" />
-    <taxipoint id="SF.41-44.1" posX="-1606.5895" posY="-116.576" posZ="15.3408" nextid="SF.41-44.2" />
-    <taxipoint id="SF.41-44.2" posX="-1594.2548" posY="-106.94" posZ="14.0829" />
-    <taxipoint id="SF.41-49.1" posX="-1606.5895" posY="-116.576" posZ="15.3408" nextid="SF.41-49.2" />
-    <taxipoint id="SF.41-49.2" posX="-1627.5796" posY="-138.8973" posZ="14.0598" />
     <!-- Circuit (planes fly it round and round) -->
     <circuit id="VM.circuit" posX="150" posY="2502.31" posZ="17.1" airport="VM" first="VM.c1" models="593,593,476,476" />
     <!-- Circuit point -->

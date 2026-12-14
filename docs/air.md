@@ -38,7 +38,7 @@ pulled out) the flying stops and the game's physics has it: what's in the air co
 | File | Elements | From |
 | --- | --- | --- |
 | `flights.map` | `flightpath` (from, to, gear up and down, duration), `flightframe` (5,216: position, forward, right, velocity) | Vanilla's `carrec041`-`049` in `data/Paths/carrec.img`: the airport ticket desk's flights (main.scm `PLANES`, which flies the AT-400 on 42-49; 41 only the ATP mod uses) |
-| `airports.map` | `airport`, `airspot` (a plane waits here: its runway, flights that start or end there), `taxiroute` + `taxipoint` (linked by `nextid`), `circuit` + `circuitpoint` | Ours, seeded from the ATP airport-traffic CLEO mod's coordinates; the circuit through the flight school's rings ([activities.md](activities.md)) |
+| `airports.map` | `airport`, `airspot` (a plane waits here: its runway, flights that start or end there), the parking stands, `taxiroute` + `taxipoint` (linked by `nextid`), `circuit` + `circuitpoint` | Ours, seeded from the ATP airport-traffic CLEO mod's coordinates; the circuit through the flight school's rings ([activities.md](activities.md)) |
 | `helis.map` | `helispot` (news: where a news helicopter circles, its radius and city) | Ours |
 
 - **Converting the flights:** `lua5.1 tools/convert/flights_to_maps.lua [folder with carrec.img]`
@@ -51,37 +51,41 @@ pulled out) the flying stops and the game's physics has it: what's in the air co
 ## Airliners (`schedule.lua`)
 
 Each plane (2 each of AT-400, Andromada, Shamal and Nevada: settings `at400`, `andromada`, `shamal`,
-`nevada`) waits at a departure spot (15-40 s, ours), takes off on a recording to another airport,
-lands, taxis to a departure spot there, and so on. Its pilot is `WMYPLT`, as in the ATP mod.
+`nevada`) waits at a parking stand (45-120 s, ours), taxis out, takes off on a recording to another airport,
+lands, taxis to a stand there, and so on. Its pilot is `WMYPLT`, as in the ATP mod.
 
-- **Booked as time windows:** runways, and every spot a roll or taxi passes within 30 m, with 10 s
-  either side. A plane takes off once its runway and its takeoff roll are clear.
-- **Landing:** 75 s before touchdown it asks for the landing roll, a taxi route to a departure spot,
-  and that spot from then on. Refused, it holds: a circle through that point (600 m across, 55 m/s),
+- **Stands** (`airspot` with `stand`, ours): planes wait off the runways, 45-120 s, and taxi out along a `taxiroute` to a departure
+  spot. Big ones (`big`) take any plane, `small` ones the Shamal and Nevada: 3 and 4 at Los Santos, 4 and 3 at Las Venturas and at San Fierro.
+  An airport without stands has them wait at the departure spots instead, on the runway (15-40 s).
+- **Booked as time windows:** a runway only while a plane is on it or near enough to touch one that is (`halfSize`: the AT-400 is
+  62 m wide), and every spot a roll or taxi passes, with 10 s either side. A plane leaves its stand once its whole way out
+  and the takeoff roll are clear.
+- **Landing:** 75 s before touchdown it asks for the landing roll, a taxi route to a stand it fits,
+  and that stand from then on. Refused, it holds: a circle through that point (600 m across, 55 m/s),
   at its own level over that runway (60 m higher and 300 m wider for each plane already holding),
   asking again every lap; cleared, it comes back down to the join point over a lap and rejoins the
-  recording where it left it. A grounded plane can always leave, so the airports never lock up.
+  recording where it left it.
+- **Patience:** a plane ready to leave for over 2 minutes goes first at its airport; the others wait, and arrivals hold.
 - **Planes the spots can't take** start in the air on their way in.
 - **Taken:** a player who pulls the pilot out (on the ground) has the plane: it leaves the
   timetable, its bookings are dropped, and what it stands on is never booked through. A plane taken
   or wrecked is replaced by another of its model in the air, on its way in. The pilot walks off as
   one of dimmskii-peds' pedestrians, fighting or fleeing by temper and fear.
 
-The ATP mod's spots are all on the runways, and landings at Las Venturas and San Fierro roll through
-the departure spots there, so each of those airports handles one plane at a time and busy planes hold
-(in `airtest`, 4 planes: 114 flights and 265 holding laps in 4 hours; 8 planes: 124 flights, 602
-laps). So more planes don't make more flights, only a longer queue. Simulated 2026-12-14, 12 hours each:
+The runways are the limit, not the number of planes. Simulated 2026-12-14, 12 hours each:
 
-| | Flights an hour | Time holding |
-| --- | --- | --- |
-| 8 planes, 45-120 s at a spot (until then) | 31 | 62% |
-| 16 planes, the same | 31 | 79% |
-| 8 planes, 15-40 s (now) | 38 | 62% |
-| 8 planes, five stands per airport off the runways (made-up places) | 51 | 23% |
+| | Flights an hour | Los Santos: takeoffs and landings an hour | Time holding |
+| --- | --- | --- | --- |
+| 8 planes waiting on the runways, 45-120 s (until then) | 31 | 11 | 62% |
+| 16 planes, the same | 31 | 14 | 79% |
+| **8 planes, stands (now)** | 47 | 29 | 13% |
+| 12 planes, stands | 49 | 31 | 33% |
+| 16 planes, stands | 54 | 31 | 41% |
 
-**Stands, next:** planes park off the runway and taxi back out to it, which the schedule can't do yet (a flight's recording
-starts on the runway). Their places come from in game: `/air mark <LS|SF|LV> stand` where a plane should park, facing
-the way it should, and `/air mark <LS|SF|LV> taxi` at each bend between there and the runway, in order. They go to the server log.
+**Where the stands are** was worked out from the game's collision maps, not in game: clear of everything over 1 m
+high, of the parked vehicles (cargens), of the runways and of each other, by the size of plane, and so is every taxi route (scripts on the dev
+machine, `~/ProjectVana/notes/airports`). Planes landing at Los Santos on flight 48 cross over two of the stands 22 m up. Move them in the
+Map Editor, or note better places in game with `/air mark <LS|SF|LV> <stand|taxi>` (they go to the server log).
 
 ## Verdant Meadows circuit
 
@@ -125,6 +129,6 @@ the pack's airliner), never in vanilla's no-plane zones and
 
 - **In-game checks:** everything flown (orientation from the recordings, gear, the hold and its
   rejoin, handovers, a pilot shot in flight).
-- **Stands and taxiways** off the runways (above).
+- **The stands in game:** planes on their wheels there, nothing in the way that has no collision (paint, plants), the turns.
 - **The ticket desk** (vanilla `PLANES`): buying a seat on the next real flight.
 - **Riding along:** players boarding an airliner as passengers.

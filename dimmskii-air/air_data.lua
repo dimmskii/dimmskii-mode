@@ -30,9 +30,10 @@ local fields = {
     },
     airspot = {
         { "airport", "string", nil, "its airport (id)" },
-        { "runway", "string", nil, "the runway it's on (one plane moves on a runway at a time)" },
+        { "runway", "string", nil, "the runway it's on (one plane moves on a runway at a time); none for a stand" },
         { "departs", "string", nil, "flightpaths that start here, comma-separated" },
         { "arrives", "string", nil, "flightpaths that end here, comma-separated" },
+        { "stand", "string", nil, "a parking stand off the runways: big (any plane) or small (Shamal, Nevada); taxi routes lead here and back out to a departure spot" },
     },
     taxiroute = {
         { "from", "string", nil, "the airspot it leaves" },

@@ -1,6 +1,6 @@
 -- The airliners' timetable, as the server keeps it whether or not anyone is near: each plane waits at a
--- departure spot, takes off on a vanilla flight recording, lands, taxis to a departure spot at that
--- airport, waits, and so on. Plain Lua (no MTA calls), so the self-test (test.lua) can run hours of it.
+-- parking stand, taxis out to a departure spot, takes off on a vanilla flight recording, lands, taxis to a stand at that
+-- airport, waits, and so on. (An airport without stands: they wait at the departure spots, on the runways.) Plain Lua (no MTA calls), so the self-test (test.lua) can run hours of it.
 -- Runways and spots are booked as time windows. A plane takes off once its takeoff roll is clear;
 -- AirConfig.join ms before touchdown it asks for its landing roll, the taxi after it and the spot it
 -- will wait at, and holds in a circle until it has them (the recording is rejoined where it was left).
@@ -15,25 +15,69 @@ local INF = math.huge
 
 local flightInfo = {}  -- flight id -> { frames, duration, liftoff, touchdown, origin, arrival, groundFrom, groundTo }
 local routesFrom = {}  -- arrival spot id -> { route, ... } with route.frames, .duration, .crossed
-local depSpots = {}    -- departure spot ids
+local waitSpots = {}   -- ids of the spots planes wait at: the stands, or the departure spots without any
+local runwayLines = {} -- runway -> { x0, y0, x1, y1 }: where planes roll on it
 
-local function near(x, y, spot) return (x - spot.x) ^ 2 + (y - spot.y) ^ 2 < C.spotRadius ^ 2 end
+local bigModels = {}
+for _, f in ipairs(C.fleet) do bigModels[f.model] = f.big or false end
+local function sizeOf(plane) return bigModels[plane.model] ~= false and "big" or "small" end -- (one it doesn't know: big)
+local function fits(plane, spot) return spot.stand ~= "small" or sizeOf(plane) == "small" end
 
--- Spots a run of frames passes (from t0 to t1 ms into them).
-local function crossed(frames, t0, t1)
+-- How near a plane of a size passes to a spot and is in the way of one there.
+local function reach(spot, size) return spot.stand and C.halfSize[spot.stand] + C.halfSize[size] or C.spotRadius end
+local function near(x, y, spot, size) return (x - spot.x) ^ 2 + (y - spot.y) ^ 2 < reach(spot, size) ^ 2 end
+
+-- Spots a plane of a size passes on a run of frames (from t0 to t1 ms into them), but for `but` and `but2`.
+local function crossed(frames, t0, t1, size, but, but2)
     local out = {}
     for _, fr in ipairs(frames) do
         if fr.t >= t0 and fr.t <= t1 then
-            for id, spot in pairs(AirSpots) do if not out[id] and near(fr.x, fr.y, spot) then out[id] = true end end
+            for id, spot in pairs(AirSpots) do
+                if not out[id] and id ~= but and id ~= but2 and near(fr.x, fr.y, spot, size) then out[id] = true end
+            end
         end
     end
     return out
 end
 
+-- When a run of frames is on a runway, or too near it for another plane to use it: from, to (ms), or nil.
+local function onRunway(frames, line, size)
+    local dx, dy = line[3] - line[1], line[4] - line[2]
+    local len2 = dx * dx + dy * dy
+    local within, from, to = (C.halfSize.big + C.halfSize[size]) ^ 2, nil, nil
+    for _, fr in ipairs(frames) do
+        local f = len2 > 0 and math.max(0, math.min(1, ((fr.x - line[1]) * dx + (fr.y - line[2]) * dy) / len2)) or 0
+        if (fr.x - line[1] - dx * f) ^ 2 + (fr.y - line[2] - dy * f) ^ 2 < within then from, to = from or fr.t, fr.t end
+    end
+    return from, to
+end
+
 function AirSchedule.prepare()
-    flightInfo, routesFrom, depSpots = {}, {}, {}
-    for id, spot in pairs(AirSpots) do if #spot.departs > 0 then depSpots[#depSpots + 1] = id end end
-    table.sort(depSpots)
+    flightInfo, routesFrom, waitSpots, runwayLines = {}, {}, {}, {}
+    local departures = {}
+    for id, spot in pairs(AirSpots) do
+        if spot.stand then waitSpots[#waitSpots + 1] = id elseif #spot.departs > 0 then departures[#departures + 1] = id end
+    end
+    if #waitSpots == 0 then waitSpots = departures end
+    table.sort(waitSpots)
+    -- A runway's line: between the two ends of the rolls on it, along the heading of its spots.
+    local function roll(spot, frames, t0, t1)
+        local h = math.rad(spot.heading)
+        local ax, ay = -math.sin(h), math.cos(h)
+        local line = runwayLines[spot.runway] or { spot.x, spot.y, spot.x, spot.y }
+        runwayLines[spot.runway] = line
+        for _, fr in ipairs(frames) do
+            if fr.t >= t0 and fr.t <= t1 then
+                local function along(x, y) return (x - spot.x) * ax + (y - spot.y) * ay end
+                local at, a, b = along(fr.x, fr.y), along(line[1], line[2]), along(line[3], line[4])
+                if at < math.min(a, b) then
+                    if a < b then line[1], line[2] = fr.x, fr.y else line[3], line[4] = fr.x, fr.y end
+                elseif at > math.max(a, b) then
+                    if a < b then line[3], line[4] = fr.x, fr.y else line[1], line[2] = fr.x, fr.y end
+                end
+            end
+        end
+    end
     for id, flight in pairs(Flights) do
         local frames = flight.frames
         if #frames > 1 then
@@ -43,9 +87,13 @@ function AirSchedule.prepare()
                 for _, f in ipairs(spot.departs) do if f == id then info.origin = sid end end
                 for _, f in ipairs(spot.arrives) do if f == id then info.arrival = sid end end
             end
-            info.groundFrom = crossed(frames, 0, liftoff)
-            info.groundTo = crossed(frames, touchdown, info.duration)
-            if info.origin and info.arrival then flightInfo[id] = info end
+            info.groundFrom = crossed(frames, 0, liftoff, "big")
+            info.groundTo = crossed(frames, touchdown, info.duration, "big")
+            if info.origin and info.arrival then
+                flightInfo[id] = info
+                roll(AirSpots[info.origin], frames, 0, liftoff)
+                roll(AirSpots[info.arrival], frames, touchdown, info.duration)
+            end
         end
     end
     for _, route in ipairs(TaxiRoutes) do
@@ -54,7 +102,16 @@ function AirSchedule.prepare()
             route.desc = { kind = "taxi", points = route.points, from = from.heading, to = to.heading }
             route.frames = Legs.build(route.desc)
             route.duration = Legs.duration(route.frames)
-            route.crossed = crossed(route.frames, 0, route.duration)
+            route.crossed, route.on = {}, {} -- by plane size: the spots it passes; the runways, and when it's on them
+            for size in pairs(C.halfSize) do
+                route.crossed[size] = crossed(route.frames, 0, route.duration, size, route.from, route.to)
+                route.on[size] = {}
+                for _, rw in ipairs(route.runways) do
+                    local on, off = 0, route.duration
+                    if runwayLines[rw] then on, off = onRunway(route.frames, runwayLines[rw], size) end
+                    if on then route.on[size][rw] = { on, off } end
+                end
+            end
             routesFrom[route.from] = routesFrom[route.from] or {}
             table.insert(routesFrom[route.from], route)
         end
@@ -62,7 +119,12 @@ function AirSchedule.prepare()
 end
 
 function AirSchedule.flightInfo(id) return flightInfo[id] end
-function AirSchedule.departureSpots() return depSpots end
+function AirSchedule.routes()
+    local out = {}
+    for _, list in pairs(routesFrom) do for _, r in ipairs(list) do out[#out + 1] = r end end
+    return out
+end
+function AirSchedule.waitSpots() return waitSpots end
 
 -- Bookings: resource ("spot:<id>", "runway:<id>") -> { { from, to, owner }, ... }.
 local bookings = {}
@@ -127,10 +189,43 @@ local function shuffled(list, random)
     return out
 end
 
--- Taking off: the runway and every spot the roll passes, from now until airborne.
+-- The plane at an airport that has been ready to leave for longest, once past AirConfig.patience: next on its runways.
+local function overdue(airport, planes, now)
+    local first
+    for _, p in pairs(planes or {}) do
+        if p.state == "wait" and AirSpots[p.spot].airport == airport and now - p.readyAt > C.patience
+            and (not first or p.readyAt < first.readyAt or p.readyAt == first.readyAt and p.id < first.id) then first = p end
+    end
+    return first
+end
+
+-- Taking off: the runway and every spot the roll passes, from now until airborne. From a stand: the way out to a departure
+-- spot first (the runways while it's on them, the spots it passes), then that flight's. Returns the flight, its info, what to
+-- book and the taxi route, if any.
 local function takeoffPlan(plane, now, random, obstacles)
     local spot = AirSpots[plane.spot]
-    local M = C.margin
+    local M, size = C.margin, sizeOf(plane)
+    if spot.stand then
+        for _, route in ipairs(shuffled(routesFrom[plane.spot] or {}, random)) do
+            local from = AirSpots[route.to]
+            local at = now + route.duration
+            for _, f in ipairs(shuffled(from.departs, random)) do
+                local info = flightInfo[f]
+                if info and routesFrom[info.arrival] then
+                    local off = at + info.liftoff + M
+                    local wins = { { "spot:" .. route.to, now, off } }
+                    for rw, on in pairs(route.on[size]) do
+                        wins[#wins + 1] = { "runway:" .. rw, now + on[1] - M, rw == from.runway and off or now + on[2] + M }
+                    end
+                    if not route.on[size][from.runway] then wins[#wins + 1] = { "runway:" .. from.runway, at - M, off } end
+                    for id in pairs(route.crossed[size]) do wins[#wins + 1] = { "spot:" .. id, now, at + M } end
+                    for id in pairs(info.groundFrom) do wins[#wins + 1] = { "spot:" .. id, at - M, off } end
+                    if allFree(wins, plane, obstacles) then return f, info, wins, route end
+                end
+            end
+        end
+        return nil
+    end
     for _, f in ipairs(shuffled(spot.departs, random)) do
         local info = flightInfo[f]
         if info and routesFrom[info.arrival] then
@@ -142,23 +237,26 @@ local function takeoffPlan(plane, now, random, obstacles)
     return nil
 end
 
--- Landing: from t ms into the flight, at time now: the landing roll, a taxi route to a departure spot,
--- and that spot from then on.
+-- Landing: from t ms into the flight, at time now: the landing roll, a taxi route to a stand (or a departure spot)
+-- it fits, and that from then on.
 local function landingPlan(plane, info, t, now, random, obstacles)
-    local M = C.margin
+    local M, size = C.margin, sizeOf(plane)
     local arrival = AirSpots[info.arrival]
     local touchdown = now + info.touchdown - t
     local landed = now + info.duration - t
     for _, route in ipairs(shuffled(routesFrom[info.arrival] or {}, random)) do
         local taxied = landed + route.duration
+        local off = route.on[size][arrival.runway]
         local wins = {
-            { "runway:" .. arrival.runway, touchdown - M, taxied + M },
+            { "runway:" .. arrival.runway, touchdown - M, landed + (off and off[2] or 0) + M },
             { "spot:" .. route.to, landed, INF },
         }
         for id in pairs(info.groundTo) do wins[#wins + 1] = { "spot:" .. id, touchdown - M, landed + M } end
-        for id in pairs(route.crossed) do if id ~= route.to then wins[#wins + 1] = { "spot:" .. id, landed, taxied + M } end end
-        for _, rw in ipairs(route.runways) do wins[#wins + 1] = { "runway:" .. rw, landed, taxied + M } end
-        if allFree(wins, plane, obstacles) then return route, wins end
+        for id in pairs(route.crossed[size]) do wins[#wins + 1] = { "spot:" .. id, landed, taxied + M } end
+        for rw, on in pairs(route.on[size]) do
+            if rw ~= arrival.runway then wins[#wins + 1] = { "runway:" .. rw, landed + on[1] - M, landed + on[2] + M } end
+        end
+        if fits(plane, AirSpots[route.to]) and allFree(wins, plane, obstacles) then return route, wins end
     end
     return nil
 end
@@ -173,7 +271,7 @@ local function parkLeg(spotId, start)
     return legOf(desc, Legs.build(desc), start)
 end
 
--- A plane put waiting at a departure spot.
+-- A plane put waiting at a stand or a departure spot.
 function AirSchedule.place(plane, spotId, now, readyAt)
     plane.state, plane.spot, plane.readyAt = "wait", spotId, readyAt or now
     plane.legs = { parkLeg(spotId, now) }
@@ -210,7 +308,13 @@ local function approach(plane, now, random, obstacles, planes)
     local down, downMs
     if rise > 0 then down, downMs = holdLap(rise, 0) end
     local at = now + (downMs or 0)
-    local route, wins = landingPlan(plane, info, t, at, random, obstacles)
+    local route, wins
+    -- Coming down, it's back at the join point a lap from now: not as another gets there.
+    local meets = false
+    for _, p in pairs(down and planes or {}) do
+        if p ~= plane and p.flight == plane.flight and p.approachAt and not p.holding and math.abs(p.approachAt - at) < 15000 then meets = true end
+    end
+    if not meets and not overdue(AirSpots[info.arrival].airport, planes, now) then route, wins = landingPlan(plane, info, t, at, random, obstacles) end
     if route then
         for _, w in ipairs(wins) do book(w[1], w[2], w[3], plane) end
         local rest = { kind = "flight", id = plane.flight, from = t }
@@ -241,18 +345,23 @@ function AirSchedule.step(plane, now, random, obstacles, planes)
     elseif kind == "taxi" then plane.state = "taxi"
     elseif plane.state ~= "wait" then
         plane.state = "wait"
-        plane.readyAt = now + random(C.wait[1], C.wait[2])
+        local wait = AirSpots[plane.spot].stand and C.standWait or C.wait
+        plane.readyAt = now + random(wait[1], wait[2])
     end
     if plane.approachAt and now >= plane.approachAt then return approach(plane, now, random, obstacles, planes) end
     if plane.state ~= "wait" or now < plane.readyAt then return end
-    local f, info, wins = takeoffPlan(plane, now, random, obstacles)
+    local first = overdue(AirSpots[plane.spot].airport, planes, now)
+    if first and first ~= plane then return end
+    local f, info, wins, route = takeoffPlan(plane, now, random, obstacles)
     if not f then return end
-    AirSchedule.release(plane, "spot:" .. plane.spot, now)
+    AirSchedule.release(plane, "spot:" .. plane.spot, route and now + C.margin or now)
     for _, w in ipairs(wins) do book(w[1], w[2], w[3], plane) end
     local out = { kind = "flight", id = f, to = info.touchdown - C.join }
     local frames = Legs.build(out, Flights)
-    plane.legs = { legOf(out, frames, now) }
-    plane.state, plane.flight, plane.approachAt, plane.spot = "flight", f, now + Legs.duration(frames), nil
+    local at = now + (route and route.duration or 0)
+    plane.legs = { legOf(out, frames, at) }
+    if route then table.insert(plane.legs, 1, legOf(route.desc, route.frames, now)) end
+    plane.state, plane.flight, plane.approachAt, plane.spot = route and "taxi" or "flight", f, at + Legs.duration(frames), nil
 end
 
 -- Where a plane is at time now: its leg, then x, y, z, fx, fy, fz, rx, ry, rz, vx, vy, vz, gear.
@@ -282,19 +391,21 @@ function AirSchedule.launch(plane, now, random)
     return true
 end
 
--- The fleet: planes of each configured model, placed at free departure spots, ready at staggered
--- times; those the spots can't take start in the air, on their way in. counts: setting -> count.
+-- The fleet: planes of each configured model, placed at free stands they fit (or departure spots), ready at staggered
+-- times; those there's no room for start in the air, on their way in. counts: setting -> count.
 function AirSchedule.build(counts, now, random)
     random = random or math.random
     bookings = {} -- the old fleet's bookings go with it
     local planes, id = {}, 0
-    local spots = shuffled(depSpots, random)
+    local spots = shuffled(waitSpots, random)
     for _, f in ipairs(C.fleet) do
         for _ = 1, counts[f.setting] or f.count do
             id = id + 1
             local plane = { id = id, model = f.model }
-            if spots[id] then
-                AirSchedule.place(plane, spots[id], now, now + random(0, C.wait[2]))
+            local at
+            for i, spot in ipairs(spots) do if fits(plane, AirSpots[spot]) then at = table.remove(spots, i) break end end
+            if at then
+                AirSchedule.place(plane, at, now, now + random(0, (AirSpots[at].stand and C.standWait or C.wait)[2]))
                 planes[id] = plane
             elseif AirSchedule.launch(plane, now, random) then
                 planes[id] = plane

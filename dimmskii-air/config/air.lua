@@ -5,11 +5,16 @@ AirConfig = {
     -- start in the air; the waiting spots are on the runways (the ATP mod's), so a busy airport keeps
     -- planes holding until there's room.
     fleet = {
-        { setting = "at400", model = 577, count = 2 },     -- AT-400 (vanilla's ticket-desk plane)
-        { setting = "andromada", model = 592, count = 2 },
+        { setting = "at400", model = 577, count = 2, big = true },     -- AT-400 (vanilla's ticket-desk plane)
+        { setting = "andromada", model = 592, count = 2, big = true },
         { setting = "shamal", model = 519, count = 2 },
         { setting = "nevada", model = 553, count = 2 },
     },
+    standWait = { 45000, 120000 }, -- at a parking stand before taxiing out (ours: boarding)
+    -- Half a big and a small plane's size with some air round it (AT-400: 62 x 59 m, Andromada 44 x 46, Nevada 29 x 22, Shamal
+    -- 20 x 19): how far apart planes keep on the ground, and from a runway in use.
+    halfSize = { big = 33, small = 16 },
+    patience = 120000, -- a plane ready to leave for longer than this goes first at its airport: the others wait, or hold
     wait = { 15000, 40000 },   -- at a departure spot before taking off (ours): they're on the runways, so short
     spotRadius = 30,           -- a spot is crossed by anything rolling this close to it
     margin = 10000,            -- added either side of every runway and spot window

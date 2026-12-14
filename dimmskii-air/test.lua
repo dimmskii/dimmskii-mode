@@ -1,6 +1,6 @@
 -- Console-only: runs hours of the airliners' timetable (schedule.lua) and the circuits, and checks
 -- them: every plane keeps flying, never jumps (from one leg to the next), no two planes are ever
--- within 25 m of each other on the ground or in a hold, none waits for ever, and the circuit planes
+-- within 25 m of each other on the ground (nor, with stands, near enough to touch wings), none waits for ever, and the circuit planes
 -- keep their spacing. No elements are made.
 -- Plain Lua apart from the command, so it also runs offline.
 AirTest = {}
@@ -19,7 +19,9 @@ function AirTest.run(seed)
     for _, f in ipairs(AirConfig.fleet) do counts[f.setting] = f.count end
     local planes = AirSchedule.build(counts, 0, random)
     local flights, longestWait, close, waitedSince = {}, 0, 0, {}
-    local closest = math.huge
+    local closest, tight, passes = math.huge, 0, 0
+    local halves = {}
+    for _, f in ipairs(AirConfig.fleet) do halves[f.model] = AirConfig.halfSize[f.big and "big" or "small"] end
     local last, jumps, worst = {}, 0, 0
     local holdLaps, topLevel, lapStarts = 0, 0, {}
     for now = 0, HOURS * 3600 * 1000, DT do
@@ -40,7 +42,7 @@ function AirTest.run(seed)
             end
             local before = plane.state
             AirSchedule.step(plane, now, random, nil, planes)
-            if before == "wait" and plane.state == "flight" then flights[plane.id] = (flights[plane.id] or 0) + 1 end
+            if before == "wait" and plane.state ~= "wait" then flights[plane.id] = (flights[plane.id] or 0) + 1 end
             if plane.state == "wait" then
                 waitedSince[plane.id] = waitedSince[plane.id] or now
                 longestWait = math.max(longestWait, now - waitedSince[plane.id])
@@ -54,14 +56,21 @@ function AirTest.run(seed)
             for _, plane in pairs(planes) do
                 local leg, x, y, z = AirSchedule.at(plane, now)
                 local low = leg.desc.kind ~= "flight" or z < 40
-                if low then pos[#pos + 1] = { plane = plane, x = x, y = y, z = z } end
+                if low then pos[#pos + 1] = { plane = plane, x = x, y = y, z = z, ground = leg.desc.kind ~= "hold",
+                    spot = leg.desc.kind == "park" or leg.desc.kind == "taxi", half = halves[plane.model] } end
             end
             for i = 1, #pos do
                 for j = i + 1, #pos do
                     local a, b = pos[i], pos[j]
                     local d = math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2 + (a.z - b.z) ^ 2)
-                    if d < closest then closest = d end
-                    if d < CLOSE then close = close + 1 end
+                    -- In the holds they're far up and pass through each other (client.lua): only told.
+                    if not (a.ground and b.ground) then
+                        if d < CLOSE then passes = passes + 1 end
+                    else
+                        if d < closest then closest = d end
+                        if d < CLOSE then close = close + 1 end
+                    end
+                    if a.spot and b.spot and d < a.half + b.half then tight = tight + 1 end
                 end
             end
         end
@@ -84,9 +93,12 @@ function AirTest.run(seed)
     end
     local total = 0
     for _, f in pairs(flights) do total = total + f end
-    lines[#lines + 1] = ("     %d flights, %d holding laps, the highest hold level %d"):format(total, holdLaps, topLevel)
+    lines[#lines + 1] = ("     %d flights, %d holding laps, the highest hold level %d; %d s within %d m of another in the holds"):format(total, holdLaps, topLevel, passes * 2, CLOSE)
     check(jumps == 0, ("no plane jumps (fastest %.0f m/s)"):format(worst * 1000 / DT))
     check(close == 0, ("no two planes within %d m on the ground (closest %.0f m)"):format(CLOSE, closest))
+    if #AirSchedule.waitSpots() > 0 and AirSpots[AirSchedule.waitSpots()[1]].stand then
+        check(tight == 0, "no two parked or taxiing planes near enough to touch wings")
+    end
     check(longestWait < 15 * 60000, ("nobody waited 15 minutes at a spot (longest %.1f min)"):format(longestWait / 60000))
 
     -- Circuits: the planes spaced evenly round the loop never meet.

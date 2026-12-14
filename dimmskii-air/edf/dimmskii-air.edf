@@ -26,9 +26,10 @@
         <data name="position" type="coord3d" default="0,0,0" />
         <data name="rotation" type="coord3d" default="0,0,0" />
         <data name="airport" type="string" default="" required="false" description="its airport (id)" />
-        <data name="runway" type="string" default="" required="false" description="the runway it's on (one plane moves on a runway at a time)" />
+        <data name="runway" type="string" default="" required="false" description="the runway it's on (one plane moves on a runway at a time); none for a stand" />
         <data name="departs" type="string" default="" required="false" description="flightpaths that start here, comma-separated" />
         <data name="arrives" type="string" default="" required="false" description="flightpaths that end here, comma-separated" />
+        <data name="stand" type="string" default="" required="false" description="a parking stand off the runways: big (any plane) or small (Shamal, Nevada); taxi routes lead here and back out to a departure spot" />
         <marker type="corona" size="3" color="#40FF40A0" />
     </element>
     <element name="taxiroute" friendlyname="Taxi route">
