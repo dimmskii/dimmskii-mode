@@ -89,7 +89,7 @@ py tools\setup_gamefiles.py
 | `data/shopping.dat` | the same name | shops and mod garages sell nothing |
 | `data/popcycle.dat`, `pedgrp.dat`, `cargrp.dat`, `peds.ide`, `vehicles.ide`, `pedstats.dat`, `ped.dat`, `info.zon`, `map.zon` | the same names | nobody spawns: no traffic, pedestrians or parked cars ([population.md](population.md)) |
 | (none: made from CJ's own face, [appearance.md](appearance.md)) | `face_cj.png` | CJ's own face isn't offered |
-| (none: cut by hand from the game's cutscene audio) | `voice/opdiner-number6.wav`, `-number7`, `-number9`, `-number45`, `-largesoda` | Big Smoke says nothing at the diner |
+| (none: cut by hand from the game's cutscene audio) | `voice/opdiner_6dip.wav`, `_7`, `_9`, `_45chs`, `_soda` (not used yet: `_6`, `_45`, `_9lrg`) | Big Smoke says nothing at the diner |
 
 Each missing file costs only what its row says, never the others, and the server runs anyway: its
 meta lists the files players get by pattern (`data/*.txd`), and MTA doesn't mind a pattern with
