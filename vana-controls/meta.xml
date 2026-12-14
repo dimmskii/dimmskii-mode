@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana controls" description="/use and /interact, the status line, every resource's actions as commands, prompts and menus" version="0.2.0" type="script" />
+    <info author="Dimmskii Mode" name="Vana controls" description="/use and /interact, the status line, every resource's actions as commands, prompts and menus" version="0.2.0" type="script" />
     <aclrequest>
         <right name="function.executeCommandHandler" access="true" /> <!-- /interact's box running other commands (with the player's own rights) -->
     </aclrequest>

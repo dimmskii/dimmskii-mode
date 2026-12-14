@@ -1,4 +1,5 @@
 addEventHandler("onResourceStart", resourceRoot, function()
+    setGameType("Dimmskii Mode") -- what the server browser shows
     outputServerLog("[vana-core] started on " .. getServerName() .. " (MTA " .. getVersion().sortable .. ")")
 end)
 

@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana air" description="Airliners on vanilla's flight recordings, the Verdant Meadows circuit, news and passing helicopters: a server timetable, elements only near players" version="0.1.0" type="script" edf:definition="edf/vana-air.edf" />
+    <info author="Dimmskii Mode" name="Vana air" description="Airliners on vanilla's flight recordings, the Verdant Meadows circuit, news and passing helicopters: a server timetable, elements only near players" version="0.1.0" type="script" edf:definition="edf/vana-air.edf" />
     <include resource="vana-lib" />
     <include resource="vana-core" />
     <include resource="vana-population" />

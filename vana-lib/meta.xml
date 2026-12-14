@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana lib" description="Shared services: map data, the game's data files and textures (docs/libraries.md)" version="2.0.0" type="script" />
+    <info author="Dimmskii Mode" name="Vana lib" description="Shared services: map data, the game's data files and textures (docs/libraries.md)" version="2.0.0" type="script" />
     <aclrequest>
         <!-- reading the data resources' .map files and the game's files in vana-retaildata (server.lua) -->
         <right name="general.ModifyOtherObjects" access="true" />

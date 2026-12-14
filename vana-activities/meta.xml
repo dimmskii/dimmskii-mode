@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana activities" description="Per-player activities: burglary, dating, side jobs, schools, races, minigames" version="0.1.0" type="script" edf:definition="edf/vana-activities.edf" />
+    <info author="Dimmskii Mode" name="Vana activities" description="Per-player activities: burglary, dating, side jobs, schools, races, minigames" version="0.1.0" type="script" edf:definition="edf/vana-activities.edf" />
     <include resource="vana-core" />
     <include resource="vana-lib" />
     <include resource="vana-text" />

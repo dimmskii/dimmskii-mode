@@ -48,7 +48,7 @@
 ## Ours
 
 - **Gas station icons** (`vana-vehicles/icons/`: `radar_gasstn`, `radar_gasair`, `radar_gaswater`,
-  PNG with their Paint.NET `.pdn` sources): drawn for ProjectVana by Dimmskii.
+  PNG with their Paint.NET `.pdn` sources): drawn for Dimmskii Mode by Dimmskii.
 
 ### Myths Maker 2.7 ("Animal World")
 

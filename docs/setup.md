@@ -162,7 +162,7 @@ on every start (`adminRights` in `vana-player/config/player.lua`; the `Console` 
 `Admin`). For reference, they are:
 
 ```xml
-<!-- ProjectVana -->
+<!-- Dimmskii Mode -->
 <right name="command.traffic" access="true"></right>
 <right name="command.peds" access="true"></right>
 <right name="command.wanted" access="true"></right>

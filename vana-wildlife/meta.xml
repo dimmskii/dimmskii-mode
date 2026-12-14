@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana wildlife" description="Animals at their places in the countryside (Myths Maker 2.7's animal pack)" version="0.2.0" type="script" edf:definition="edf/vana-wildlife.edf" />
+    <info author="Dimmskii Mode" name="Vana wildlife" description="Animals at their places in the countryside (Myths Maker 2.7's animal pack)" version="0.2.0" type="script" edf:definition="edf/vana-wildlife.edf" />
     <include resource="vana-lib" />
     <include resource="vana-core" />
     <!-- The levers (docs/wildlife.md): change them with /vanaset wildlife <name> <value> or the admin panel. -->

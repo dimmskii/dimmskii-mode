@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana map" description="Map points and radar blips for every resource; our own map (F11) with a legend and GPS" version="0.2.0" type="script" />
+    <info author="Dimmskii Mode" name="Vana map" description="Map points and radar blips for every resource; our own map (F11) with a legend and GPS" version="0.2.0" type="script" />
     <include resource="vana-lib" />
     <script src="config/categories.lua" type="shared" />
     <script src="config/blipsprites.lua" type="client" />

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts every Rockstar file ProjectVana needs into vana-retaildata/data (docs/setup.md, step 3): copied
+"""Puts every Rockstar file Dimmskii Mode needs into vana-retaildata/data (docs/setup.md, step 3): copied
 from your own GTA:SA install (PC v1.0), never committed. Runs on Windows and Linux (Python 3, nothing to
 install); file names are matched without regard to case.
 

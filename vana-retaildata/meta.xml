@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana retail data" description="The files from your own GTA:SA install, all in one place (data/, filled by tools/setup_gamefiles.py)" version="1.0.0" type="script" />
+    <info author="Dimmskii Mode" name="Vana retail data" description="The files from your own GTA:SA install, all in one place (data/, filled by tools/setup_gamefiles.py)" version="1.0.0" type="script" />
     <!-- No scripts: the server's files and the players' are both read through vana-lib (parseGameFile,
          loadGameTxd). Only what's listed here is sent to players. With patterns, MTA lists the files
          that are there and doesn't mind the ones that aren't: each missing one only costs what it

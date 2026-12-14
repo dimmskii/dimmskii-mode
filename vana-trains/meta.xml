@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana trains" description="Freight trains, the Brown Streak and the San Fierro trams: a server timetable, elements only near players" version="0.1.0" type="script" edf:definition="edf/vana-trains.edf" />
+    <info author="Dimmskii Mode" name="Vana trains" description="Freight trains, the Brown Streak and the San Fierro trams: a server timetable, elements only near players" version="0.1.0" type="script" edf:definition="edf/vana-trains.edf" />
     <include resource="vana-lib" />
     <include resource="vana-core" />
     <include resource="vana-population" />

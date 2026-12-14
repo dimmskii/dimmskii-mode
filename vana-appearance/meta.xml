@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana appearance" description="Players' faces, skin colours, haircuts and facial hair (an in-game test so far)" version="0.1.0" type="script" />
+    <info author="Dimmskii Mode" name="Vana appearance" description="Players' faces, skin colours, haircuts and facial hair (an in-game test so far)" version="0.1.0" type="script" />
     <include resource="vana-controls" />
     <include resource="vana-lib" />
     <script src="config/appearance.lua" type="shared" />

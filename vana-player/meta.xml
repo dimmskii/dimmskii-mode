@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana player" description="Server-side player persistence, spawning, wasted and busted" version="0.1.0" type="script" edf:definition="edf/vana-player.edf" />
+    <info author="Dimmskii Mode" name="Vana player" description="Server-side player persistence, spawning, wasted and busted" version="0.1.0" type="script" edf:definition="edf/vana-player.edf" />
     <include resource="vana-lib" />
     <!-- Accounts named after each player's serial, for per-player ACL rights (docs/player.md). -->
     <aclrequest>

@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana radio" description="Radio stations on one server clock: vanilla's programme, car and outside radios, music zones" version="0.1.0" type="script" edf:definition="edf/vana-radio.edf" />
+    <info author="Dimmskii Mode" name="Vana radio" description="Radio stations on one server clock: vanilla's programme, car and outside radios, music zones" version="0.1.0" type="script" edf:definition="edf/vana-radio.edf" />
     <include resource="vana-lib" />
     <include resource="vana-controls" />
     <script src="config/radio.lua" type="shared" />

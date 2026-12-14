@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana vehicles" description="Vehicle registry and persistence, fuel, radio stations per car" version="0.1.0" type="script" />
+    <info author="Dimmskii Mode" name="Vana vehicles" description="Vehicle registry and persistence, fuel, radio stations per car" version="0.1.0" type="script" />
     <include resource="vana-lib" />
     <include resource="vana-controls" />
     <include resource="vana-text" />

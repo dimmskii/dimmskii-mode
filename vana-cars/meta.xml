@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana cars" description="Added vehicles (new models of their own, never replacing vanilla ones), retextures as variants, and clean high-resolution shared vehicle textures" version="0.1.0" type="script" />
+    <info author="Dimmskii Mode" name="Vana cars" description="Added vehicles (new models of their own, never replacing vanilla ones), retextures as variants, and clean high-resolution shared vehicle textures" version="0.1.0" type="script" />
     <script src="config/vehicles.lua" type="shared" />
     <script src="config/cars.lua" type="shared" />
     <script src="server.lua" type="server" />

@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana encounters" description="Creatures and NPCs that appear at their places each day: Bigfoot" version="0.1.0" type="script" edf:definition="edf/vana-encounters.edf" />
+    <info author="Dimmskii Mode" name="Vana encounters" description="Creatures and NPCs that appear at their places each day: Bigfoot" version="0.1.0" type="script" edf:definition="edf/vana-encounters.edf" />
     <include resource="vana-lib" />
     <include resource="vana-core" />
     <script src="config/encounters.lua" type="shared" />

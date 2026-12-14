@@ -60,7 +60,7 @@ for id = 0, 63 do
     writeFile(OUT .. "/" .. name .. "/paths.map", table.concat(out, "\n"))
     writeFile(OUT .. "/" .. name .. "/meta.xml", ([[
 <meta>
-    <info type="map" name="%s" author="ProjectVana" description="Path graph, area %d (GTA:SA's NODES%d): open it in the Map Editor (definitions: vana-paths)" version="1.0.0" edf:definitions="vana-paths" />
+    <info type="map" name="%s" author="Dimmskii Mode" description="Path graph, area %d (GTA:SA's NODES%d): open it in the Map Editor (definitions: vana-paths)" version="1.0.0" edf:definitions="vana-paths" />
     <map src="paths.map" dimension="0" />
 </meta>
 ]]):format(name, id, id))

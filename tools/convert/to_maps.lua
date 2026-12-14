@@ -98,7 +98,7 @@ local function writeMap(dataset, records)
     writeFile(dir .. "/" .. dataset.file, table.concat(out, "\n"))
     writeFile(dir .. "/meta.xml", ([[
 <meta>
-    <info type="map" name="%s" author="ProjectVana" description="Placement data for %s: open it in the Map Editor (definitions: %s)" version="1.0.0" edf:definitions="%s" />
+    <info type="map" name="%s" author="Dimmskii Mode" description="Placement data for %s: open it in the Map Editor (definitions: %s)" version="1.0.0" edf:definitions="%s" />
     <map src="%s" dimension="0" />
 </meta>
 ]]):format(dataset.resource, dataset.definition, dataset.definition, dataset.definition, dataset.file))

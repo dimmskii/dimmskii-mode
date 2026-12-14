@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana shops" description="Ammu-Nation, fast food, clothes, 24/7 counters and mod garages" version="0.1.0" type="script" edf:definition="edf/vana-shops.edf" />
+    <info author="Dimmskii Mode" name="Vana shops" description="Ammu-Nation, fast food, clothes, 24/7 counters and mod garages" version="0.1.0" type="script" edf:definition="edf/vana-shops.edf" />
     <include resource="vana-lib" />
     <include resource="vana-text" />
     <include resource="vana-controls" />

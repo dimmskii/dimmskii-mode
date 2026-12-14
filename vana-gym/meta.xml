@@ -1,5 +1,5 @@
 <meta>
-    <info author="ProjectVana" name="Vana gym" description="Gym equipment workouts: stamina, muscle, fat" version="0.1.0" type="script" edf:definition="edf/vana-gym.edf" />
+    <info author="Dimmskii Mode" name="Vana gym" description="Gym equipment workouts: stamina, muscle, fat" version="0.1.0" type="script" edf:definition="edf/vana-gym.edf" />
     <include resource="vana-core" />
     <include resource="vana-lib" />
     <include resource="vana-controls" />

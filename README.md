@@ -1,7 +1,10 @@
-# ProjectVana
+# Dimmskii Mode
 
-A freeroam gamemode for the [San Andreas Online branch](https://github.com/Dryxio/san-andreas-online) of MTA:SA (formerly MTA Neon; SA:O below) that recreates single-player
-San Andreas open-world play, written in pure Lua.
+Loosely re-creates singleplayer freeroam in GTA:SA Online with pedestrians, events, and optional bonuses.
+
+A gamemode for the [San Andreas Online branch](https://github.com/Dryxio/san-andreas-online) of MTA:SA
+(formerly MTA Neon; SA:O below), written in pure Lua. It used to be called Project Vana; its resources
+still carry that name's prefix (`vana-`).
 
 This repository is the `[vana]` resource group: put it at `mods/deathmatch/resources/[vana]` on an
 San Andreas Online branch server. Rockstar's data files are not included; `docs/setup.md` lists what to copy from
