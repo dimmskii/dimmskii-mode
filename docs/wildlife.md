@@ -68,8 +68,8 @@ would stand on GTA's human animations.
 
 - **Waking:** each second, near each player outdoors: a spawner within its `findRadius`, at its
   hours, keeps up to `quantity` times `density` alive, one every 3 s, never within
-  `minSpawnDistance` of a player (from where it appears, not the spot), within the caps (`maxPerPlayer` within 200 m, `maxTotal`). Gone
-  once every player is `findRadius + despawnMargin` from its spot (or 250 m from the animal); a body is removed after 20 s and its spawner
+  `animalsAppearMin` of a player (from where it appears, not the spot), within the caps (`animalsMax` within 200 m, `animalsMaxTotal`). Gone
+  once every player is `findRadius + animalsRemoveMargin` from its spot (or 250 m from the animal); a body is removed after 20 s and its spawner
   waits its `respawn`.
 - **Behaviour** (per species): **prey** (hare, deer, cat) runs from anyone within `fleeRange`;
   **neutral** (boar, dog) ignores people; **predators** (wolf, bears, puma, leopard) see a player
@@ -101,9 +101,9 @@ server's `settings.xml`, see [setup.md](setup.md)):
 | `enabled` | `true` | animals spawn at all (off removes them) |
 | `species` | the ten above | which spawn, comma-separated |
 | `density` | `1` | scales each spawner's quantity |
-| `maxPerPlayer` / `maxTotal` | `12` / `60` | the caps |
-| `minSpawnDistance` | `30` | m |
-| `despawnMargin` | `60` | m beyond the find radius |
+| `animalsMax` / `animalsMaxTotal` | `12` / `60` | the caps |
+| `animalsAppearMin` | `30` | m |
+| `animalsRemoveMargin` | `60` | m beyond the find radius |
 | `aggroChance` / `aggroCheckMs` / `aggroRange` | `0.5` / `5000` / `25` | predators' aggression |
 | `fleeRange` | `14` | m |
 | `leash` | `60` | m |

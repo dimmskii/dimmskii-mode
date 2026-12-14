@@ -9,6 +9,8 @@
         <setting name="*andromada" value="2" desc="Andromada cargo planes" accept="0-6" />
         <setting name="*shamal" value="2" desc="Shamal jets" accept="0-6" />
         <setting name="*nevada" value="2" desc="Nevada planes" accept="0-6" />
+        <setting name="*planesAppearMax" value="600" desc="Aircraft are in the world from this near a player (m) (MTA shows vehicles and peds within 250 m)" accept="1-1500" />
+        <setting name="*planesRemove" value="800" desc="and out of it once no player is within this (m)" accept="1-2000" />
     </settings>
     <script src="air_data.lua" type="server" />
     <script src="config/maps.lua" type="server" />

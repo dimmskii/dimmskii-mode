@@ -10,15 +10,17 @@ local CONFIG = {
     maxPerPlayer = 30,               -- hard cap on traffic around one player
     spawnMin = 70, spawnMax = 160,   -- spawn ring around a player
     despawn = 250,                   -- removed once no player is this close
-    ownerRadius = 200,               -- players eligible to simulate a unit
     unitSpacing = 20,
     tick = 500,
     cruise = 15, cruiseHighway = 22, -- native autopilot cruise speeds
     panicCruise = 30,
 }
--- meta.xml settings (/gamesettings, dimmskii-core's bindSettings)
-for name, value in pairs(exports["dimmskii-core"]:bindSettings({ density = "number", maxPerPlayer = "number" })) do CONFIG[name] = value end
-addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value) if value ~= nil then CONFIG[name] = value end end)
+-- meta.xml settings (/gamesettings, dimmskii-core's bindSettings): the streaming ones' places in CONFIG.
+local SETTINGS = { carsAppearMin = "spawnMin", carsAppearMax = "spawnMax", carsRemove = "despawn", carsMax = "maxPerPlayer" }
+local fields = { density = "number" }
+for name in pairs(SETTINGS) do fields[name] = "number" end
+for name, value in pairs(exports["dimmskii-core"]:bindSettings(fields, { carsMax = "maxPerPlayer" })) do CONFIG[SETTINGS[name] or name] = value end
+addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value) if value ~= nil then CONFIG[SETTINGS[name] or name] = value end end)
 
 -- Level crossings (dimmskii-trains, docs/trains.md): the path links that cross the rails (RailCrossings,
 -- for the planner) and the ones closed now (a train coming or passing). None without dimmskii-trains.
@@ -343,7 +345,7 @@ local function updateUnit(unit, players, lightState, closedCrossings)
     local x, y, z = getElementPosition(vehicle)
     local owner, ownerDist = nearestPlayer(x, y, z, players, CONFIG.despawn)
     if not owner then return removeUnit(unit) end
-    local ownerGone = not isElement(unit.owner) or select(2, nearestPlayer(x, y, z, { unit.owner })) > CONFIG.ownerRadius
+    local ownerGone = not isElement(unit.owner) or select(2, nearestPlayer(x, y, z, { unit.owner })) > CONFIG.despawn - 50
     if ownerGone and unit.owner ~= owner then setOwner(unit, owner) end
     if unit.exiting then
         -- Occupants are getting out; if the owner never makes them, carry on driving.

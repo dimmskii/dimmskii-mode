@@ -330,8 +330,8 @@ local function updateLive(train, l, players, dt)
     end
     local owner, dist = nearestToTrain(train, players, CONFIG.despawn)
     if not owner and not playerAboard(l) then return dematerialize(train) end
-    local ownerGone = not isElement(l.owner) or select(2, nearestToTrain(train, { l.owner })) > CONFIG.ownerRadius
-    if owner and ownerGone and dist <= CONFIG.ownerRadius then setOwner(train, l, owner) end
+    local ownerGone = not isElement(l.owner) or select(2, nearestToTrain(train, { l.owner })) > CONFIG.spawnRange - 50
+    if owner and ownerGone and dist <= CONFIG.spawnRange - 50 then setOwner(train, l, owner) end
 end
 
 local dormant = false -- no data at start (docs/setup.md): nothing to run
@@ -389,10 +389,19 @@ local function rebuild()
 end
 
 -- meta.xml settings (/gamesettings, dimmskii-core's bindSettings)
-for name, value in pairs(exports["dimmskii-core"]:bindSettings({ freight = "number", passenger = "number", trams = "number" })) do counts[name] = value end
+-- The streaming ones: where each is in TrainConfig.
+local SETTINGS = { trainsAppearMax = { CONFIG, "spawnRange" }, trainsRemove = { CONFIG, "despawn" }, waitingAppearMin = { CONFIG.platforms, "notCloser" },
+    waitingAppearMax = { CONFIG.platforms, "range" }, waitingRemove = { CONFIG.platforms, "keep" }, waitingMax = { CONFIG.platforms, "max" } }
+local function apply(name, value)
+    local at = SETTINGS[name]
+    if at then at[1][at[2]] = value else counts[name] = value end
+end
+local fields = { freight = "number", passenger = "number", trams = "number" }
+for name in pairs(SETTINGS) do fields[name] = "number" end
+for name, value in pairs(exports["dimmskii-core"]:bindSettings(fields)) do apply(name, value) end
 addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value)
-    if value ~= nil then counts[name] = value end
-    rebuild(name, value)
+    if value ~= nil then apply(name, value) end
+    if not SETTINGS[name] then rebuild(name, value) end
 end)
 addEventHandler("onResourceStart", resourceRoot, function()
     if not next(Tracks or {}) then

@@ -3,6 +3,14 @@
     <include resource="dimmskii-core" />
     <include resource="dimmskii-lib" />
     <include resource="dimmskii-population" />
+    <!-- The levers: /gamesettings parked <name> <value>, or the admin panel. -->
+    <settings>
+        <setting name="*parkedAppearMin" value="120" desc="Parked cars appear no closer than this to a player (m)" accept="0-250" />
+        <setting name="*parkedAppearMax" value="160" desc="and no further (m; vanilla 160) (MTA shows vehicles and peds within 250 m)" accept="1-300" />
+        <setting name="*parkedRemove" value="220" desc="Untouched ones are removed once no player is within this (m)" accept="1-400" />
+        <setting name="*parkedMaxDay" value="5" desc="At most this many around one player by day (vanilla 5)" accept="0-64" />
+        <setting name="*parkedMaxNight" value="10" desc="and from 21:00 to 7:00 (vanilla 10)" accept="0-64" />
+    </settings>
     <script src="config/maps.lua" type="server" />
     <script src="server.lua" type="server" />
     <script src="help.lua" type="server" />

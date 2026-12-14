@@ -7,7 +7,10 @@
     <!-- The levers: /gamesettings peds <name> <value> (or /peds density), or the admin panel. -->
     <settings>
         <setting name="*density" value="1" desc="Multiplies vanilla's popcycle targets (1 = vanilla)" accept="0-3" />
-        <setting name="*maxPerPlayer" value="40" desc="Hard cap on pedestrians around one player" accept="0-200" />
+        <setting name="*pedsAppearMin" value="40" desc="Pedestrians appear no closer than this to a player (m)" accept="0-250" />
+        <setting name="*pedsAppearMax" value="110" desc="and no further (m) (MTA shows vehicles and peds within 250 m)" accept="1-300" />
+        <setting name="*pedsRemove" value="200" desc="Removed once no player is within this (m)" accept="1-400" />
+        <setting name="*pedsMax" value="40" desc="At most this many around one player" accept="0-110" />
     </settings>
     <script src="planner.lua" type="server" />
     <script src="server.lua" type="server" />

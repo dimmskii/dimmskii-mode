@@ -8,6 +8,12 @@
         <setting name="*freight" value="4" desc="Freight trains on the mainland line" accept="0-8" />
         <setting name="*passenger" value="4" desc="Brown Streak passenger trains on the mainland line" accept="0-8" />
         <setting name="*trams" value="4" desc="Trams in San Fierro" accept="0-8" />
+        <setting name="*trainsAppearMax" value="350" desc="Trains are in the world from this near a player (m) (MTA shows vehicles and peds within 250 m)" accept="1-1000" />
+        <setting name="*trainsRemove" value="500" desc="and out of it once no player is within this (m)" accept="1-1500" />
+        <setting name="*waitingAppearMin" value="20" desc="People waiting on platforms appear no closer than this to a player (m)" accept="0-200" />
+        <setting name="*waitingAppearMax" value="150" desc="A station fills while a player is this near (m)" accept="1-300" />
+        <setting name="*waitingRemove" value="220" desc="and empties once no player is within this (m)" accept="1-400" />
+        <setting name="*waitingMax" value="6" desc="At most this many waiting at a station" accept="0-20" />
     </settings>
     <script src="tracks_data.lua" type="server" />
     <script src="config/maps.lua" type="server" />

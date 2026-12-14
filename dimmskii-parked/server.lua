@@ -14,6 +14,12 @@ local CONFIG = {
     defaultDelay = { 10000, 60000 },
     grid = 250,
 }
+-- meta.xml settings (/gamesettings, dimmskii-core's bindSettings): the streaming ones' places in CONFIG.
+local SETTINGS = { parkedAppearMin = "minRadius", parkedAppearMax = "genRadius", parkedRemove = "despawn", parkedMaxDay = "limitDay", parkedMaxNight = "limitNight" }
+local fields = { }
+for name in pairs(SETTINGS) do fields[name] = "number" end
+for name, value in pairs(exports["dimmskii-core"]:bindSettings(fields)) do CONFIG[SETTINGS[name] or name] = value end
+addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value) if value ~= nil then CONFIG[SETTINGS[name] or name] = value end end)
 
 local generators = {}
 local grid = {}

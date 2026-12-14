@@ -255,10 +255,28 @@ panel's resource settings:
 /gamesettings                         the resources with settings
 /gamesettings wildlife                its settings and values ("dimmskii-" can be left out)
 /gamesettings peds density 0.6        change one, at once
+/gamesettings streaming               how near everything appears and how many, all resources
 ```
 
+**Streaming settings** are named alike in every resource: the thing, then `AppearMin`, `AppearMax`, `Remove` or `Max`, always
+in that order. Distances are metres from a player. `/gamesettings` refuses ones that contradict each other (`AppearMin` <
+`AppearMax` < `Remove`); the admin panel doesn't check.
+
+| Resource | Settings (defaults) |
+| --- | --- |
+| peds | `pedsAppearMin` 40, `pedsAppearMax` 110, `pedsRemove` 200, `pedsMax` 40 |
+| traffic | `carsAppearMin` 70, `carsAppearMax` 160, `carsRemove` 250, `carsMax` 30 |
+| parked | `parkedAppearMin` 120, `parkedAppearMax` 160, `parkedRemove` 220, `parkedMaxDay` 5, `parkedMaxNight` 10 |
+| services | `unitsAppearMin` 140, `unitsAppearMax` 200, `unitsRemove` 230; `helisAppearMax` 200, `helisRemove` 330 |
+| trains | `trainsAppearMax` 350, `trainsRemove` 500; people on platforms: `waitingAppearMin` 20, `waitingAppearMax` 150, `waitingRemove` 220, `waitingMax` 6 |
+| air | `planesAppearMax` 600, `planesRemove` 800 (every aircraft) |
+| wildlife | `animalsAppearMin` 30, `animalsRemoveMargin` 60 (past the spot's own `findRadius`, map data), `animalsMax` 12, `animalsMaxTotal` 60 |
+| scenes | `scenesRemoveMargin` 20 (past the scene's own `radius`, map data) |
+
+MTA itself only shows vehicles and peds within 250 m of a player, 64 vehicles and 110 peds at most.
+
 So far: dimmskii-wildlife ([wildlife.md](wildlife.md)), dimmskii-peds and dimmskii-traffic (`density`, which
-`/peds density` and `/traffic density` also set, and `maxPerPlayer`). A script binds its own with
+`/peds density` and `/traffic density` also set). A script binds its own with
 `exports["dimmskii-core"]:bindSettings({ name = "number", ... })` (server) and keeps them current from
 the `onDimmskiiSettingChange` event on its resource root ([libraries.md](libraries.md)); it changes one
 itself with MTA's `set("*resource.name", value)`: without the resource's name the change is saved but not applied.

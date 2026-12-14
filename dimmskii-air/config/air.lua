@@ -23,7 +23,7 @@ AirConfig = {
     rests = { [577] = 0.99, [592] = 2.23, [519] = 1.93 }, -- AT-400, Andromada, Shamal
 
     -- Elements only near players (dimension 0, outside interiors).
-    spawnRange = 600, despawn = 800, ownerRadius = 600,
+    spawnRange = 600, despawn = 800, -- the meta.xml settings (planesAppearMax, planesRemove) go before these
     tick = 500,
     abandonedMs = 60000,       -- a plane a player took and left, removed after this once nobody is near
 

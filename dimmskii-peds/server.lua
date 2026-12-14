@@ -11,7 +11,6 @@ local CONFIG = {
     maxPerPlayer = 40,  -- hard cap on peds around one player
     spawnMin = 40, spawnMax = 110,
     despawn = 200,
-    ownerRadius = 150,
     pedSpacing = 6,
     tick = 500,
     clearRadius = 18,   -- an unlit crossing is clear when no moving vehicle is this close to it
@@ -20,9 +19,12 @@ local CONFIG = {
     maxHoldMs = 60000,  -- the longest a ped waits at a kerb before walking somewhere else
     followLost = 25,    -- a follower this far (m) from its slot leaves the group and walks on alone
 }
--- meta.xml settings (/gamesettings, dimmskii-core's bindSettings)
-for name, value in pairs(exports["dimmskii-core"]:bindSettings({ density = "number", maxPerPlayer = "number" })) do CONFIG[name] = value end
-addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value) if value ~= nil then CONFIG[name] = value end end)
+-- meta.xml settings (/gamesettings, dimmskii-core's bindSettings): the streaming ones' places in CONFIG.
+local SETTINGS = { pedsAppearMin = "spawnMin", pedsAppearMax = "spawnMax", pedsRemove = "despawn", pedsMax = "maxPerPlayer" }
+local fields = { density = "number" }
+for name in pairs(SETTINGS) do fields[name] = "number" end
+for name, value in pairs(exports["dimmskii-core"]:bindSettings(fields, { pedsMax = "maxPerPlayer" })) do CONFIG[SETTINGS[name] or name] = value end
+addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value) if value ~= nil then CONFIG[SETTINGS[name] or name] = value end end)
 
 -- Level crossings (dimmskii-trains, docs/trains.md): the path links that cross the rails (RailCrossings,
 -- for the planner) and the ones closed now (a train coming or passing). None without dimmskii-trains.
@@ -285,7 +287,7 @@ local function updateWalker(walker, players, signal, walkMsLeft, closedCrossings
     local x, y, z = getElementPosition(ped)
     local owner = nearestPlayer(x, y, z, players, CONFIG.despawn)
     if not owner then return removeWalker(walker) end
-    local ownerGone = not isElement(walker.owner) or select(2, nearestPlayer(x, y, z, { walker.owner })) > CONFIG.ownerRadius
+    local ownerGone = not isElement(walker.owner) or select(2, nearestPlayer(x, y, z, { walker.owner })) > CONFIG.despawn - 50
     if ownerGone and walker.owner ~= owner then setOwner(walker, owner) end
     -- Nobody simulating it (it freezes in its pose): hand it back to its owner, with its orders.
     local now0 = getTickCount()

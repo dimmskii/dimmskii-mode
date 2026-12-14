@@ -2,20 +2,21 @@
 -- animal pack; how each species behaves: config/wildlife.lua; the levers: this resource's settings).
 -- A spawner wakes when a player comes within its findRadius, at its hours, and keeps up to its
 -- quantity (times the density setting) alive, within the per-player and total caps, never appearing
--- within minSpawnDistance of a player. Each animal has a small brain here: it idles and wanders round
+-- within animalsAppearMin of a player. Each animal has a small brain here: it idles and wanders round
 -- its spot, prey runs from people near it, predators may go for one they see (aggroChance every
 -- aggroCheckMs within aggroRange), anything hurt flees or fights back; an attack is a chase and a bite
 -- (the spawner's damage times damageScale). The owning client (the nearest player) runs a ped's
 -- orders; an object is moved here. Gone when nobody is near.
 local CONFIG = {
     enabled = true, species = "hare,deer,boar,cat,dog,wolf,brownbear,blackbear,puma,leopard",
-    density = 1, maxPerPlayer = 12, maxTotal = 60, minSpawnDistance = 30, despawnMargin = 60,
+    density = 1, animalsMax = 12, animalsMaxTotal = 60, animalsAppearMin = 30, animalsRemoveMargin = 60,
     aggroChance = 0.5, aggroCheckMs = 5000, aggroRange = 25, fleeRange = 14, leash = 60, damageScale = 0.5, tick = 1000,
 }
 -- meta.xml settings (/gamesettings, dimmskii-core's bindSettings)
-for name, value in pairs(exports["dimmskii-core"]:bindSettings({ enabled = "bool", species = "string", density = "number", maxPerPlayer = "number", maxTotal = "number",
-    minSpawnDistance = "number", despawnMargin = "number", aggroChance = "number", aggroCheckMs = "number", aggroRange = "number",
-    fleeRange = "number", leash = "number", damageScale = "number" })) do CONFIG[name] = value end
+for name, value in pairs(exports["dimmskii-core"]:bindSettings({ enabled = "bool", species = "string", density = "number", animalsMax = "number", animalsMaxTotal = "number",
+    animalsAppearMin = "number", animalsRemoveMargin = "number", aggroChance = "number", aggroCheckMs = "number", aggroRange = "number",
+    fleeRange = "number", leash = "number", damageScale = "number" },
+    { animalsMax = "maxPerPlayer", animalsMaxTotal = "maxTotal", animalsAppearMin = "minSpawnDistance", animalsRemoveMargin = "despawnMargin" })) do CONFIG[name] = value end
 addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value)
     if value ~= nil then CONFIG[name] = value end
     if name == "enabled" and not CONFIG.enabled then for _, a in pairs(Wildlife.animals) do Wildlife.remove(a) end end
@@ -99,7 +100,7 @@ local function setOwner(a, player)
     end
 end
 
--- Spawns one round the spot, out of every player's sight distance (minSpawnDistance from the point it
+-- Spawns one round the spot, out of every player's sight distance (animalsAppearMin from the point it
 -- appears at, not the spot: the pack scatters them up to spawnRadius); false when no point is far enough.
 local function spawn(index, s, owner, players)
     local kind, species = WildlifeKinds[s.species], WildlifeSpecies[s.species]
@@ -108,7 +109,7 @@ local function spawn(index, s, owner, players)
     for _ = 1, 6 do
         local angle, r = math.random() * 2 * math.pi, math.random() * (s.spawnRadius or 10)
         x, y, z = s[1] + math.cos(angle) * r, s[2] + math.sin(angle) * r, s[3]
-        if not players or nearest(x, y, z, players) > CONFIG.minSpawnDistance then break end
+        if not players or nearest(x, y, z, players) > CONFIG.animalsAppearMin then break end
         x = nil
     end
     if not x then return false end
@@ -156,7 +157,7 @@ local function think(a, players, everyone, now)
     local s = WildlifeSpawners[a.spawner]
     -- Gone once nobody is near its spot (as it woke), or far from the animal itself.
     local fromSpot = nearest(s[1], s[2], s[3], everyone)
-    if fromSpot > (s.findRadius or 80) + CONFIG.despawnMargin or nearest(x, y, z, everyone) > 250 then
+    if fromSpot > (s.findRadius or 80) + CONFIG.animalsRemoveMargin or nearest(x, y, z, everyone) > 250 then
         debugLog(("%s despawned (nearest player %.0f m from its spot, %.0f m from it)"):format(a.species, fromSpot, dist))
         return Wildlife.remove(a)
     end
@@ -283,7 +284,7 @@ setTimer(function()
         end
         local made = 0
         for i, s in ipairs(WildlifeSpawners) do
-            if near + made >= CONFIG.maxPerPlayer or count >= CONFIG.maxTotal or made >= 2 then break end
+            if near + made >= CONFIG.animalsMax or count >= CONFIG.animalsMaxTotal or made >= 2 then break end
             if allowed[s.species] and open(s, hour) then
                 local d = getDistanceBetweenPoints3D(s[1], s[2], s[3], px, py, pz)
                 local sp = spawners[i]
@@ -376,7 +377,7 @@ addCommandHandler("wildlifetest", function(source)
     for id in pairs(allowed) do on[#on + 1] = id end
     table.sort(on)
     outputServerLog(("[wildlifetest] spawning: %s; %d alive; caps %d per player, %d total, density %.2f, aggro %.0f%% every %.1f s within %d m")
-        :format(table.concat(on, ", "), count, CONFIG.maxPerPlayer, CONFIG.maxTotal, CONFIG.density, CONFIG.aggroChance * 100,
+        :format(table.concat(on, ", "), count, CONFIG.animalsMax, CONFIG.animalsMaxTotal, CONFIG.density, CONFIG.aggroChance * 100,
             CONFIG.aggroCheckMs / 1000, CONFIG.aggroRange))
     outputServerLog("[wildlifetest] " .. (ok and "PASS" or "FAIL"))
 end)

@@ -3,6 +3,14 @@
     <include resource="dimmskii-core" />
     <include resource="dimmskii-paths" />
     <include resource="dimmskii-population" />
+    <!-- The levers: /gamesettings services <name> <value>, or the admin panel. -->
+    <settings>
+        <setting name="*unitsAppearMin" value="140" desc="Police, ambulances and fire trucks start no closer than this (m)" accept="0-400" />
+        <setting name="*unitsAppearMax" value="200" desc="and no further (m)" accept="1-500" />
+        <setting name="*unitsRemove" value="230" desc="Removed once no player is within this (m)" accept="1-600" />
+        <setting name="*helisAppearMax" value="200" desc="Police and news helicopters start this far away (m)" accept="1-500" />
+        <setting name="*helisRemove" value="330" desc="Removed once no player is within this (m)" accept="1-800" />
+    </settings>
     <script src="config/wanted.lua" type="server" />
     <script src="config/events.lua" type="server" />
     <script src="server.lua" type="server" />

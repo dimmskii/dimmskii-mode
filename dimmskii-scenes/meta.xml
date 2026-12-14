@@ -2,6 +2,10 @@
     <info author="Dimmskii Mode" name="Dimmskii scenes" description="Static NPCs and parked cars there whenever a player is near (the lowrider meet ...)" version="0.1.0" type="script" edf:definition="edf/dimmskii-scenes.edf" />
     <include resource="dimmskii-core" />
     <include resource="dimmskii-lib" />
+    <!-- The levers: /gamesettings scenes <name> <value>, or the admin panel. -->
+    <settings>
+        <setting name="*scenesRemoveMargin" value="20" desc="A scene goes this far past its own radius from every player (m); where it appears is its radius, in the map data" accept="0-200" />
+    </settings>
     <script src="config/scenes.lua" type="shared" />
     <script src="config/maps.lua" type="server" />
     <script src="server.lua" type="server" />

@@ -402,8 +402,8 @@ local function updateLive(craft, l, players, now)
     local x, y, z = getElementPosition(l.vehicle)
     local owner, dist = nearestPlayer(x, y, z, players, C.despawn)
     if not owner and not aboard(l) then return dematerialize(craft) end
-    local ownerGone = not isElement(l.owner) or select(2, nearestPlayer(x, y, z, { l.owner })) > C.ownerRadius
-    if owner and ownerGone and dist <= C.ownerRadius then setOwner(craft, l, owner, now) end
+    local ownerGone = not isElement(l.owner) or select(2, nearestPlayer(x, y, z, { l.owner })) > C.spawnRange
+    if owner and ownerGone and dist <= C.spawnRange then setOwner(craft, l, owner, now) end
     -- A new leg (the timetable moved on): the owner gets it.
     local leg = craft.current(now)
     if leg and leg ~= l.sentLeg then order(craft, l, now) end
@@ -477,10 +477,16 @@ local function rebuild()
 end
 
 -- meta.xml settings (/gamesettings, dimmskii-core's bindSettings)
-for name, value in pairs(exports["dimmskii-core"]:bindSettings({ at400 = "number", andromada = "number", shamal = "number", nevada = "number" })) do counts[name] = value end
+local SETTINGS = { planesAppearMax = "spawnRange", planesRemove = "despawn" } -- the streaming ones, in AirConfig
+local function apply(name, value)
+    if SETTINGS[name] then C[SETTINGS[name]] = value else counts[name] = value end
+end
+local fields = { at400 = "number", andromada = "number", shamal = "number", nevada = "number" }
+for name in pairs(SETTINGS) do fields[name] = "number" end
+for name, value in pairs(exports["dimmskii-core"]:bindSettings(fields)) do apply(name, value) end
 addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value)
-    if value ~= nil then counts[name] = value end
-    rebuild(name, value)
+    if value ~= nil then apply(name, value) end
+    if not SETTINGS[name] then rebuild(name, value) end
 end)
 addEventHandler("onResourceStart", resourceRoot, function()
     if not next(Flights or {}) and not next(Airports or {}) then

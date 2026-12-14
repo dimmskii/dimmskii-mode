@@ -29,8 +29,7 @@ TrainConfig = {
 
     -- Elements only near players (dimension 0, outside interiors): made when a player is this close to
     -- any part of a train, removed once none is within despawn.
-    spawnRange = 350, despawn = 500,
-    ownerRadius = 300,         -- players eligible to simulate a train
+    spawnRange = 350, despawn = 500, -- the meta.xml settings (trainsAppearMax, trainsRemove) go before these
     tick = 500,
     abandonedMs = 60000,       -- a train a player took and left: removed after this, once nobody is near
 

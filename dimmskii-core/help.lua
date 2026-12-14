@@ -8,11 +8,13 @@ Debug output goes to the server log as [debug resource:topic] lines, from the se
 
 Topics: dimmskii-core stuck (peds that stop moving or hang in the air, with what their owner last told them), dimmskii-peds orders (walk and encounter orders a client couldn't give), dimmskii-controls targets (how each action found its target), dimmskii-traffic telemetry (slow traffic units), dimmskii-trains sync (trains made, removed, taken, out of step), dimmskii-air sync (aircraft made, removed, taken, come down), dimmskii-wildlife brains (what animals decide).]],
       see = { "traffic", "gamesettings" } },
-    { name = "gamesettings", usage = "/gamesettings [resource] [name value]", right = "command.gamesettings",
+    { name = "gamesettings", usage = "/gamesettings [resource|streaming] [name value]", right = "command.gamesettings",
       summary = "Change a resource's settings (density, caps...)",
       text = [[With nothing: the resources with settings. With a resource (dimmskii-wildlife, or just wildlife): its settings and their values; then a name and a value to change one. Takes effect at once and is kept (the server's settings.xml) across restarts; the admin panel's resource settings are the same ones.
 
-Settings so far: dimmskii-wildlife (enabled, species, density, caps, aggression), dimmskii-peds and dimmskii-traffic (density, maxPerPlayer), dimmskii-trains (freight, passenger, trams), dimmskii-air (at400, andromada, shamal, nevada).]],
+streaming: every resource's settings for how near things appear and how many, in one list. They're named alike, the thing first: <thing>AppearMin and <thing>AppearMax (m from a player), <thing>Remove (gone once nobody is this near), <thing>Max (how many). So: /gamesettings peds pedsMax 60, /gamesettings traffic carsAppearMax 200. Ones that contradict each other are refused.
+
+The others: density (peds, traffic, wildlife), freight, passenger, trams (trains), at400, andromada, shamal, nevada (air), locked (weather), and wildlife's species and aggression.]],
       see = { "debug", "traffic" } },
     { name = "status", usage = "/status", right = "command.status",
       summary = "Which of our resources are dormant, stopped or broken, and why",

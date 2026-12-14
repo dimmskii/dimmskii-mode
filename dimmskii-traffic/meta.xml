@@ -8,7 +8,10 @@
     <!-- The levers: /gamesettings traffic <name> <value> (or /traffic density), or the admin panel. -->
     <settings>
         <setting name="*density" value="1" desc="Multiplies vanilla's popcycle targets (1 = vanilla)" accept="0-3" />
-        <setting name="*maxPerPlayer" value="30" desc="Hard cap on traffic around one player" accept="0-200" />
+        <setting name="*carsAppearMin" value="70" desc="Traffic appears no closer than this to a player (m)" accept="0-250" />
+        <setting name="*carsAppearMax" value="160" desc="and no further (m) (MTA shows vehicles and peds within 250 m)" accept="1-300" />
+        <setting name="*carsRemove" value="250" desc="Removed once no player is within this (m)" accept="1-400" />
+        <setting name="*carsMax" value="30" desc="At most this many around one player" accept="0-64" />
     </settings>
     <script src="planner.lua" type="server" />
     <script src="server.lua" type="server" />

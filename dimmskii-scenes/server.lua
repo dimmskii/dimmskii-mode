@@ -5,6 +5,10 @@
 -- (the dead, moved or wrecked cars) once no player sees the scene. Clients play the animations and run
 -- the tasks (client.lua).
 local C = SceneConfig
+-- meta.xml settings (/gamesettings, dimmskii-core's bindSettings)
+C.unloadMargin = exports["dimmskii-core"]:bindSettings({ scenesRemoveMargin = "number" }).scenesRemoveMargin or C.unloadMargin
+addEventHandler("onDimmskiiSettingChange", resourceRoot, function(_, value) if value then C.unloadMargin = value end end)
+
 local live = {} -- scene id -> { peds = { [i] = ped }, cars = { [i] = car }, dead = { [i] = true }, lastSeen, alarmUntil }
 
 addEvent("dimmskii-scenes:seen", true)

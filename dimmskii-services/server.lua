@@ -8,11 +8,18 @@ local CONFIG = {
     tick = 500,
     dispatchMin = 140, dispatchMax = 200,  -- responders start on a road this far away, out of sight
     despawn = 230,
+    heliDispatch = 200, heliDespawn = 330,
     arriveDistance = 20,
     engageDistance = 25,                   -- crews get out when this close to an on-foot player
     rechaseDistance = 70,                  -- crews on foot get back in when the player gets this far
     responseSpeed = 30,
 }
+-- meta.xml settings (/gamesettings, dimmskii-core's bindSettings): the streaming ones' places in CONFIG.
+local SETTINGS = { unitsAppearMin = "dispatchMin", unitsAppearMax = "dispatchMax", unitsRemove = "despawn", helisAppearMax = "heliDispatch", helisRemove = "heliDespawn" }
+local bindable = { }
+for name in pairs(SETTINGS) do bindable[name] = "number" end
+for name, value in pairs(exports["dimmskii-core"]:bindSettings(bindable)) do CONFIG[SETTINGS[name] or name] = value end
+addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value) if value ~= nil then CONFIG[SETTINGS[name] or name] = value end end)
 
 local POLICE_UNITS = { police = true, swat = true, fbi = true, army = true, tank = true }
 
@@ -524,7 +531,7 @@ local function dispatchHeli(player, level, players)
     local news = count >= 1 and not hasNews and newsAllowed[player] ~= false
     local x, y, z = getElementPosition(player)
     local angle = math.random() * 2 * math.pi
-    local hx, hy = x + math.cos(angle) * CONFIG.dispatchMax, y + math.sin(angle) * CONFIG.dispatchMax
+    local hx, hy = x + math.cos(angle) * CONFIG.heliDispatch, y + math.sin(angle) * CONFIG.heliDispatch
     local unit = news and { car = Wanted.newsHeli.model, ped = Wanted.newsHeli.crew } or population:getServiceUnit(x, y, z, "heli")
     local vehicle = createVehicle(unit.car, hx, hy, z + 60, 0, 0, math.deg(math.atan2(y - hy, x - hx)) - 90)
     if not vehicle then return end
@@ -828,7 +835,8 @@ setTimer(function()
             release(r)
         else
             local x, y, z = getElementPosition(r.vehicle)
-            local owner, ownerDist = nearestPlayer(x, y, z, players, CONFIG.despawn + (r.kind == "heli" and 100 or 0))
+            local range = r.kind == "heli" and CONFIG.heliDespawn or CONFIG.despawn
+            local owner, ownerDist = nearestPlayer(x, y, z, players, range)
             if not owner and waitsOutside(r, now) then
                 r.waiting = true
             elseif not owner then

@@ -146,9 +146,57 @@ local function readSetting(resName, name, kind)
     return tostring(v)
 end
 
-function bindSettings(fields)
+-- Streaming settings (how near things appear, where they're removed, how many) are named alike in every resource:
+-- <thing>AppearMin, <thing>AppearMax, <thing>Remove, <thing>Max (docs/setup.md). Listed in that order.
+local PARTS = { "AppearMin", "AppearMax", "RemoveMargin", "Remove", "MaxTotal", "MaxDay", "MaxNight", "Max" }
+local ORDER = { AppearMin = 1, AppearMax = 2, Remove = 3, RemoveMargin = 3, Max = 4, MaxDay = 5, MaxNight = 6, MaxTotal = 7 }
+local function streamingPart(name)
+    for _, part in ipairs(PARTS) do
+        if #name > #part and name:sub(-#part) == part then return name:sub(1, -#part - 1), part end
+    end
+end
+
+-- The names in a list's order: the streaming ones by thing at the end, the rest before them by name.
+local function ordered(list)
+    local keys = {}
+    for k in pairs(list) do keys[#keys + 1] = k end
+    local function rank(k)
+        local thing, part = streamingPart(k)
+        return thing and 1 or 0, thing or k, part and ORDER[part] or 0
+    end
+    table.sort(keys, function(a, b)
+        local a1, a2, a3 = rank(a)
+        local b1, b2, b3 = rank(b)
+        if a1 ~= b1 then return a1 < b1 elseif a2 ~= b2 then return a2 < b2 end
+        return a3 < b3
+    end)
+    return keys
+end
+
+-- Why a value can't be: not a number, or a thing that would appear where it's already removed.
+local function whyNot(list, name, kind, value)
+    if kind ~= "number" then return end
+    value = tonumber(value)
+    if not value or value ~= value or value < 0 or value == math.huge then return "that isn't a number from 0 up" end
+    local thing, part = streamingPart(name)
+    if not thing or not ORDER[part] or ORDER[part] > 3 or part == "RemoveMargin" then return end
+    local function of(other) return part == other and value or tonumber(list[thing .. other] or nil) end
+    local near, far, gone = of("AppearMin"), of("AppearMax"), of("Remove")
+    if near and far and near >= far then return ("%sAppearMin (%g) has to be less than %sAppearMax (%g)"):format(thing, near, thing, far) end
+    if far and gone and far >= gone then return ("%sAppearMax (%g) has to be less than %sRemove (%g)"):format(thing, far, thing, gone) end
+end
+
+-- was: settings that had another name (new -> old): a value kept under the old one moves over, once.
+function bindSettings(fields, was)
     if not sourceResource or type(fields) ~= "table" then return {} end
     local resName = getResourceName(sourceResource)
+    for name, old in pairs(type(was) == "table" and was or {}) do
+        local value = readSetting(resName, old, "string")
+        if value and value ~= "" then
+            set("*" .. resName .. "." .. name, value)
+            set("*" .. resName .. "." .. old, "")
+        end
+    end
     bound[resName] = {}
     local values = {}
     for name, kind in pairs(fields) do
@@ -173,10 +221,12 @@ function getSettings(resName)
     return out
 end
 
--- Sets one (public, kept in settings.xml); returns ok, the value now in force.
+-- Sets one (public, kept in settings.xml); returns ok, the value now in force (or why not).
 function setSetting(resName, name, value)
     local fields = bound[resName]
     if not fields or not fields[name] then return false end
+    local why = whyNot(getSettings(resName), name, fields[name], value)
+    if why then return false, why end
     local ok = set("*" .. resName .. "." .. name, tostring(value))
     return ok, readSetting(resName, name, fields[name])
 end
@@ -203,23 +253,34 @@ addCommandHandler("gamesettings", function(source, _, target, name, value)
         for resName in pairs(bound) do names[#names + 1] = resName end
         table.sort(names)
         reply("With settings: " .. (#names > 0 and table.concat(names, ", ") or "none running"))
-        return reply("Usage: /gamesettings <resource> [<name> <value>]")
+        return reply("Usage: /gamesettings <resource> [<name> <value>], or /gamesettings streaming: how near everything appears, and how many")
+    end
+    if target == "streaming" then
+        local names = {}
+        for resName in pairs(bound) do names[#names + 1] = resName end
+        table.sort(names)
+        for _, resName in ipairs(names) do
+            local list, line = getSettings(resName), {}
+            for _, k in ipairs(ordered(list)) do if streamingPart(k) then line[#line + 1] = k .. " = " .. tostring(list[k]) end end
+            if #line > 0 then reply(resName:gsub("^dimmskii%-", "") .. ": " .. table.concat(line, ", ")) end
+        end
+        return
     end
     if not target:find("^dimmskii%-") then target = "dimmskii-" .. target end
     local list = getSettings(target)
     if not list then return reply(target .. " isn't running, or has no settings.") end
     if not name then
-        local keys = {}
-        for k in pairs(list) do keys[#keys + 1] = k end
-        table.sort(keys)
+        local keys = ordered(list)
         for i, k in ipairs(keys) do keys[i] = k .. " = " .. tostring(list[k]) end
         return reply(target .. ": " .. table.concat(keys, ", "))
     end
     if list[name] == nil then return reply(("%s has no setting %s."):format(target, name)) end
     if not value then return reply(("%s %s = %s"):format(target, name, tostring(list[name]))) end
     local saved, now = setSetting(target, name, value)
-    if not saved then return reply(("Couldn't set %s %s."):format(target, name)) end
+    if not saved then return reply(("Couldn't set %s %s%s."):format(target, name, now and ": " .. now or "")) end
     reply(("%s %s = %s (saved)"):format(target, name, tostring(now)))
+    local _, part = streamingPart(name)
+    if part == "AppearMax" and now > 250 then reply("MTA only shows vehicles and peds within 250 m, so beyond that it costs but isn't seen.") end
 end, true)
 
 -- Console-only: every setting a resource binds can be read here, and one can be changed and put back.
@@ -241,6 +302,12 @@ addCommandHandler("settingstest", function(source)
         local _, back = setSetting("dimmskii-traffic", "density", before)
         ok = now == 0.5 and back == before
         changed = tostring(ok)
+        -- Ones that contradict each other, or aren't numbers, are refused and nothing changes.
+        local gone = readSetting("dimmskii-traffic", "carsRemove", "number")
+        local refused = not setSetting("dimmskii-traffic", "carsRemove", 10) and not setSetting("dimmskii-traffic", "carsAppearMin", "near")
+            and readSetting("dimmskii-traffic", "carsRemove", "number") == gone
+        ok = ok and refused
+        changed = changed .. "; nonsense refused: " .. tostring(refused)
     end
     outputServerLog(("[settingstest] %d settings; unreadable: %s; one changed and put back: %s"):format(n, #unread == 0 and "none" or table.concat(unread, ", "), changed))
     outputServerLog("[settingstest] " .. (ok and "PASS" or "FAIL"))
