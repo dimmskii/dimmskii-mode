@@ -188,11 +188,11 @@ addEventHandler("onClientPreRender", root, function(dt)
     elseif ui.kind == "betting" then
         local p = ui.p
         local x, y, w, row = sx(40), sx(110), sx(480), sx(24)
-        box(x, y, w, row * (#p.race + 4))
-        dxDrawText("Inside Track Betting", x + sx(12), y + sx(4), x + w, y + row, tocolor(172, 203, 241), sx(1.3), "bankgothic")
+        box(x, y, w, row * (#p.race + 4.5))
+        dxDrawText("Inside Track Betting", x + sx(12), y, x + w, y + row * 1.9, tocolor(172, 203, 241), sx(1.3), "bankgothic", "left", "center")
         local now = getTickCount()
         for i, h in ipairs(p.race) do
-            local ry = y + row * (i + 0.4)
+            local ry = y + row * (i + 0.9)
             local colour = i == ui.horse and tocolor(255, 255, 255) or tocolor(180, 180, 180)
             dxDrawText((i == ui.horse and "> " or "  ") .. h.name .. "  " .. h.odds .. "/1", x + sx(12), ry, x + w, ry + row, colour, sx(1.05), "default-bold", "left", "center")
             if ui.raceStart then
@@ -202,7 +202,7 @@ addEventHandler("onClientPreRender", root, function(dt)
                 dxDrawRectangle(x + sx(260), ry + row * 0.3, sx(200) * frac, row * 0.4, i == ui.winner and tocolor(240, 200, 60) or tocolor(120, 120, 160))
             end
         end
-        local by = y + row * (#p.race + 1.6)
+        local by = y + row * (#p.race + 2.1)
         local status = ("Stake $%d   |   You $%d"):format(ui.stake, getPlayerMoney())
         if ui.raceStart and now - ui.raceStart > 6000 then
             status = ui.win > 0 and ("WINNER! $" .. ui.win) or ("NO WIN! " .. p.race[ui.winner].name .. " won.")

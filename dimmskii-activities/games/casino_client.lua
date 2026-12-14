@@ -129,15 +129,15 @@ end)
 local function panel(title, lines, hint)
     local x, y, w = sx(40), sx(110), sx(460)
     local row = sx(24)
-    dxDrawRectangle(x, y, w, row * (#lines + 3), tocolor(0, 0, 0, 200))
-    dxDrawText(title, x + sx(12), y + sx(6), x + w, y + row, tocolor(172, 203, 241), sx(1.3), "bankgothic")
+    dxDrawRectangle(x, y, w, row * (#lines + 3.5), tocolor(0, 0, 0, 200))
+    dxDrawText(title, x + sx(12), y, x + w, y + row * 1.9, tocolor(172, 203, 241), sx(1.3), "bankgothic", "left", "center")
     for i, l in ipairs(lines) do
         local text, colour = l, tocolor(230, 230, 230)
         if type(l) == "table" then text, colour = l[1], l[2] end
-        dxDrawText(Hud.format(text), x + sx(12), y + row * (i + 0.4), x + w, y + row * (i + 1.4), colour, sx(1.1), "default-bold",
+        dxDrawText(Hud.format(text), x + sx(12), y + row * (i + 0.9), x + w, y + row * (i + 1.9), colour, sx(1.1), "default-bold",
             "left", "center", false, false, false, true)
     end
-    dxDrawText(hint, x + sx(12), y + row * (#lines + 1.6), x + w, y + row * (#lines + 2.6), tocolor(180, 180, 180), sx(1), "default", "left", "center")
+    dxDrawText(hint, x + sx(12), y + row * (#lines + 2.1), x + w, y + row * (#lines + 3.1), tocolor(180, 180, 180), sx(1), "default", "left", "center")
 end
 
 local function result(lines)

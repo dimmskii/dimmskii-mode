@@ -33,6 +33,7 @@ MenuList.__index = MenuList
 local TITLE, TEXT, DIM, GREY, VALUE, SELECT = tocolor(172, 203, 241), tocolor(255, 255, 255), tocolor(180, 180, 180),
     tocolor(100, 100, 100), tocolor(172, 203, 241), tocolor(172, 203, 241, 60)
 local MESSAGE_MS = 2500
+local HEADER, FOOTER = 1.9, 1.2 -- rows: the title above the list, the hint below it
 
 local function selectable(item) return item ~= nil and not item.heading and not item.disabled end
 
@@ -202,12 +203,15 @@ function MenuList:render()
     local first = math.max(1, math.min(self.first or (self.selected - math.floor(visible / 2)), n - visible + 1))
     self.first = first
     self.rows = {}
-    self.box = { x, y, x + w, y + row * (visible + 2.6) }
-    dxDrawRectangle(x, y, w, row * (visible + 2.6), tocolor(0, 0, 0, 200))
-    dxDrawText(self.title, x + 12 * s, y + 6 * s, x + w, y + row, TITLE, 1.4 * s, "bankgothic", "left", "top", false, false, false, self.colorCoded)
+    self.box = { x, y, x + w, y + row * (HEADER + visible + FOOTER) }
+    dxDrawRectangle(x, y, w, row * (HEADER + visible + FOOTER), tocolor(0, 0, 0, 200))
+    -- As large as fits: a long one ("Loco Low Co.: Paint Job & Color") is made smaller.
+    local title = tostring(self.title or "")
+    local scale = math.min(1.4 * s, (w - 24 * s) / math.max(1, dxGetTextWidth(title, 1, "bankgothic", self.colorCoded)))
+    dxDrawText(title, x + 12 * s, y, x + w, y + row * HEADER, TITLE, scale, "bankgothic", "left", "center", false, false, false, self.colorCoded)
     for i = first, first + visible - 1 do
         local item = self.items[i]
-        local ry = y + row * (i - first + 1.4)
+        local ry = y + row * (i - first + HEADER)
         if item.heading then
             local indent = (item.level or 1) > 1 and 14 * s or 0
             dxDrawText(item.heading, x + 12 * s + indent, ry, x + w, ry + row, TITLE, (item.level or 1) > 1 and 1.05 * s or 1.15 * s,
@@ -238,7 +242,7 @@ function MenuList:render()
             end
         end
     end
-    local by = y + row * (visible + 1.5)
+    local by = y + row * (HEADER + visible + 0.1)
     if self.messageText and getTickCount() - self.messageAt < MESSAGE_MS then
         dxDrawText(self.messageText, x + 12 * s, by, x + w, by + row, self.messageOk and tocolor(120, 255, 120) or tocolor(255, 120, 120),
             1 * s, "default-bold", "left", "center")

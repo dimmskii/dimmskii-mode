@@ -299,16 +299,18 @@ addEventHandler("onClientRender", root, function()
     local s = sh / 720
     local x, y = 40 * s, 120 * s
     local row = 26 * s
+    local head = row * 1.8 -- the title above the cells
     local pal = menu.cells
     local cell = 20 * s
     local rowsN = math.ceil(#pal / GRID_COLUMNS)
     local gw = cell * GRID_COLUMNS + 24 * s
     menu.rects = {}
-    dxDrawRectangle(x, y, gw, row * 1.4 + cell * rowsN + row * 1.4, tocolor(0, 0, 0, 190))
-    dxDrawText(titleOf(), x + 12 * s, y + 6 * s, x + gw, y + row, tocolor(172, 203, 241), 1.4 * s, "bankgothic")
+    dxDrawRectangle(x, y, gw, head + cell * rowsN + row * 1.4, tocolor(0, 0, 0, 190))
+    local scale = math.min(1.4 * s, (gw - 24 * s) / math.max(1, dxGetTextWidth(titleOf(), 1, "bankgothic")))
+    dxDrawText(titleOf(), x + 12 * s, y, x + gw, y + head, tocolor(172, 203, 241), scale, "bankgothic", "left", "center")
     for i, c in ipairs(pal) do
         local cx = x + 12 * s + ((i - 1) % GRID_COLUMNS) * cell
-        local cy = y + row * 1.4 + math.floor((i - 1) / GRID_COLUMNS) * cell
+        local cy = y + head + math.floor((i - 1) / GRID_COLUMNS) * cell
         menu.rects[i] = { cx - 2 * s, cy - 2 * s, cx - 2 * s + cell, cy - 2 * s + cell }
         if i == menu.cell then dxDrawRectangle(cx - 2 * s, cy - 2 * s, cell, cell, tocolor(255, 255, 255)) end
         local w = cell - 4 * s
@@ -320,7 +322,7 @@ addEventHandler("onClientRender", root, function()
             dxDrawLine(cx, cy + w, cx + w, cy, tocolor(230, 60, 60), 2 * s)
         end
     end
-    local by = y + row * 1.4 + cell * rowsN + row * 0.1
+    local by = y + head + cell * rowsN + row * 0.1
     if menu.message and getTickCount() - menu.messageAt < 2500 then
         dxDrawText(menu.message, x + 12 * s, by, x + gw, by + row, menu.messageOk and tocolor(120, 255, 120) or tocolor(255, 120, 120), 1 * s, "default-bold", "left", "center")
     else

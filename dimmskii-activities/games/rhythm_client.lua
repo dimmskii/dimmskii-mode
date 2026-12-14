@@ -244,7 +244,8 @@ addEventHandler("onClientRender", root, function()
     -- The overall rating (top, light blue), the score, and the latest feedback line.
     if run.rated then
         local label = text.ratings and text.ratings[run.state + 1] or ({ "BAD", "GOOD", "PERFECT" })[run.state + 1]
-        dxDrawText(label, 0, H * 0.06, W, H * 0.11, tocolor(140, 190, 255), sx(1.8), "pricedown", "center", "center")
+        dxDrawText(Hud.format(label), 0, H * 0.06, W, H * 0.11, tocolor(140, 190, 255), sx(1.8), "pricedown", "center", "center",
+            false, false, false, true)
     end
     local score
     if run.opts.rival then
@@ -256,7 +257,8 @@ addEventHandler("onClientRender", root, function()
     if run.lineAt and getTickCount() - run.lineAt < 1000 then
         local g = run.grade
         local colour = g == "perfect" and tocolor(240, 210, 60) or (g == "good" or g == "ok") and tocolor(90, 140, 255) or tocolor(220, 60, 60)
-        dxDrawText(run.line, 0, H * 0.72, W, H * 0.78, colour, sx(1.5), "default-bold", "center", "center")
+        dxDrawText(Hud.format(run.line), 0, H * 0.72, W, H * 0.78, colour, sx(1.5), "default-bold", "center", "center",
+            false, false, false, true)
     end
     if now >= run.endAt and run.next > #run.beats then
         local r = run
