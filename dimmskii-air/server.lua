@@ -549,7 +549,7 @@ addCommandHandler("air", function(source, _, action, value)
         exports["dimmskii-core"]:setDebug("dimmskii-air", value == "on" and "sync" or nil)
         reply("Aircraft debug " .. (value == "on" and "on: aircraft lines in the server log." or "off.") .. " (as /dimmskiidebug air sync)")
     elseif fleetSetting[action] and tonumber(value) then
-        set("@" .. action, tostring(math.max(0, math.min(6, math.floor(tonumber(value))))))
+        set("*dimmskii-air." .. action, tostring(math.max(0, math.min(6, math.floor(tonumber(value))))))
         reply(("%d %s (aircraft reset)."):format(counts[action], action))
     elseif action == "near" then
         -- Every vehicle within 150 m of a player (the one typing, or the first one): what it is to us.

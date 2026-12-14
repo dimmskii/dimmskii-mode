@@ -91,6 +91,12 @@ def new_acl(text):
     return rename(text)
 
 
+def new_settings(text):
+    """Also: our settings are public now ("*"). They were saved as private ("@"), which nothing but their
+    own resource could read."""
+    return re.sub(r'name="@(dimmskii-(?!core\.debug)[^"]+)"', r'name="*\1"', rename(text))
+
+
 def update_configs(server):
     backup = os.path.join(server, "backups", "before-dimmskii")
     for name in CONFIGS:
@@ -98,7 +104,7 @@ def update_configs(server):
         if not os.path.isfile(path):
             continue
         old = read(path)
-        new = {"mtaserver.conf": new_conf, "acl.xml": new_acl}.get(name, rename)(old)
+        new = {"mtaserver.conf": new_conf, "acl.xml": new_acl, "settings.xml": new_settings}.get(name, rename)(old)
         if new == old:
             continue
         os.makedirs(backup, exist_ok=True)

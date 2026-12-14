@@ -5,9 +5,9 @@
     <include resource="dimmskii-population" />
     <!-- The levers: /dimmskiiset trains <name> <value> (or /trains freight|passenger|tram <count>), or the admin panel. -->
     <settings>
-        <setting name="@freight" value="2" desc="Freight trains on the mainland line" accept="0-8" />
-        <setting name="@passenger" value="2" desc="Brown Streak passenger trains on the mainland line" accept="0-8" />
-        <setting name="@trams" value="2" desc="Trams in San Fierro" accept="0-8" />
+        <setting name="*freight" value="2" desc="Freight trains on the mainland line" accept="0-8" />
+        <setting name="*passenger" value="2" desc="Brown Streak passenger trains on the mainland line" accept="0-8" />
+        <setting name="*trams" value="2" desc="Trams in San Fierro" accept="0-8" />
     </settings>
     <script src="tracks_data.lua" type="server" />
     <script src="config/maps.lua" type="server" />

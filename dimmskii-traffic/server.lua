@@ -561,7 +561,7 @@ addCommandHandler("traffic", function(source, _, action, value)
         exports["dimmskii-core"]:setDebug("dimmskii-traffic", value == "on" and "telemetry" or nil)
         reply("Traffic debug telemetry " .. (value == "on" and "on: slow units are logged to the server log." or "off.") .. " (as /dimmskiidebug traffic)")
     elseif action == "density" and tonumber(value) then
-        set("@density", tostring(math.max(0, math.min(300, tonumber(value))) / 100)) -- kept across restarts (onDimmskiiSettingChange applies it)
+        set("*dimmskii-traffic.density", tostring(math.max(0, math.min(300, tonumber(value))) / 100)) -- kept across restarts (onDimmskiiSettingChange applies it)
         reply(("Traffic density set to %d%% of vanilla."):format(CONFIG.density * 100))
     else
         reply(("Traffic is %s: %d vehicles, density %d%% of vanilla. Usage: /traffic on|off|clear|density <percent>|debug on|off")

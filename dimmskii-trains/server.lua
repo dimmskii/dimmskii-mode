@@ -464,7 +464,7 @@ addCommandHandler("trains", function(source, _, action, value)
         reply("Train debug " .. (value == "on" and "on: train lines in the server log." or "off.") .. " (as /dimmskiidebug trains sync)")
     elseif CONFIG.services[action] and tonumber(value) then
         local service = CONFIG.services[action]
-        set("@" .. service.setting, tostring(math.max(0, math.min(8, math.floor(tonumber(value)))))) -- kept across restarts
+        set("*dimmskii-trains." .. service.setting, tostring(math.max(0, math.min(8, math.floor(tonumber(value)))))) -- kept across restarts
         reply(("%d %s trains (all trains reset)."):format(counts[service.setting], action))
     else
         local lines = {}

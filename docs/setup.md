@@ -226,7 +226,7 @@ exports ([libraries.md](libraries.md)). Requests from an older version (`loadstr
 ### Resource settings
 
 A resource's levers (densities, caps, aggression) are MTA's own resource settings: the `<settings>` in
-its `meta.xml` hold the defaults, each public (`@name`), and a changed value is kept in the server's
+its `meta.xml` hold the defaults, each public (`*name`; MTA's `@` is private: no other resource could read it), and a changed value is kept in the server's
 `settings.xml` (`mods/deathmatch/settings.xml`), so it survives restarts and updates. Change them in
 game or at the console with `/dimmskiiset` (dimmskii-core, restricted: `command.dimmskiiset`), or in the admin
 panel's resource settings:
@@ -241,7 +241,7 @@ So far: dimmskii-wildlife ([wildlife.md](wildlife.md)), dimmskii-peds and dimmsk
 `/peds density` and `/traffic density` also set, and `maxPerPlayer`). A script binds its own with
 `exports["dimmskii-core"]:bindSettings({ name = "number", ... })` (server) and keeps them current from
 the `onDimmskiiSettingChange` event on its resource root ([libraries.md](libraries.md)); it changes one
-itself with MTA's `set("@name", value)`.
+itself with MTA's `set("*resource.name", value)`: without the resource's name the change is saved but not applied.
 
 Admins are listed by serial in `dimmskii-player/config/player.lua` (`groups.Admin`), not in
 `acl.xml`. Find a player's serial in the server log's CONNECT line.

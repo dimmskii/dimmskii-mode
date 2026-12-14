@@ -484,7 +484,7 @@ addCommandHandler("peds", function(source, _, action, value)
         for _, walker in pairs(walkers) do removeWalker(walker) end
         reply(("Removed %d pedestrians."):format(count))
     elseif action == "density" and tonumber(value) then
-        set("@density", tostring(math.max(0, math.min(300, tonumber(value))) / 100)) -- kept across restarts (onDimmskiiSettingChange applies it)
+        set("*dimmskii-peds.density", tostring(math.max(0, math.min(300, tonumber(value))) / 100)) -- kept across restarts (onDimmskiiSettingChange applies it)
         reply(("Pedestrian density set to %d%% of vanilla."):format(CONFIG.density * 100))
     else
         reply(("Pedestrians are %s: %d walking, density %d%% of vanilla. Usage: /peds on|off|clear|density <percent>")

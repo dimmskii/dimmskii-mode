@@ -121,11 +121,13 @@ addCommandHandler("dimmskiidebug", function(source, _, target, value)
 end, true)
 
 -- Settings (docs/setup.md): a resource's levers are MTA's own resource settings, the public ones
--- ("@name") in its meta.xml, changed values kept in settings.xml. A resource binds them here:
+-- ("*name"; MTA's "@" is private: no other resource could read it) in its meta.xml, changed values kept
+-- in settings.xml. A resource binds them here:
 --   for name, value in pairs(exports["dimmskii-core"]:bindSettings({ density = "number", enabled = "bool" })) do
 --       CONFIG[name] = value end            -- the settings it has, typed (missing ones left out)
 --   addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value) CONFIG[name] = value end)
--- and changes one itself with MTA's set("@name", value), as /dimmskiiset does: either way the change
+-- and changes one itself with MTA's set("*resource.name", value) (the resource named, or the change isn't
+-- announced as its), as /dimmskiiset does: either way the change
 -- arrives as onDimmskiiSettingChange on its resource root.
 addEvent("onDimmskiiSettingChange", false)
 local bound = {} -- resource name -> { name -> kind }
@@ -174,7 +176,7 @@ end
 function setSetting(resName, name, value)
     local fields = bound[resName]
     if not fields or not fields[name] then return false end
-    local ok = set("@" .. resName .. "." .. name, tostring(value))
+    local ok = set("*" .. resName .. "." .. name, tostring(value))
     return ok, readSetting(resName, name, fields[name])
 end
 
@@ -218,6 +220,30 @@ addCommandHandler("dimmskiiset", function(source, _, target, name, value)
     if not saved then return reply(("Couldn't set %s %s."):format(target, name)) end
     reply(("%s %s = %s (saved)"):format(target, name, tostring(now)))
 end, true)
+
+-- Console-only: every setting a resource binds can be read here, and one can be changed and put back.
+addCommandHandler("settingstest", function(source)
+    if getElementType(source) ~= "console" then return end
+    local unread, n = {}, 0
+    for resName, fields in pairs(bound) do
+        for name, kind in pairs(fields) do
+            n = n + 1
+            if readSetting(resName, name, kind) == nil then unread[#unread + 1] = resName .. "." .. name end
+        end
+    end
+    table.sort(unread)
+    local changed = "nothing to change"
+    local ok = #unread == 0 and n > 0
+    if ok and bound["dimmskii-traffic"] then
+        local before = readSetting("dimmskii-traffic", "density", "number")
+        local _, now = setSetting("dimmskii-traffic", "density", 0.5)
+        local _, back = setSetting("dimmskii-traffic", "density", before)
+        ok = now == 0.5 and back == before
+        changed = tostring(ok)
+    end
+    outputServerLog(("[settingstest] %d settings; unreadable: %s; one changed and put back: %s"):format(n, #unread == 0 and "none" or table.concat(unread, ", "), changed))
+    outputServerLog("[settingstest] " .. (ok and "PASS" or "FAIL"))
+end)
 
 -- Debug lines from clients (the client debugLog export), while their switch is on: 60 a minute each.
 local debugCounts = {}

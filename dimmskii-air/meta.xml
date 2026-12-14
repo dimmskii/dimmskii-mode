@@ -5,10 +5,10 @@
     <include resource="dimmskii-population" />
     <!-- The levers: /dimmskiiset air <name> <value> (or /air <model> <count>), or the admin panel. -->
     <settings>
-        <setting name="@at400" value="2" desc="AT-400 airliners" accept="0-6" />
-        <setting name="@andromada" value="2" desc="Andromada cargo planes" accept="0-6" />
-        <setting name="@shamal" value="2" desc="Shamal jets" accept="0-6" />
-        <setting name="@nevada" value="2" desc="Nevada planes" accept="0-6" />
+        <setting name="*at400" value="2" desc="AT-400 airliners" accept="0-6" />
+        <setting name="*andromada" value="2" desc="Andromada cargo planes" accept="0-6" />
+        <setting name="*shamal" value="2" desc="Shamal jets" accept="0-6" />
+        <setting name="*nevada" value="2" desc="Nevada planes" accept="0-6" />
     </settings>
     <script src="air_data.lua" type="server" />
     <script src="config/maps.lua" type="server" />

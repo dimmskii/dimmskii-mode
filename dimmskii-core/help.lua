@@ -26,6 +26,8 @@ A dormant resource comes back after a restart once what it needs is there; those
 
 It also happens on its own every 30 minutes for the dead with no player within 100 m, so nobody sees a body vanish: dimmskii-core's settings autoCleanMinutes (0: off) and autoCleanRange (/dimmskiiset core).]],
       see = { "cleanvehicles", "dimmskiistatus" } },
+    { name = "settingstest", usage = "settingstest", console = true, summary = "Self-test: resource settings",
+      text = [[Every setting /dimmskiiset lists can be read, and one can be changed and put back.]] },
 }
 
 function getHelpPages() return HelpPages end

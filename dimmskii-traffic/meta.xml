@@ -6,8 +6,8 @@
     <include resource="dimmskii-population" />
     <!-- The levers: /dimmskiiset traffic <name> <value> (or /traffic density), or the admin panel. -->
     <settings>
-        <setting name="@density" value="1" desc="Multiplies vanilla's popcycle targets (1 = vanilla)" accept="0-3" />
-        <setting name="@maxPerPlayer" value="30" desc="Hard cap on traffic around one player" accept="0-200" />
+        <setting name="*density" value="1" desc="Multiplies vanilla's popcycle targets (1 = vanilla)" accept="0-3" />
+        <setting name="*maxPerPlayer" value="30" desc="Hard cap on traffic around one player" accept="0-200" />
     </settings>
     <script src="planner.lua" type="server" />
     <script src="server.lua" type="server" />
