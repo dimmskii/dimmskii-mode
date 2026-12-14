@@ -90,7 +90,8 @@ an offset from it, in `config/keepers.lua`; the keeper models are vanilla's.
   (`BRB_Sit_In`) takes your hat off and opens the menu: Hair, Hair Color, Facial Hair, Facial Hair Color.
   - As in vanilla, highlighting one has the barber step in (`BRB_Cut_In`); the cut changes as he starts on it
     (`BRB_Cut`) and he steps away (`BRB_Cut_Out`). A colour comes out when he's done. Scrolling on
-    starts him over, with what was showing left on until then.
+    starts him over, with what was showing left on until then. You hear his scissors from the moment he steps in, as in
+    vanilla (`SOUND_HAIRCUT`, played from each player's own game).
   - Each thing bought is paid once, every time it's bought; what you have says CURRENT. CJ checks it in the
     mirror (`BRB_Hair_01/02`, or `BRB_Beard_01` for facial hair). Leaving puts back what you didn't buy, and your hat.
   - Prices: `barber` in `config/shops.lua`, else shopping.dat's for the game's own cuts.

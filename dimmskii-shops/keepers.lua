@@ -46,6 +46,18 @@ local function hold(ped, model)
     if isElement(ped) then setElementData(ped, "dimmskii:holding", model or false) end
 end
 
+-- One of the game's script sounds at a keeper, for everyone in the shop; another one there stops the last.
+local function sound(ped, s)
+    if not isElement(ped) then return end
+    local x, y, z = getElementPosition(ped)
+    for _, player in ipairs(getElementsByType("player")) do
+        if getElementInterior(player) == getElementInterior(ped) and getElementDimension(player) == getElementDimension(ped) then
+            local px, py, pz = getElementPosition(player)
+            if getDistanceBetweenPoints3D(x, y, z, px, py, pz) < 30 then triggerClientEvent(player, "dimmskii-shops:sound", resourceRoot, ped, s.bank, s.sound) end
+        end
+    end
+end
+
 local function camera(player, shopName, cam)
     local o = Keepers[shopName].offset
     triggerClientEvent(player, "dimmskii-shops:camera", resourceRoot, { cam[1] + o[1], cam[2] + o[2], cam[3] + o[3], cam[4] + o[1], cam[5] + o[2], cam[6] + o[3] })
@@ -100,6 +112,7 @@ Flows.hair = {
         c.busy = true
         local colour = entry.category == "cutColour" or entry.category == "beardColour"
         play(ped, "HAIRCUTS", "BRB_Cut_In")
+        sound(ped, KeeperLayouts.hair.scissors)
         later(player, 830, function()
             play(ped, "HAIRCUTS", "BRB_Cut")
             if not colour then show() end

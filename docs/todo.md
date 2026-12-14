@@ -54,7 +54,6 @@ the scripts that made ours in `~/ProjectVana/notes/appearance` on the dev machin
 - **Hats** don't trim our haircuts.
 - **Caine fade is off** (2026-12-14, commented out in `config/appearance.lua`): it crashed the game at `gta_sa.exe+0x3ECABB`.
   Padding its model was meant to fix that ([appearance.md](appearance.md)); whether it did isn't known. Players who had it get the plain cut.
-- **The barber's scissors** are silent: vanilla's is a mission sound whose bank isn't known yet.
 - **An admin command to wipe a player's save** (a new face with it): for now, the row in `players.db`.
 
 ## Game types, loadouts and team deathmatch (later)

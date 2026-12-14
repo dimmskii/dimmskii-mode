@@ -83,6 +83,22 @@ addEventHandler("onClientPedsProcessed", root, function()
     end
 end)
 
+-- A keeper's sound (keepers.lua), from the player's own game files.
+local sounds = {} -- ped -> its last one
+addEvent("dimmskii-shops:sound", true)
+addEventHandler("dimmskii-shops:sound", resourceRoot, function(ped, bank, index)
+    if not isElement(ped) then return end
+    if isElement(sounds[ped]) then stopSound(sounds[ped]) end
+    local x, y, z = getElementPosition(ped)
+    local sound = playSFX3D("script", bank, index, x, y, z, false)
+    sounds[ped] = sound or nil
+    if not sound then return end
+    setElementInterior(sound, getElementInterior(ped))
+    setElementDimension(sound, getElementDimension(ped))
+    setSoundMinDistance(sound, 2)
+    setSoundMaxDistance(sound, 25)
+end)
+
 -- A customer being sick at a fast food counter (keepers.lua): vanilla's PUKE effect at their mouth.
 addEvent("dimmskii-shops:puke", true)
 addEventHandler("dimmskii-shops:puke", resourceRoot, function(player, x, y, z)

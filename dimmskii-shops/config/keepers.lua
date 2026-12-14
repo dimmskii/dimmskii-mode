@@ -8,6 +8,9 @@ KeeperLayouts = {
         customer = { 414.3, -19.9, 1000.806, 90 },
         -- Vanilla's for sitting down; once seated, ours is on the face (client.lua), not behind as vanilla's.
         camera = { 412.0009, -19.8018, 1001.7647, 412.8502, -19.2749, 1001.7975 },
+        -- The scissors (SOUND_HAIRCUT, 4400): script sounds are numbered from 2000, 200 to a bank (CAEAudioUtility::
+        -- GetBankAndSoundFromScriptSlotAudioEvent). 2.8 s: stepping in and the cut. Each player hears their own game's.
+        scissors = { bank = (4400 - 2000) / 200, sound = 0 },
     },
     tattoo = {
         keeper = { -201.668, -6.217, 1001.28, 155 },
