@@ -16,6 +16,7 @@
     <export function="getStationSegments" type="server" />
     <export function="getBeats" type="server" />
     <export function="getServerTime" type="client" />
+    <export function="getTrackArchive" type="client" />
     <script src="help.lua" type="server" />
     <export function="getHelpPages" type="server" />
     <export function="getActions" type="server" /> <!-- dimmskii-controls' actions; it calls these back by name: -->

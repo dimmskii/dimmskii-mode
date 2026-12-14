@@ -76,6 +76,13 @@ local function archiveOf(track)
     end
 end
 
+--- For other resources playing one of the game's tracks (dimmskii-scenes' beach party): where it is for
+--- playSFX's "radio" container, and how loud the player has the radio.
+function getTrackArchive(track)
+    local archive, index = archiveOf(track)
+    return archive, index, Radio.volume
+end
+
 ---@param emitter Emitter
 ---@return number
 local function emitterVolume(emitter)

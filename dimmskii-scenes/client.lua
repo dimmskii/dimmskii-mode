@@ -80,11 +80,15 @@ end
 local function drive(ped, spot, radius, order, s)
     local key = order and (order.mode .. tostring(order.target)) or "home"
     if order then
-        if s.applied == key then return end
         if not isElement(order.target) or not isElementStreamedIn(order.target) then return end
+        if s.applied == key then
+            -- A fight the game gave up on (the target got out of reach for a moment) is taken up again.
+            if order.mode ~= "fight" or getTickCount() - s.appliedAt < 3000 or isPedDead(order.target)
+                or isPedDoingTask(ped, "TASK_COMPLEX_KILL_PED_ON_FOOT") then return end
+        end
         s.walking = nil
         if order.mode == "fight" then
-            if setPedKillOnFoot(ped, order.target) then s.applied = key end
+            if setPedKillOnFoot(ped, order.target) then s.applied, s.appliedAt = key, getTickCount() end
         else
             if setPedTaskSequence(ped, { { task = "smart_flee", target = order.target, safeDistance = 40, duration = C.calmMs } }) then
                 s.applied = key
@@ -161,6 +165,73 @@ addEventHandler("onClientPedDamage", root, function(attacker)
     if not isElement(attacker) or getElementType(attacker) ~= "player" then return cancelEvent() end
     if isElementSyncer(source) then triggerServerEvent("dimmskii-scenes:hit", resourceRoot, source, attacker) end
 end)
+
+-- Firing, or aiming a gun at one of them: the server decides whether that sets their scene off (`gunfire`).
+local lastThreat = 0
+local function threaten()
+    if not next(state) or getTickCount() - lastThreat < 1000 then return end
+    lastThreat = getTickCount()
+    triggerServerEvent("dimmskii-scenes:threat", resourceRoot)
+end
+local function isGunSlot(slot) return slot >= 2 and slot <= 7 end
+addEventHandler("onClientPlayerWeaponFire", localPlayer, function() if isGunSlot(getPedWeaponSlot(localPlayer)) then threaten() end end)
+setTimer(function()
+    if not next(state) or not isGunSlot(getPedWeaponSlot(localPlayer)) or not getPedControlState(localPlayer, "aim_weapon") then return end
+    local target = getPedTarget(localPlayer)
+    if isElement(target) and getElementType(target) == "ped" and dataOf(target) and not isPedDead(target) then threaten() end
+end, 500, 0)
+
+-- Scenes' effects and music (the server's "dimmskii-scenefx" elements): on while the player's near enough.
+local EFFECT_RANGE = 120 -- m
+local playing = {} -- fx element -> { effect, sound, triedAt }
+local function stopFx(e)
+    local p = playing[e]
+    if not p then return end
+    if isElement(p.effect) then destroyElement(p.effect) end
+    if isElement(p.sound) then stopSound(p.sound) end
+    playing[e] = nil
+end
+setTimer(function()
+    local cx, cy, cz = getCameraMatrix()
+    local interior, outside = getElementInterior(localPlayer), getElementDimension(localPlayer) == 0
+    for _, e in ipairs(getElementsByType("dimmskii-scenefx")) do
+        local d = getElementData(e, "dimmskii:sceneFx")
+        if d then
+            local p = playing[e] or {}
+            playing[e] = p
+            local distance = outside and interior == d.interior and getDistanceBetweenPoints3D(cx, cy, cz, d.x, d.y, d.z) or math.huge
+            if d.effect then
+                local near = distance < EFFECT_RANGE
+                if near and not isElement(p.effect) then
+                    p.effect = createEffect(d.effect, d.x, d.y, d.z, 0, 0, 0, EFFECT_RANGE)
+                elseif not near and isElement(p.effect) then
+                    destroyElement(p.effect)
+                    p.effect = nil
+                end
+            end
+            if d.track then
+                local near = distance < d.range and not getElementData(e, "dimmskii:sceneFxOff")
+                if near and not isElement(p.sound) and getTickCount() - (p.triedAt or -C.trackRetryMs) >= C.trackRetryMs then
+                    p.triedAt = getTickCount()
+                    local radio = getResourceFromName("dimmskii-radio")
+                    local archive, index, volume
+                    if radio and getResourceState(radio) == "running" then archive, index, volume = exports["dimmskii-radio"]:getTrackArchive(d.track) end
+                    p.sound = archive and playSFX3D("radio", archive, index, d.x, d.y, d.z, true) or nil
+                    if p.sound then
+                        setElementInterior(p.sound, d.interior)
+                        setSoundVolume(p.sound, volume or 1)
+                        setSoundMinDistance(p.sound, 8)
+                        setSoundMaxDistance(p.sound, d.range)
+                    end
+                elseif not near and isElement(p.sound) then
+                    stopSound(p.sound)
+                    p.sound, p.triedAt = nil, nil
+                end
+            end
+        end
+    end
+end, 500, 0)
+addEventHandler("onClientElementDestroy", root, function() stopFx(source) end)
 
 -- The scenes this player can see (any of their peds or cars on screen and near), every 2 s.
 setTimer(function()

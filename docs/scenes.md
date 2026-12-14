@@ -10,19 +10,38 @@ Map data in `[data]/dimmskii-data-scenes` (`scenes.map`, editable in the Map Edi
 `dimmskii-scenes`; `config/maps.lua` has the fields):
 
 - `scene`: its middle, `radius` (it's there while a player is this near, 2D; vanilla's meet 150 m)
-  and `enabled`.
+  and `enabled`. With `startHour` and `endHour` it's there only between those game hours (across midnight
+  too), and goes once nobody's looking, or after a minute all the same. `gunfire`: a player's shot, or gun
+  aimed at one of its people, this near its middle sets it off (without it only a hit does).
 - `sceneped`: `scene`, `model`, position and heading (script coordinates: the feet), `anims`
   (block/name, comma-separated, played in turn, `animMs` each or a random 15-30 s; none: stands),
-  `important`, `tough`, `panic`, and `car` + `seat` for one seated in a scene car (0 the driver).
+  `important`, `tough`, `weapon` (a gun put away, drawn to fight), `panic`, and `car` + `seat` for one seated in a scene car (0 the driver).
 - `scenestop`: a stop of a ped's round (`ped`, `index`), as a bartender's: it walks from one to the
   next and back to the first, at each playing its `anims` (each once, the last over and over) for `ms`.
 - `scenecar`: `scene`, `model`, position and heading, `colors` (the game's palette), `hydraulics`,
-  `bounce` (its driver works the hydraulics, a new pattern every this many ms; 0: never).
+  `bounce` (its driver works the hydraulics, a new pattern every this many ms; 0: never), `upgrades`, `variant` (the model's extras) and `doors` (those standing open).
+- `sceneprop`: an object (`model`, `scale`), one of the game's effects (`effect`) or one of its audio
+  tracks (`track`, its track ID, heard as far as `range`, as loud as the player has the radio).
 
 The lowrider meet (`lowrider`) is seeded from vanilla's LOWR (`oddjobs/mini_games/lowr.sc` in the
 original script sources, [references.md](references.md)) by `tools/seed/seed_scenes.py`: 7 cars (3
 bouncing every 0.5, 2 and 0.3 s), 22 peds (16 standing, 6 seated), every 4th tough (vanilla's
 `tough_dm`), the standing ones' raps, leans and chats; ours: the rival in the middle car is important.
+
+### The beach party
+
+The night party on Santa Maria Beach (`beachparty`), from vanilla's "Life's a Beach" (`MUSIC1`,
+`story_missions/LA1/strap1.sc`), without its dancing: the DJ at the sound van (its back doors open), 21
+guests dancing, drinking, chatting, sitting and lying round two campfires, 7 cars in a ring 20 m out, and
+the beach's own music (audio zone `BEACH`, track 140).
+
+- **Where:** the script's sums, then turned 51 degrees round the middle as it does (not the cars). The
+  ground under each is the beach's collision.
+- **When:** 22:00 to 6:00, vanilla's hours for the fires; the whole party then, ours.
+- **Trouble:** everyone carries an MP5 (vanilla's too), and a shot within 20 m, a gun aimed at one of them
+  or a hit sets them off, as in the mission. Ours: all 22 fight. In the mission it's the DJ and the four by
+  the fire (`ped.5`-`ped.8`), the rest run: set `tough="false"` on the others for that. The music stops
+  until it's calm.
 
 ### Bars, strip clubs, casinos
 
@@ -53,7 +72,7 @@ room shared by every bar with that door name, so each has the same regulars.
 - **Attacked** (only players hurt them, as vanilla's `SET_CHAR_ONLY_DAMAGED_BY_PLAYER`): the scene is
   alarmed; the tough standing ones go for the attacker, those with `panic` `handsup` stand with their
   hands up, the rest flee. 45 s after the last hit
-  everyone walks back to their spot. The ped's syncer runs these tasks.
+  (or 5 s after the attacker died) everyone walks back to their spot. The ped's syncer runs these tasks.
 - **Killed:** an `important` one lies 8 s, then gets up where it fell (`getup_front`), or back in its
   seat if its car is fine. Others stay dead until nobody sees the scene.
 - **Put back** once no player has seen the scene for 5 s (clients report what's on screen within
@@ -68,6 +87,7 @@ stands on something (or the floor there is higher). Dormant without
 
 ## Not yet verified in game
 
+- The beach party: the fires, the music, the van's open doors, 22 guns at once.
 - The bouncing: the drivers' `special_control_*` states drive the hydraulics as a player's keys do;
   that AI drivers' do too is untested.
 - Fighting and fleeing, getting up, walking back, hands up.

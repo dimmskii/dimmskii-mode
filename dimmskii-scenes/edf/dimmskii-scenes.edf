@@ -2,6 +2,9 @@
     <element name="scene" friendlyname="Scene">
         <data name="position" type="coord3d" default="0,0,0" />
         <data name="radius" type="number" default="150" required="false" description="it's there while a player is this near (m, 2D: vanilla's meet 150)" />
+        <data name="startHour" type="integer" default="" required="false" description="there only from this game hour (vanilla's beach party lights its fires at 22) ..." />
+        <data name="endHour" type="integer" default="" required="false" description="... until this one, across midnight too (none: always); it goes once nobody's looking" />
+        <data name="gunfire" type="integer" default="" required="false" description="a player's shot, or gun aimed at one of them, this near its middle sets them off (m, 2D; none: only a hit does)" />
         <data name="enabled" type="selection:true,false" default="true" required="false" description="there at all (false: kept for later)" />
         <data name="note" type="string" default="" required="false" description="free-form note" />
         <marker type="cylinder" size="3" color="#B0B0FF60" />
@@ -15,6 +18,7 @@
         <data name="important" type="selection:true,false" default="false" required="false" description="killed, it gets back up after a while (else dead until nobody sees the scene)" />
         <data name="animMs" type="integer" default="" required="false" description="each of its animations plays this long (ms; none: a random 15-30 s)" />
         <data name="tough" type="selection:true,false" default="false" required="false" description="attacked, it fights back (else it flees), then goes back to its spot" />
+        <data name="weapon" type="integer" default="" required="false" description="a gun it carries put away and draws to fight (MTA's weapon id)" />
         <data name="panic" type="string" default="" required="false" description="handsup: attacked, it stands with its hands up instead of fleeing (vanilla's bar staff)" />
         <data name="car" type="element:scenecar" default="" required="false" description="sits in this scene car instead of standing" />
         <data name="seat" type="integer" default="0" required="false" description="its seat in that car (0 the driver)" />
@@ -38,9 +42,24 @@
         <data name="model" type="integer" default="400" required="false" description="vehicle model" />
         <data name="colors" type="string" default="" required="false" description="colours from the game's palette (primary, secondary)" />
         <data name="hydraulics" type="selection:true,false" default="false" required="false" description="fitted with hydraulics" />
+        <data name="upgrades" type="string" default="" required="false" description="upgrades fitted (MTA's ids: 1025 offroad wheels)" />
+        <data name="variant" type="string" default="" required="false" description="which of the model's extras it has, as setVehicleVariant (none: random)" />
+        <data name="doors" type="string" default="" required="false" description="doors standing open (2 front left, 3 front right, 4 rear left, 5 rear right)" />
         <data name="bounce" type="integer" default="0" required="false" description="its driver bounces it on the hydraulics: a new pattern every this many ms (0: never)" />
         <data name="note" type="string" default="" required="false" description="free-form note" />
         <vehicle model="400" />
+    </element>
+    <element name="sceneprop" friendlyname="Scene prop">
+        <data name="position" type="coord3d" default="0,0,0" />
+        <data name="rotation" type="coord3d" default="0,0,0" />
+        <data name="scene" type="element:scene" default="" required="false" description="the scene it belongs to" />
+        <data name="model" type="integer" default="" required="false" description="object model (none: only its effect or sound)" />
+        <data name="scale" type="number" default="1" required="false" description="the object's size" />
+        <data name="effect" type="string" default="" required="false" description="one of the game's effects, burning on here (fire ...)" />
+        <data name="track" type="integer" default="" required="false" description="one of the game's audio tracks, playing on here until there's trouble (its track ID: 140 the beach party's)" />
+        <data name="range" type="number" default="90" required="false" description="how far that track is heard (m)" />
+        <data name="note" type="string" default="" required="false" description="free-form note" />
+        <marker type="cylinder" size="0.6" color="#FF800060" />
     </element>
     <script src="edf/edf_lines_client.lua" type="client" />
 </def>

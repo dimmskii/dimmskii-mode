@@ -9,10 +9,12 @@ local C = SceneConfig
 C.unloadMargin = exports["dimmskii-core"]:bindSettings({ scenesRemoveMargin = "number" }).scenesRemoveMargin or C.unloadMargin
 addEventHandler("onDimmskiiSettingChange", resourceRoot, function(_, value) if value then C.unloadMargin = value end end)
 
-local live = {} -- scene id -> { peds = { [i] = ped }, cars = { [i] = car }, dead = { [i] = true }, lastSeen, alarmUntil }
+local live = {} -- scene id -> { peds = { [i] = ped }, cars = { [i] = car }, props = { element, ... }, dead = { [i] = true }, lastSeen, alarmUntil,
+                --               target (who the alarm is about), closing (since when its hours are over) }
 
 addEvent("dimmskii-scenes:seen", true)
 addEvent("dimmskii-scenes:hit", true)
+addEvent("dimmskii-scenes:threat", true)
 
 local function isPlayerNear(scene, margin)
     for _, p in ipairs(getElementsByType("player")) do
@@ -22,6 +24,19 @@ local function isPlayerNear(scene, margin)
         end
     end
     return false
+end
+
+-- A scene with hours is there from startHour until endHour, across midnight too.
+local function isOpen(scene)
+    local from, to = scene.startHour, scene.endHour
+    if not from or not to or from == to then return true end
+    local hour = getTime()
+    if from < to then return hour >= from and hour < to end
+    return hour >= from or hour < to
+end
+
+local function openDoors(car, d)
+    for _, door in ipairs(d.doors or {}) do setVehicleDoorOpenRatio(car, door, 1) end
 end
 
 local function carIndex(scene, id)
@@ -36,6 +51,9 @@ local function makeCar(scene, l, i)
     -- Palette colours: MTA reads four numbers as the game's palette (three or more in sixes as RGB).
     if d.colors and #d.colors > 0 then setVehicleColor(car, d.colors[1], d.colors[2] or 0, d.colors[3] or 0, d.colors[4] or 0) end
     if d.hydraulics then addVehicleUpgrade(car, 1087) end
+    for _, upgrade in ipairs(d.upgrades or {}) do addVehicleUpgrade(car, upgrade) end
+    if d.variant then setVehicleVariant(car, d.variant[1], d.variant[2] or 255) end
+    openDoors(car, d)
     setVehicleLocked(car, true)                         -- vanilla: CARLOCK_LOCKOUT_PLAYER_ONLY
     setElementData(car, "dimmskii:managed", true, false)    -- ours: never kept by dimmskii-vehicles' registry
     setElementData(car, "dimmskii:scene", scene.id)
@@ -54,6 +72,7 @@ local function makePed(scene, l, i, x, y, z, gettingUp)
     -- it's getting up. Its order (fight, flee) comes as "dimmskii:sceneOrder" when there is one.
     setElementData(ped, "dimmskii:scenePed", { scene = scene.id, x = d.x, y = d.y, z = d.z, heading = d.heading or 0, anims = d.anims, animMs = d.animMs,
         seated = d.car ~= nil, gettingUp = gettingUp and getTickCount() or nil })
+    if d.weapon then giveWeapon(ped, d.weapon, 9999, false) end -- put away until there's a fight (setOrder)
     local ci = d.car and carIndex(scene, d.car)
     if ci and isElement(l.cars[ci]) then warpPedIntoVehicle(ped, l.cars[ci], d.seat or 0) end
     l.peds[i], l.dead[i] = ped, nil
@@ -84,11 +103,38 @@ local function goRound(scene, l, now)
     end
 end
 
+-- A prop: its object, and for its effect or track an element the clients play it from.
+local function makeProp(scene, l, d)
+    if d.model then
+        local object = createObject(d.model, d.x, d.y, d.z, 0, 0, d.heading or 0)
+        if object then
+            setElementInterior(object, scene.interior or 0)
+            if (d.scale or 1) ~= 1 then setObjectScale(object, d.scale) end
+            setElementFrozen(object, true)
+            setElementCollisionsEnabled(object, false) -- some break when touched; vanilla switches that off
+            l.props[#l.props + 1] = object
+        end
+    end
+    if d.effect or d.track then
+        local fx = createElement("dimmskii-scenefx")
+        setElementData(fx, "dimmskii:sceneFx", { x = d.x, y = d.y, z = d.z, interior = scene.interior or 0, effect = d.effect, track = d.track, range = d.range })
+        l.props[#l.props + 1] = fx
+    end
+end
+
+-- The music stops while there's trouble (vanilla's does for good).
+local function setMusic(l, on)
+    for _, e in ipairs(l.props) do
+        if isElement(e) and getElementType(e) == "dimmskii-scenefx" then setElementData(e, "dimmskii:sceneFxOff", not on) end
+    end
+end
+
 local function load(scene)
-    local l = { peds = {}, cars = {}, dead = {}, round = {}, lastSeen = 0 }
+    local l = { peds = {}, cars = {}, props = {}, dead = {}, round = {}, lastSeen = 0 }
     live[scene.id] = l
     for i in ipairs(scene.cars) do makeCar(scene, l, i) end
     for i in ipairs(scene.peds) do makePed(scene, l, i) end
+    for _, d in ipairs(scene.props or {}) do makeProp(scene, l, d) end
 end
 
 local function unload(id)
@@ -96,6 +142,7 @@ local function unload(id)
     if not l then return end
     for _, e in pairs(l.peds) do if isElement(e) then destroyElement(e) end end
     for _, e in pairs(l.cars) do if isElement(e) then destroyElement(e) end end
+    for _, e in ipairs(l.props) do if isElement(e) then destroyElement(e) end end
     live[id] = nil
 end
 
@@ -105,8 +152,11 @@ local function sceneOf(element)
     return id and Scenes[id], id and live[id]
 end
 
-local function setOrder(ped, order)
-    if isElement(ped) and not isPedDead(ped) then setElementData(ped, "dimmskii:sceneOrder", order or false) end
+-- Its order, or none (back to its spot); a ped with a gun draws it to fight and puts it away after.
+local function setOrder(ped, order, d)
+    if not isElement(ped) or isPedDead(ped) then return end
+    if d and d.weapon then setPedWeaponSlot(ped, order and order.mode == "fight" and getSlotFromWeapon(d.weapon) or 0) end
+    setElementData(ped, "dimmskii:sceneOrder", order or false)
 end
 
 -- Unseen: everything broken is put back. Seated peds come back with their car.
@@ -122,6 +172,7 @@ local function restore(scene, l)
                     setElementRotation(car, 0, 0, d.heading or 0)
                     setElementVelocity(car, 0, 0, 0)
                     fixVehicle(car)
+                    openDoors(car, d)
                 else
                     destroyElement(car)
                     car = nil
@@ -138,6 +189,7 @@ local function restore(scene, l)
                 end
             elseif getElementHealth(car) < 1000 then
                 fixVehicle(car)
+                openDoors(car, d)
             end
         end
     end
@@ -157,13 +209,19 @@ setTimer(function()
     local now = getTickCount()
     for id, scene in pairs(Scenes or {}) do
         local l = live[id]
-        if scene.enabled ~= false and isPlayerNear(scene, l and C.unloadMargin or 0) then
+        local open = scene.enabled ~= false and isOpen(scene)
+        -- Its hours over: it goes once nobody sees it, or after a while all the same.
+        if l and open then l.closing = nil elseif l then l.closing = l.closing or now end
+        local gone = not open and (not l or now - l.lastSeen > C.unseenMs or now - l.closing > C.closeMs)
+        if not gone and isPlayerNear(scene, l and C.unloadMargin or 0) then
             if not l then
                 load(scene)
             else
+                if l.alarmUntil and (not isElement(l.target) or isPedDead(l.target)) then l.alarmUntil = math.min(l.alarmUntil, now + C.wonMs) end
                 if l.alarmUntil and now > l.alarmUntil then
-                    l.alarmUntil = nil
-                    for _, ped in pairs(l.peds) do setOrder(ped, false) end -- back to their spots
+                    l.alarmUntil, l.target = nil, nil
+                    for i, ped in pairs(l.peds) do setOrder(ped, false, scene.peds[i]) end -- back to their spots
+                    setMusic(l, true)
                 end
                 if not l.alarmUntil then goRound(scene, l, now) end
                 if now - l.lastSeen > C.unseenMs then restore(scene, l) end
@@ -183,19 +241,48 @@ addEventHandler("dimmskii-scenes:seen", resourceRoot, function(ids)
     end
 end)
 
--- A scene ped hit by a player (its syncer says so): the scene is alarmed: the tough ones go for the
--- attacker, the rest flee from them; once it's calm (calmMs since the last hit) all go back.
+-- The scene is alarmed: the tough ones go for the attacker, the rest flee from them (or put their hands
+-- up); once it's calm (calmMs since the last hit or shot, or the attacker's dead) all go back.
+local function alarm(scene, l, attacker)
+    l.alarmUntil = getTickCount() + C.calmMs
+    if l.target == attacker then
+        -- The same trouble: only those up again since (killed and back) still need telling.
+        for i, d in ipairs(scene.peds) do
+            local p = l.peds[i]
+            if isElement(p) and not d.car and not getElementData(p, "dimmskii:sceneOrder") then
+                setOrder(p, { mode = d.tough and "fight" or d.panic == "handsup" and "handsup" or "flee", target = attacker }, d)
+            end
+        end
+        return
+    end
+    l.target = attacker
+    setMusic(l, false)
+    for i, d in ipairs(scene.peds) do
+        if not d.car then
+            setOrder(l.peds[i], { mode = d.tough and "fight" or d.panic == "handsup" and "handsup" or "flee", target = attacker }, d)
+        end
+    end
+end
+
+-- A scene ped hit by a player (its syncer says so).
 local lastHit = {}
 addEventHandler("dimmskii-scenes:hit", resourceRoot, function(ped, attacker)
     local scene, l = sceneOf(ped)
     if not scene or not l or not isElement(attacker) or getElementType(attacker) ~= "player" then return end
     if lastHit[ped] and getTickCount() - lastHit[ped] < 1000 then return end
     lastHit[ped] = getTickCount()
-    l.alarmUntil = getTickCount() + C.calmMs
-    for i, d in ipairs(scene.peds) do
-        local p = l.peds[i]
-        if isElement(p) and not isPedDead(p) and not d.car then
-            setOrder(p, { mode = d.tough and "fight" or d.panic == "handsup" and "handsup" or "flee", target = attacker })
+    alarm(scene, l, attacker)
+end)
+
+-- A player fired, or aimed a gun at a scene's ped (their own client says so): a scene with `gunfire` is
+-- alarmed when they're that near its middle.
+addEventHandler("dimmskii-scenes:threat", resourceRoot, function()
+    if isPedDead(client) or getElementDimension(client) ~= 0 then return end
+    local x, y = getElementPosition(client)
+    for id, l in pairs(live) do
+        local scene = Scenes[id]
+        if scene.gunfire and getElementInterior(client) == (scene.interior or 0) and getDistanceBetweenPoints2D(x, y, scene.x, scene.y) <= scene.gunfire then
+            alarm(scene, l, client)
         end
     end
 end)
@@ -273,6 +360,12 @@ addCommandHandler("scenetest", function(source, _, what)
         local l, peds, cars = live[id], 0, 0
         for _, p in pairs(l.peds) do if isElement(p) then peds = peds + 1 end end
         for _, c in pairs(l.cars) do if isElement(c) then cars = cars + 1 end end
+        for i, d in ipairs(scene.peds) do
+            if d.weapon and getPedWeapon(l.peds[i], getSlotFromWeapon(d.weapon)) ~= d.weapon then ok = false lines[#lines + 1] = d.id .. " has no gun " .. d.weapon end
+        end
+        local props = 0
+        for _, d in ipairs(scene.props or {}) do props = props + (d.model and 1 or 0) + ((d.effect or d.track) and 1 or 0) end
+        if #l.props ~= props then ok = false lines[#lines + 1] = ("%s: %d of %d props"):format(id, #l.props, props) end
         if peds ~= #scene.peds or cars ~= #scene.cars then ok = false end
         lines[#lines + 1] = ("  made %d of %d peds, %d of %d cars"):format(peds, #scene.peds, cars, #scene.cars)
         if not was then unload(id) end

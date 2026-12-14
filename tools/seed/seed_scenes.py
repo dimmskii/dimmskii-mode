@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Seeds dimmskii-scenes' scenes from the original scripts (https://github.com/Almamu/sa_scm_sources: a
 local clone): the lowrider meet (oddjobs/mini_games/lowr.sc), and the staff of the bars, strip clubs and
-casinos (misc/bar_ambience.sc, Strip_ambience.sc, casino_ambience.sc, with People/Bar_Staff.sc's round).
+casinos (misc/bar_ambience.sc, Strip_ambience.sc, casino_ambience.sc, with People/Bar_Staff.sc's round),
+and the night party on Santa Maria Beach (story_missions/LA1/strap1.sc, "Life's a Beach").
 Writes the old-style Lua table that tools/convert/to_maps.lua turns into [data]/dimmskii-data-scenes:
 
   python3 tools/seed/seed_scenes.py /path/to/sa_scm_sources [folder for the table]
@@ -21,6 +22,7 @@ folder); until then these are put on floor the scripts show is open. Their anima
 (Attractors/DANCER.sc, BARGUY.sc, PCUSTOM.sc). Ours: the rival in the middle car is `important` (it's the
 contest's opponent), and the chat pairs (TASK_CHAT_WITH_CHAR) play IDLE_chat and their rap in turn.
 """
+import math
 import os
 import re
 import sys
@@ -180,6 +182,72 @@ def all_places(root):
     return out
 
 
+# The beach party. Each guest's model and animations (strap1.sc's m1_create_beach_party and m1_animate_ambient_peds), and the
+# ground under them, the cars and the fires: the script drops them onto it (-100), the server can't (the beach's collision, read 2026-12-14).
+PARTY_PEDS = [  # model, animations, ground
+    (22, "DANCING/dnce_M_a", 1.55), (55, "DANCING/dnce_M_b", 1.24), (101, "DANCING/dnce_M_d", 1.61),
+    (101, "PED/IDLE_chat", 1.68), (22, "PED/IDLE_chat", 1.58),
+    (217, "BEACH/Lay_Bac_Loop", 2.23), (101, "BEACH/ParkSit_M_loop", 2.05), (22, "BEACH/Lay_Bac_Loop", 2.26), (19, "BEACH/ParkSit_M_loop", 2.31),
+    (211, "BEACH/ParkSit_W_loop", 0.61), (93, "BEACH/ParkSit_M_loop", 0.84),
+    (22, "BEACH/ParkSit_M_loop", 2.35), (99, "BEACH/Lay_Bac_Loop", 2.24), (19, "BEACH/bather", 1.82), (211, "BEACH/SitnWait_loop_W", 2.02),
+    (217, "DANCING/dnce_M_b", 2.65), (93, "DANCING/dnce_M_c", 2.65), (211, "DANCING/dnce_M_d", 2.56), (91, "DANCING/dnce_M_e", 2.56),
+    (211, "BAR/dnk_stndF_loop", 2.44), (55, "BAR/dnk_stndF_loop", 2.46),
+]
+PARTY_CARS = [(412, 2.05), (467, 2.66), (419, 3.05), (412, 3.14), (419, 2.82), (419, 2.40), (412, 1.35)]  # voodoo, oceanic, esperant
+PARTY_WEAPON = 29  # everyone's MP5 (WEAPONTYPE_MP5)
+PARTY_HOURS = (22, 6)  # vanilla's fires burn then; ours: the whole party's there only then
+PARTY_TRACK = 140  # audio zone BEACH's (CAEAmbienceTrackManager, zone 5)
+
+
+def party_scene(root):
+    """strap1.sc's beach party: its positions are sums of each other, then all of it (not the cars) is turned
+    51 degrees round its middle (m1_calculate_new_positions)."""
+    text = open(os.path.join(root, "main", "story_missions", "LA1", "strap1.sc"), encoding="latin-1").read()
+    v = {}
+    for line in text[text.index("mission_start_music1:"):text.index("GOSUB m1_calculate_new_positions")].splitlines():
+        m = re.match(r"\s*m1_([\w\[\]]+)\s*=\s*([\w\[\].-]+)(?:\s*([-+*])\s*([\w\[\].-]+))?\s*(?://.*)?$", line)
+        if not m:
+            continue
+        try:
+            a, b = [v[t[3:]] if t.startswith("m1_") else float(t) for t in (m.group(2), m.group(4) or "0")]
+        except (KeyError, ValueError):
+            continue
+        v[m.group(1)] = a * b if m.group(3) == "*" else a - b if m.group(3) == "-" else a + b
+    cx, cy = v["beach_party_x"], v["beach_party_y"]
+    c, s = math.cos(math.radians(51)), math.sin(math.radians(51))
+
+    def turned(name, index=""):
+        dx, dy = v[name + "_x" + index] - cx, v[name + "_y" + index] - cy
+        return cx + dx * c + dy * s, cy + dy * c - dx * s
+
+    van_x, van_y = turned("sound_van")
+    dj_x, dj_y = turned("DJ_start")
+    heading = (v["sound_van_heading"] - 51) % 360
+    out = ["    beachparty = {",
+           '        id = "beachparty", x = %.4f, y = %.4f, z = 2.4, interior = 0, radius = 200, startHour = %d, endHour = %d, gunfire = %d, enabled = true,'
+           % (cx, cy, PARTY_HOURS[0], PARTY_HOURS[1], v["party_radius"]),
+           '        note = "the night party on Santa Maria Beach (MUSIC1, Life\'s a Beach)",', "        cars = {"]
+    out.append('            { id = "beachparty.van", x = %.4f, y = %.4f, z = 3.42, heading = %.1f, model = 413, colors = { 4, 4 }, hydraulics = false, upgrades = { 1025 }, '
+               'variant = { 0, 0 }, doors = { 4, 5 }, bounce = 0, note = "the sound van" },' % (van_x, van_y, heading))
+    for i, (model, ground) in enumerate(PARTY_CARS):
+        angle = -30 + 37 * i
+        out.append('            { id = "beachparty.car.%d", x = %.4f, y = %.4f, z = %.4f, heading = %.1f, model = %d, hydraulics = false, bounce = 0, note = "party car %d" },'
+                   % (i, cx + v["party_radius"] * math.cos(math.radians(angle)), cy + v["party_radius"] * math.sin(math.radians(angle)), ground + 1, (90 + angle) % 360, model, i))
+    out += ["        },", "        peds = {"]
+    ped = '            { id = "beachparty.%s", x = %.4f, y = %.4f, z = %.4f, heading = %.1f, model = %d, anims = "%s", important = %s, tough = true, weapon = %d, seat = 0, note = "%s" },'
+    out.append(ped % ("dj", dj_x, dj_y, 2.34, heading, 13, "SCRATCHING/sclng_r", "true", PARTY_WEAPON, "the DJ"))
+    for i, (model, anims, ground) in enumerate(PARTY_PEDS):
+        x, y = turned("ambient_ped_start", "[%d]" % i)
+        out.append(ped % ("ped.%d" % i, x, y, ground, (v["ambient_ped_start_heading[%d]" % i] - 51) % 360, model, anims, "false", PARTY_WEAPON, "party ped %d" % i))
+    out += ["        },", "        props = {"]
+    for i, ground in ((1, 2.60), (2, 2.31)):
+        x, y = turned("campfire%d" % i)
+        out.append('            { id = "beachparty.wood.%d", x = %.4f, y = %.4f, z = %.2f, heading = 0, model = 1463, scale = 0.5, range = 90, note = "campfire %d" },' % (i, x + 0.15, y + 0.15, ground, i))
+        out.append('            { id = "beachparty.fire.%d", x = %.4f, y = %.4f, z = %.2f, heading = 0, scale = 1, effect = "fire", range = 90, note = "campfire %d" },' % (i, x, y, ground + 0.08, i))
+    out.append('            { id = "beachparty.music", x = %.4f, y = %.4f, z = 3.4, heading = 0, scale = 1, track = %d, range = 90, note = "the van\'s music" },' % (van_x, van_y, PARTY_TRACK))
+    return out + ["        },", "    },"]
+
+
 def crowd_peds(crowd):
     peds = []
     for model, x, y, z, heading, what in crowd:
@@ -283,6 +351,7 @@ def main():
         out.append("            { %s }," % ", ".join(fields))
     out.append("        },")
     out.append("    },")
+    out += party_scene(scm)
     out += all_places(scm)
     out.append("}")
     path = os.path.join(out_dir, "scenes.lua")
