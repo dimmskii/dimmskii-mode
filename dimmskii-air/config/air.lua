@@ -10,7 +10,7 @@ AirConfig = {
         { setting = "shamal", model = 519, count = 2 },
         { setting = "nevada", model = 553, count = 2 },
     },
-    wait = { 45000, 120000 },  -- at a departure spot before taking off (ours: boarding)
+    wait = { 15000, 40000 },   -- at a departure spot before taking off (ours): they're on the runways, so short
     spotRadius = 30,           -- a spot is crossed by anything rolling this close to it
     margin = 10000,            -- added either side of every runway and spot window
     -- A plane asks to land `join` ms before touchdown; refused, it flies a holding circle there and asks

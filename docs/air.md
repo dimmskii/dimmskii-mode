@@ -51,7 +51,7 @@ pulled out) the flying stops and the game's physics has it: what's in the air co
 ## Airliners (`schedule.lua`)
 
 Each plane (2 each of AT-400, Andromada, Shamal and Nevada: settings `at400`, `andromada`, `shamal`,
-`nevada`) waits at a departure spot (45-120 s, ours), takes off on a recording to another airport,
+`nevada`) waits at a departure spot (15-40 s, ours), takes off on a recording to another airport,
 lands, taxis to a departure spot there, and so on. Its pilot is `WMYPLT`, as in the ATP mod.
 
 - **Booked as time windows:** runways, and every spot a roll or taxi passes within 30 m, with 10 s
@@ -70,7 +70,18 @@ lands, taxis to a departure spot there, and so on. Its pilot is `WMYPLT`, as in 
 The ATP mod's spots are all on the runways, and landings at Las Venturas and San Fierro roll through
 the departure spots there, so each of those airports handles one plane at a time and busy planes hold
 (in `airtest`, 4 planes: 114 flights and 265 holding laps in 4 hours; 8 planes: 124 flights, 602
-laps). Stands off the runways, with taxi routes to them, add room without any code change.
+laps). So more planes don't make more flights, only a longer queue. Simulated 2026-12-14, 12 hours each:
+
+| | Flights an hour | Time holding |
+| --- | --- | --- |
+| 8 planes, 45-120 s at a spot (until then) | 31 | 62% |
+| 16 planes, the same | 31 | 79% |
+| 8 planes, 15-40 s (now) | 38 | 62% |
+| 8 planes, five stands per airport off the runways (made-up places) | 51 | 23% |
+
+**Stands, next:** planes park off the runway and taxi back out to it, which the schedule can't do yet (a flight's recording
+starts on the runway). Their places come from in game: `/air mark <LS|SF|LV> stand` where a plane should park, facing
+the way it should, and `/air mark <LS|SF|LV> taxi` at each bend between there and the runway, in order. They go to the server log.
 
 ## Verdant Meadows circuit
 
@@ -105,6 +116,7 @@ the pack's airliner), never in vanilla's no-plane zones and
 | `/air reset` | Start everything over |
 | `/air at400\|andromada\|shamal\|nevada <count>` | How many airliners of each (kept; resets them) |
 | `/air pass` | A helicopter flies past you now |
+| `/air mark <LS\|SF\|LV> <stand\|taxi>` | Notes where you are in the server log, for a stand or a taxi point |
 | `/air near` | Every vehicle but cars within 150 m of you (or the first player, from the console): our craft, who syncs it, its driver, where its leg wants it |
 | `/air debug on\|off` | The `dimmskii-air:sync` debug switch ([debug.md](debug.md)) |
 | `airtest` (console) | 4 hours of the timetable and the circuit: every plane keeps flying, never jumps, no two within 25 m on the ground or in a hold, nobody waits 15 minutes, circuit planes never within 100 m |
@@ -113,6 +125,6 @@ the pack's airliner), never in vanilla's no-plane zones and
 
 - **In-game checks:** everything flown (orientation from the recordings, gear, the hold and its
   rejoin, handovers, a pilot shot in flight).
-- **Stands and taxiways** off the runways (data only).
+- **Stands and taxiways** off the runways (above).
 - **The ticket desk** (vanilla `PLANES`): buying a seat on the next real flight.
 - **Riding along:** players boarding an airliner as passengers.

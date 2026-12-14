@@ -527,7 +527,7 @@ addEventHandler("onResourceStop", resourceRoot, function()
 end)
 
 -- Admin control. Restricted: needs command.air in the ACL (dimmskii-player grants it to Admin).
-addCommandHandler("air", function(source, _, action, value)
+addCommandHandler("air", function(source, _, action, value, kind)
     local reply = function(msg)
         if getElementType(source) == "console" then outputServerLog("[air] " .. msg) else outputChatBox(msg, source, 200, 200, 255) end
     end
@@ -576,6 +576,16 @@ addCommandHandler("air", function(source, _, action, value)
                     lx and (", leg %s puts it at %.1f, %.1f, %.2f"):format(leg.desc.kind, lx, ly, lz) or ""))
             end
         end
+    elseif action == "mark" and getElementType(source) == "player" then
+        -- Places for parking stands off the runways, for airports.map (docs/air.md): where you (or your vehicle) are.
+        local airport = value and Airports[value:upper()]
+        kind = kind and kind:lower()
+        if not airport or kind ~= "stand" and kind ~= "taxi" then return reply("Usage: /air mark <LS|SF|LV> <stand|taxi>") end
+        local e = getPedOccupiedVehicle(source) or source
+        local x, y, z = getElementPosition(e)
+        local _, _, heading = getElementRotation(e)
+        outputServerLog(("[air] mark %s %s: %.2f, %.2f, %.2f, heading %.0f"):format(airport.id, kind, x, y, z, heading))
+        reply(("Marked for %s: a %s here, facing %.0f. It's in the server log."):format(airport.name or airport.id, kind == "stand" and "parking stand" or "taxi point", heading))
     elseif action == "pass" and getElementType(source) == "player" then
         pass(source, "heli", weighted(C.ambient.models), true, C.ambient.speed, C.ambient.height, C.ambient.distance, clock())
         reply("A helicopter is on its way past you.")
@@ -591,7 +601,7 @@ addCommandHandler("air", function(source, _, action, value)
             end
         end
         table.sort(lines)
-        reply(("Aircraft are %s. Usage: /air on|off|reset|at400|andromada|shamal|nevada <count>|pass|near|debug on|off"):format(enabled and "on" or "off"))
+        reply(("Aircraft are %s. Usage: /air on|off|reset|at400|andromada|shamal|nevada <count>|pass|near|mark <LS|SF|LV> <stand|taxi>|debug on|off"):format(enabled and "on" or "off"))
         for _, line in ipairs(lines) do reply(line) end
     end
 end, true)
