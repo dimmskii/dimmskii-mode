@@ -44,9 +44,16 @@ Edit freely.
   player and get back in when the player gets 70 m away. Rhinos never get out; they keep driving
   at the player.
 - **Police helicopter, from 3 stars:**
-  - A Maverick with a pilot and a gunner, flown by the owning client: it circles the player
-    28 m out and 22 m up, nose toward them.
-  - The gunner fires drive-by (`setPedDriveBy`, MP5).
+  - A Maverick with a pilot and a gunner, flown by the owning client (`heli_client.lua`): it circles the player
+    28 m out and 22 m up with the gunner's side to them, or nose first when it has to keep up with a car (up to 48 m/s).
+    It speeds up, turns and leans no faster than a helicopter would.
+  - Four times a second it looks at what stands around and ahead (about 30 lines of sight, on that client
+    only): its circle gets tighter between tall buildings, it edges away from one on one side, and goes over the rest.
+  - Out of sight and under a roof for 2 s, it waits 14 m higher where it last saw the player. With them
+    in an interior and nobody else about, it hangs where it is for up to 3 minutes.
+  - The gunner fires bursts (`setPedDriveBy`, MP5) with a clear line within 85 m: 1 s every 3.5 s at 3
+    stars, to 2.5 s every 2 s at 6 (`heliBursts` in `config/wanted.lua`; ours).
+  - It shouts with the game's own police announcer (`playPedVoiceLine`, from the player's game: nothing is copied), every 15-25 s.
   - It has a searchlight at night.
   - It flies off once the level drops below 3.
 - **Vehicles:** each unit's vanilla vehicle or one of the added ones beside it (each city's own

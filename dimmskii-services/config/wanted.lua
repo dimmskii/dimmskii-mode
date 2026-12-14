@@ -30,11 +30,13 @@ Wanted = {
         army = { size = 4, weapon = 31 }, tank = { size = 1, weapon = 31 },
     },
     -- Police helicopter (Maverick with a pilot and a gunner) from this many stars.
-    heliFromStars = 3, heliWeapon = 29, heliHeight = 22, heliOrbit = 28,
+    heliFromStars = 3, heliWeapon = 29, heliHeight = 22, heliOrbit = 28, -- its circle: up, and out
+    -- The gunner's bursts and the pauses between (ms), by stars (ours).
+    heliBursts = { [3] = { 1000, 3500 }, [4] = { 1500, 3000 }, [5] = { 2000, 2500 }, [6] = { 2500, 2000 } },
     -- From 4 stars a second helicopter: SAN News' Maverick (488), unless one of the player's was shot
     -- down since their level was last below 3; then another police one (vanilla: CWanted::
     -- NumOfHelisRequired, UseNewsHeliInAdditionToPolice). Its crew of two (pilot, camera) is ours.
-    newsHeliFromStars = 4, newsHeli = { model = 488, crew = 61 },
+    newsHeliFromStars = 4, newsHeli = { model = 488, crew = 61, height = 35, orbit = 50 },
     -- Roadblocks ahead of a wanted player in a vehicle: chance per check by stars (CWanted::m_ChanceOnRoadBlock).
     roadblockChance = { 0, 0, 12, 18, 24, 30 }, roadblockEveryMs = 15000, roadblockAhead = { 120, 160 },
 

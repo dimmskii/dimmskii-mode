@@ -55,7 +55,6 @@ local function verify(ped, done, again)
 end
 
 local prepared = {}
-local forgetHeli
 
 addEvent("dimmskii-services:drive", true)
 addEventHandler("dimmskii-services:drive", resourceRoot, function(vehicle, driver, x, y, z, speed, mode)
@@ -146,7 +145,7 @@ addEvent("dimmskii-services:release", true)
 addEventHandler("dimmskii-services:release", resourceRoot, function(vehicle)
     if not vehicle then return end -- destroyed before the event arrived (the resource stopping)
     prepared[vehicle] = nil
-    if forgetHeli then forgetHeli(vehicle) end
+    forgetHeli(vehicle) -- heli_client.lua
 end)
 
 addEventHandler("onClientElementDestroy", root, function()
@@ -166,77 +165,6 @@ addEventHandler("dimmskii-services:spray", resourceRoot, function(ped, x, y, z, 
         end
         return setPedShootAt(ped, Vector3(x, y, z), ms, 20)
     end)
-end)
-
--- Police helicopter, flown by its owner: circles the player at a height, nose toward them; the
--- gunner fires drive-by from the side door; a searchlight at night. The news helicopter circles
--- further out and higher, and only films (ours: 50 m out, 35 m up).
-local helis = {} -- vehicle -> { crew, target, leaving, news, angle, light }
-
-addEvent("dimmskii-services:heli", true)
-addEventHandler("dimmskii-services:heli", resourceRoot, function(vehicle, crew, target, leaving, news)
-    local h = helis[vehicle] or { angle = math.random() * 2 * math.pi }
-    h.crew, h.target, h.leaving, h.news, h.firing = crew, target, leaving, news, nil
-    helis[vehicle] = h
-end)
-
-function forgetHeli(vehicle)
-    local h = helis[vehicle]
-    if h and isElement(h.light) then destroyElement(h.light) end
-    helis[vehicle] = nil
-end
-
-addEventHandler("onClientPreRender", root, function(msPassed)
-    local dt = msPassed / 1000
-    for vehicle, h in pairs(helis) do
-        local pilot = h.crew and h.crew[1]
-        if not isElement(vehicle) or not isElement(h.target) then
-            forgetHeli(vehicle)
-        elseif not isElement(pilot) or isPedDead(pilot) or getPedOccupiedVehicle(pilot) ~= vehicle then
-            -- No pilot, no flying: let it come down.
-            forgetHeli(vehicle)
-        elseif isElementSyncer(vehicle) and isElementStreamedIn(vehicle) then
-            local x, y, z = getElementPosition(vehicle)
-            local tx, ty, tz = getElementPosition(h.target)
-            local gx, gy, gz
-            if h.leaving then
-                gx, gy, gz = x + (x - tx), y + (y - ty), z + 40
-            else
-                h.angle = h.angle + dt * (h.news and 0.15 or 0.25)
-                local out, up = h.news and 50 or 28, h.news and 35 or 22
-                gx, gy, gz = tx + math.cos(h.angle) * out, ty + math.sin(h.angle) * out, tz + up
-            end
-            local dx, dy, dz = gx - x, gy - y, gz - z
-            local dist = math.sqrt(dx * dx + dy * dy + dz * dz)
-            local speed = math.min(25, dist * 0.8)
-            if dist > 0.1 then
-                setElementVelocity(vehicle, dx / dist * speed / 50, dy / dist * speed / 50, dz / dist * speed / 50)
-            end
-            setElementRotation(vehicle, 0, 0, math.deg(math.atan2(ty - y, tx - x)) - 90)
-            setVehicleRotorSpeed(vehicle, 0.2)
-
-            local gunner = h.crew and h.crew[2]
-            if not h.news and not h.leaving and isElement(gunner) and not h.firing and getDistanceBetweenPoints3D(x, y, z, tx, ty, tz) < 70 then
-                h.firing = setPedDriveBy(gunner, h.target, 120, "ai_side")
-            end
-
-            local hour = getTime()
-            if not h.news and not h.leaving and (hour >= 20 or hour < 6) then
-                if not isElement(h.light) then h.light = createSearchLight(x, y, z, tx, ty, tz, 0.5, 6) end
-                if h.light then
-                    setSearchLightStartPosition(h.light, x, y, z - 1)
-                    setSearchLightEndPosition(h.light, tx, ty, tz)
-                end
-            elseif isElement(h.light) then
-                destroyElement(h.light)
-                h.light = nil
-            end
-        end
-    end
-end)
-
-addEventHandler("onClientElementDestroy", root, function()
-    if helis[source] then forgetHeli(source) end
 end)
 
 -- Knocked down or getting up: reported for the local player and the cops this client simulates,

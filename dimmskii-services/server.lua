@@ -203,6 +203,17 @@ local function send(r, event, ...)
     if isElement(r.owner) then triggerClientEvent(r.owner, event, resourceRoot, ...) end
 end
 
+-- A helicopter's orders, as they are now (heli_client.lua).
+local function orderHeli(r)
+    local level = isElement(r.target) and getPlayerWantedLevel(r.target) or 0
+    r.level = level
+    local burst = Wanted.heliBursts[math.max(Wanted.heliFromStars, level)] or Wanted.heliBursts[Wanted.heliFromStars]
+    send(r, "dimmskii-services:heli", r.vehicle, r.crew, r.target, r.state == "leaving", r.news, {
+        out = r.news and Wanted.newsHeli.orbit or Wanted.heliOrbit, up = r.news and Wanted.newsHeli.height or Wanted.heliHeight,
+        burst = burst[1], pause = burst[2],
+    })
+end
+
 local function setOwner(r, owner)
     if r.owner == owner then return end
     r.owner = owner
@@ -212,7 +223,7 @@ local function setOwner(r, owner)
         if isElement(ped) then setElementSyncer(ped, owner, true, true) end
     end
     r.lastOrder = nil -- re-issue the current orders to the new owner
-    if r.kind == "heli" then send(r, "dimmskii-services:heli", r.vehicle, r.crew, r.target, r.state == "leaving", r.news) end
+    if r.kind == "heli" then orderHeli(r) end
 end
 
 local function driveTo(r, x, y, z, mode)
@@ -344,7 +355,7 @@ end
 local function leave(r, players)
     r.state, r.since = "leaving", getTickCount()
     setVehicleSirensOn(r.vehicle, false)
-    if r.kind == "heli" then return send(r, "dimmskii-services:heli", r.vehicle, r.crew, r.target, true, r.news) end
+    if r.kind == "heli" then return orderHeli(r) end
     local x, y, z = getElementPosition(r.vehicle)
     local node = roadSpawnNear(x, y, z, players)
     if node then driveTo(r, node.x, node.y, node.z) end
@@ -540,7 +551,19 @@ end
 local function updateHeli(r, players, now)
     local level = isElement(r.target) and getPlayerWantedLevel(r.target) or 0
     local needs = r.news and Wanted.newsHeliFromStars or Wanted.heliFromStars
-    if r.state ~= "leaving" and (level < needs or isPedDead(r.target)) then leave(r, players) end
+    if r.state == "leaving" then return end
+    if level < needs or isPedDead(r.target) then return leave(r, players) end
+    if level ~= r.level then orderHeli(r) end
+end
+
+-- With its target indoors and nobody else about, a helicopter hangs where it was until they're out again, or
+-- for INDOORS_MS.
+local INDOORS_MS = 180000
+local function waitsOutside(r, now)
+    if r.kind ~= "heli" or r.state == "leaving" or not isElement(r.target) or isPedDead(r.target) then return false end
+    if getElementInterior(r.target) == 0 and getElementDimension(r.target) == 0 then return false end
+    r.indoors = r.indoors or now
+    return now - r.indoors < INDOORS_MS and getPlayerWantedLevel(r.target) >= (r.news and Wanted.newsHeliFromStars or Wanted.heliFromStars)
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -789,9 +812,12 @@ setTimer(function()
         else
             local x, y, z = getElementPosition(r.vehicle)
             local owner, ownerDist = nearestPlayer(x, y, z, players, CONFIG.despawn + (r.kind == "heli" and 100 or 0))
-            if not owner then
+            if not owner and waitsOutside(r, now) then
+                r.waiting = true
+            elseif not owner then
                 destroyResponder(r)
             else
+                if r.waiting then r.waiting, r.indoors, r.owner = nil, nil, nil end -- its orders again
                 if not isElement(r.owner) or select(2, nearestPlayer(x, y, z, { r.owner })) > CONFIG.despawn then setOwner(r, owner) end
                 -- A crew member nobody simulates (it freezes in its pose): the crew goes back to its owner.
                 if isElement(r.owner) and now - (r.resynced or 0) > 2000 then
@@ -859,6 +885,11 @@ addCommandHandler("wantedtest", function(source)
     for _, kind in ipairs({ "heli", "medics", "fire" }) do
         local unit = population:getServiceUnit(2495, -1687, 13, kind)
         if not (unit and unit.car and unit.ped) then ok = false; outputServerLog("[wantedtest] FAIL unit " .. kind) end
+    end
+    -- The helicopter's bursts get longer and its pauses shorter with the stars.
+    for level = Wanted.heliFromStars, 6 do
+        local b, before = Wanted.heliBursts[level], Wanted.heliBursts[level - 1]
+        if not b or before and (b[1] < before[1] or b[2] > before[2]) then ok = false; outputServerLog("[wantedtest] FAIL heliBursts " .. level) end
     end
     outputServerLog("[wantedtest] " .. (ok and "PASS" or "FAIL"))
 end)
