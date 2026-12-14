@@ -6,7 +6,8 @@ local FLY = { top = 48, accel = 12, climb = 16, sink = 8, clearance = 10, scanMs
 local SIGHT, FIRE_RANGE, VOICE_RANGE = 200, 85, 90
 local HIDDEN_MS = 2000 -- unseen for this long: lost
 local POLICE_HELICOPTER = 174 -- the game's speech context: the announcer's lines from the air
-local GUN_SLOT = 4
+local GUN_SLOT, ACCURACY, RATE = 4, 45, 90
+local FIRST_SHOT_MS = 6000 -- leaning out and aiming; not a shot by then: the order again
 
 local helis = {} -- vehicle -> { crew, target, leaving, news, opts, v, seen, ... }
 
@@ -19,10 +20,19 @@ addEventHandler("dimmskii-services:heli", resourceRoot, function(vehicle, crew, 
     helis[vehicle] = h
 end)
 
+-- What the gunner does and why not (/debug services heli), each thing said at most every 2 s.
+local function tell(h, text)
+    local now = getTickCount()
+    if not exports["dimmskii-core"]:debugOn("heli") or (h.told or {})[text:sub(1, 12)] and now - h.told[text:sub(1, 12)] < 2000 then return end
+    h.told = h.told or {}
+    h.told[text:sub(1, 12)] = now
+    exports["dimmskii-core"]:debugLog("heli", text)
+end
+
 local function holdFire(h)
     local gunner = h.crew and h.crew[2]
-    if h.burstEnds and isElement(gunner) and isElementSyncer(gunner) then killPedTask(gunner, "primary", 3, false) end
-    h.burstEnds = nil
+    if h.ordered and isElement(gunner) and isElementSyncer(gunner) then killPedTask(gunner, "primary", 3, false) end
+    h.ordered, h.burstEnds = nil, nil
 end
 
 function forgetHeli(vehicle)
@@ -112,27 +122,55 @@ end
 
 local function gun(h, distance, now)
     local gunner, target = h.crew[2], h.target
-    if h.news or not isElement(gunner) or isPedDead(gunner) or not isElementStreamedIn(gunner) or not isElementSyncer(gunner) then return end
+    if h.news then return end
+    if not isElement(gunner) or isPedDead(gunner) or not isElementStreamedIn(gunner) or not isElementSyncer(gunner) then
+        return tell(h, ("gunner not ours: there %s, streamed %s, synced here %s"):format(tostring(isElement(gunner)),
+            tostring(isElement(gunner) and isElementStreamedIn(gunner)), tostring(isElement(gunner) and isElementSyncer(gunner))))
+    end
     local may = not h.leaving and h.clear and not h.hidden and distance < FIRE_RANGE and isElementStreamedIn(target) and not isPedDead(target)
-    if h.burstEnds then
-        if not may or now > h.burstEnds then
+    if h.ordered then
+        local late = not h.burstEnds and now - h.ordered > FIRST_SHOT_MS
+        if late then
+            tell(h, ("not a shot in %d ms: drive-by task %s, task %s / %s, weapon %s (slot %s), ammo %s, in clip %s, %.0f m off"):format(FIRST_SHOT_MS,
+                tostring(isPedDoingTask(gunner, "TASK_SIMPLE_GANG_DRIVEBY")), tostring(getPedTask(gunner, "primary", 3)), tostring(getPedSimplestTask(gunner)),
+                tostring(getPedWeapon(gunner)), tostring(getPedWeaponSlot(gunner)), tostring(getPedTotalAmmo(gunner)), tostring(getPedAmmoInClip(gunner)), distance))
+        end
+        if not may or late or h.burstEnds and now > h.burstEnds then
+            if h.burstEnds then tell(h, ("burst done: %d shots, first after %d ms"):format(h.shots, h.firstShot)) end
             holdFire(h)
-            h.nextBurst = now + h.opts.pause * (0.8 + math.random() * 0.4)
+            h.nextBurst = now + (late and 500 or h.opts.pause * (0.8 + math.random() * 0.4))
         end
         return
     end
     if not may then
+        tell(h, ("not firing: clear %s, hidden %s, %.0f m off, leaving %s"):format(tostring(h.clear), tostring(h.hidden), distance, tostring(h.leaving)))
         h.nextBurst = math.max(h.nextBurst or 0, now + 1000) -- takes a moment to aim once there's a line again
         return
     end
     if now < (h.nextBurst or 0) then return end
     if getPedWeaponSlot(gunner) ~= GUN_SLOT then setPedWeaponSlot(gunner, GUN_SLOT) end
+    setPedWeaponAccuracy(gunner, ACCURACY)
+    setPedWeaponShootingRate(gunner, RATE)
     if setPedDriveBy(gunner, target, FIRE_RANGE + 30, "ai_all_directions", true, 100) then
-        h.burstEnds = now + 600 + h.opts.burst -- about 0.6 s of it to lean out
+        h.ordered, h.shots = now, 0
     else
+        tell(h, "drive-by refused")
         h.nextBurst = now + 1000
     end
 end
+
+-- The burst is counted from its first shot.
+addEventHandler("onClientPedWeaponFire", root, function()
+    for _, h in pairs(helis) do
+        if h.ordered and h.crew[2] == source then
+            h.shots = h.shots + 1
+            if not h.burstEnds then
+                h.firstShot = getTickCount() - h.ordered
+                h.burstEnds = getTickCount() + h.opts.burst
+            end
+        end
+    end
+end)
 
 local function shout(h, distance, now)
     local pilot = h.crew[1]
@@ -261,7 +299,7 @@ addEventHandler("onClientPreRender", root, function(msPassed)
             fly(vehicle, h, math.min(0.1, msPassed / 1000), now)
         elseif h.v then
             -- Someone else's, or out of sight (we're indoors): from where it is then.
-            h.v, h.burstEnds = nil, nil
+            h.v, h.ordered, h.burstEnds = nil, nil, nil
             if isElement(h.light) then destroyElement(h.light) h.light = nil end
         end
     end

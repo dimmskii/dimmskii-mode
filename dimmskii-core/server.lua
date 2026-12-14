@@ -28,6 +28,7 @@ local TOPICS = { -- resource -> { topic = what it checks }
     ["dimmskii-air"] = { sync = "aircraft made and removed, who flies them, taken or come down (as /air debug)" },
     ["dimmskii-trains"] = { sync = "trains made and removed, who simulates them, taken trains, and where a train's game disagrees with the timetable (as /trains debug)" },
     ["dimmskii-encounters"] = { encounters = "each encounter appearing, cleaned up, going for someone, giving up, killed" },
+    ["dimmskii-services"] = { heli = "what the police helicopter's gunner does, and why not" },
     ["dimmskii-cars"] = { load = "each added model set up on a client (TXD + DFF), and the last one before a client crash" },
     ["dimmskii-wildlife"] = { brains = "what animals do (spawning, fleeing, hurt, chases, deaths, despawns) and orders a client couldn't give" },
 }
