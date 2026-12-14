@@ -66,8 +66,8 @@ def new_conf(text):
     text = rename(text)
     # A list from before dimmskii-retaildata has none: right after dimmskii-lib.
     if 'src="dimmskii-lib"' in text and 'src="dimmskii-retaildata"' not in text:
-        text = re.sub(r'([ \t]*)(<resource src="dimmskii-lib"[^>]*>)',
-                      r'\1\2\n\1<resource src="dimmskii-retaildata" startup="1" protected="0" />', text, count=1)
+        text = re.sub(r'([ \t]*)(<resource src="dimmskii-lib"[^>]*>)(\r?\n)',
+                      r'\1\2\3\1<resource src="dimmskii-retaildata" startup="1" protected="0" />\3', text, count=1)
     # Once each, if both names were there.
     seen, out = set(), []
     for line in text.splitlines(keepends=True):
