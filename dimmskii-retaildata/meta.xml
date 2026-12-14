@@ -7,4 +7,5 @@
     <file src="data/*.txd" />
     <file src="data/radar/*.txd" />
     <file src="data/*.png" />
+    <file src="data/voice/*.wav" />
 </meta>

@@ -89,10 +89,11 @@ py tools\setup_gamefiles.py
 | `data/shopping.dat` | the same name | shops and mod garages sell nothing |
 | `data/popcycle.dat`, `pedgrp.dat`, `cargrp.dat`, `peds.ide`, `vehicles.ide`, `pedstats.dat`, `ped.dat`, `info.zon`, `map.zon` | the same names | nobody spawns: no traffic, pedestrians or parked cars ([population.md](population.md)) |
 | (none: made from CJ's own face, [appearance.md](appearance.md)) | `face_cj.png` | CJ's own face isn't offered |
+| (none: cut by hand from the game's cutscene audio) | `voice/opdiner-number6.wav`, `-number7`, `-number9`, `-number45`, `-largesoda` | Big Smoke says nothing at the diner |
 
 Each missing file costs only what its row says, never the others, and the server runs anyway: its
 meta lists the files players get by pattern (`data/*.txd`), and MTA doesn't mind a pattern with
-nothing to match. The `.txd` and `.png` files are sent to players; the rest is read by the server.
+nothing to match. The `.txd`, `.png` and `.wav` files are sent to players; the rest is read by the server.
 Everything goes through dimmskii-lib (`parseGameFile`, `loadGameTxd`: [libraries.md](libraries.md)), which
 needs its ACL request allowed (step 5): until then the log calls every file missing.
 

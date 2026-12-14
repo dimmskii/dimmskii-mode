@@ -83,14 +83,20 @@ addEventHandler("onClientPedsProcessed", root, function()
     end
 end)
 
--- A keeper's sound (keepers.lua), from the player's own game files.
+-- A keeper's sound (keepers.lua): from the player's own game files, or a recording in dimmskii-retaildata.
 local sounds = {} -- ped -> its last one
 addEvent("dimmskii-shops:sound", true)
-addEventHandler("dimmskii-shops:sound", resourceRoot, function(ped, bank, index)
+addEventHandler("dimmskii-shops:sound", resourceRoot, function(ped, bank, index, file)
     if not isElement(ped) then return end
     if isElement(sounds[ped]) then stopSound(sounds[ped]) end
     local x, y, z = getElementPosition(ped)
-    local sound = playSFX3D("script", bank, index, x, y, z, false)
+    local sound
+    if file then
+        local path, res = ":dimmskii-retaildata/data/voice/" .. file, getResourceFromName("dimmskii-retaildata")
+        sound = res and getResourceState(res) == "running" and fileExists(path) and playSound3D(path, x, y, z)
+    else
+        sound = playSFX3D("script", bank, index, x, y, z, false)
+    end
     sounds[ped] = sound or nil
     if not sound then return end
     setElementInterior(sound, getElementInterior(ped))

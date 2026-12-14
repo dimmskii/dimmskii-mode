@@ -46,14 +46,15 @@ local function hold(ped, model)
     if isElement(ped) then setElementData(ped, "dimmskii:holding", model or false) end
 end
 
--- One of the game's script sounds at a keeper, for everyone in the shop; another one there stops the last.
+-- One of the game's script sounds ({ bank, sound }) or a recording ({ file }, in dimmskii-retaildata/data/voice) at a
+-- keeper, for everyone in the shop; another one there stops the last.
 local function sound(ped, s)
     if not isElement(ped) then return end
     local x, y, z = getElementPosition(ped)
     for _, player in ipairs(getElementsByType("player")) do
         if getElementInterior(player) == getElementInterior(ped) and getElementDimension(player) == getElementDimension(ped) then
             local px, py, pz = getElementPosition(player)
-            if getDistanceBetweenPoints3D(x, y, z, px, py, pz) < 30 then triggerClientEvent(player, "dimmskii-shops:sound", resourceRoot, ped, s.bank, s.sound) end
+            if getDistanceBetweenPoints3D(x, y, z, px, py, pz) < 30 then triggerClientEvent(player, "dimmskii-shops:sound", resourceRoot, ped, s.bank, s.sound, s.file) end
         end
     end
 end
@@ -321,6 +322,7 @@ Flows.food = {
     buy = function(player, ped, entry, c)
         c.bought = (c.bought or 0) + 1
         table.insert(mealsToday(player), getTickCount())
+        if entry and entry.voice then sound(ped, { file = entry.voice }) end
         -- Still lifting it: when it's up.
         if c.up and not c.laid then serveTray(ped, c) else c.serve = true end
     end,

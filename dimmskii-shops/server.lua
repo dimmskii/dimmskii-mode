@@ -105,7 +105,7 @@ local function catalogue(shopName, player)
         return items
     end
     if ownStock(shopName) then
-        for i, item in ipairs(ownStock(shopName)) do items[#items + 1] = { key = "misc" .. i, label = item.name, price = item.price, tray = item.tray } end
+        for i, item in ipairs(ownStock(shopName)) do items[#items + 1] = { key = "misc" .. i, label = item.name, price = item.price, tray = item.tray, voice = item.voice } end
         return items
     end
     local shop = stock[shopName:lower()]

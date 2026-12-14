@@ -57,7 +57,7 @@ its orange marker opens the menu, as vanilla's counters do, and `/use` (F) there
 | Ammu-Nation (`AMMUN1`-`5`) | shopping.dat's per-shop list | Weapon with the listed ammo; armour sets 100 |
 | Cluckin' Bell, Well Stacked Pizza, Burger Shot | the three meal sizes and a salad | `calories N`: +N health (up to max) and fat; `health N`: +N health |
 | Binco, Pro-Laps, SubUrban, ZIP, Victim, Didier Sachs | shopping.dat's clothes per shop | `addPedClothes` (CJ only) |
-| The diner (`DINER1`, ours) | Number 9, Number 45, Number 45 with cheese, Large soda (`stocks` in `config/shops.lua`) | Health and fat, as calories |
+| The diner (`DINER1`, ours) | Number 6 (extra dip), 7, 9, 45 (with cheese), Large Soda (`stocks` in `config/shops.lua`) | Health and fat, as calories |
 | 24/7 counters | ours: camera, flowers, cane, brass knuckles, spraycan, extinguisher, parachute | Weapon item |
 | Barbers (`BARBERS`, `BARBER2`, `BARBER3`) | every haircut, facial hair and colour of [appearance.md](appearance.md), at every barber | The player's saved look (CJ only), paid each time |
 | Tattoo parlours (`TATTOO`, `TATTO2`, `TATTO3`) | shopping.dat's tattoos per shop | By body part (`tattooCategories`), paid each time; "Remove tattoo" per body part |
@@ -298,7 +298,8 @@ gyms and Madd Dogg's home gym. Vanilla's gym scripts (`GYMBIKE`, `GYMBENC`, `GYM
 - **24/7 stores:** `X7_11C`, `X7_11D` and `X711S3` (clerks placed) have no street door; vanilla
   leaves them unused on purpose, and doors for them wait for a custom map. A Flint County door for
   `X711S3` (24.5, -2646.6) is kept commented out in `entrances.map`.
-- **The diner** (`DINER1`, ours): Big Smoke (269) behind the counter, his own menu, meals on burger trays. One
+- **The diner** (`DINER1`, ours): Big Smoke (269) behind the counter, his own menu, on burger and chicken trays. He
+  says each order when it's bought (`voice`: recordings in `dimmskii-retaildata/data/voice`, never committed). One
   interior behind three doors: Tierra Robada, Santa Maria Beach and Las Venturas.
 - **The LV sex shop** (`SEXSHOP`, ours): a misc counter with a clerk (246, VHFYST3) and its own stock
   (`stocks` in `config/shops.lua`: a dildo and flowers).

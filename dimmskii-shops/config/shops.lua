@@ -27,13 +27,15 @@ ShopConfig = {
     },
     -- Ours: a counter's own stock and menu title, by shop point name: in place of the 24/7's for a misc one, of
     -- shopping.dat's for food. An item is a weapon (ID, ammo) or a meal (health it gives; fattening: fat as
-    -- calories do; tray: the model the keeper brings it on, none: handed over).
+    -- calories do; tray: the model the keeper brings it on, none: handed over; voice: what the keeper says when it's
+    -- bought, a recording in dimmskii-retaildata/data/voice, silent without it).
     stocks = {
         DINER1 = { title = "Diner", items = {
-            { name = "Number 9", price = 5, health = 40, fattening = true, tray = 2214 },
-            { name = "Number 45", price = 8, health = 60, fattening = true, tray = 2212 },
-            { name = "Number 45 with cheese", price = 10, health = 70, fattening = true, tray = 2212 },
-            { name = "Large soda", price = 2, health = 20, fattening = true },
+            { name = "Number 6, Extra Dip", price = 6, health = 45, fattening = true, tray = 2215, voice = "opdiner-number6.wav" },
+            { name = "Number 7", price = 5, health = 40, fattening = true, tray = 2214, voice = "opdiner-number7.wav" },
+            { name = "Number 9", price = 7, health = 50, fattening = true, tray = 2214, voice = "opdiner-number9.wav" },
+            { name = "Number 45, With Cheese", price = 10, health = 70, fattening = true, tray = 2212, voice = "opdiner-number45.wav" },
+            { name = "Large Soda", price = 2, health = 20, fattening = true, voice = "opdiner-largesoda.wav" },
         } },
         SEXSHOP = { title = "Sex Shop", items = {
             { name = "Dildo", weapon = 10, ammo = 1, price = 50 },
