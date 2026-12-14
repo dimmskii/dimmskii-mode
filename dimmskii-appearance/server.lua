@@ -139,6 +139,17 @@ addCommandHandler("appearancetest", function(source)
     end
     for _, f in ipairs(C.faces) do if not f.retail then need(f.file) end end
     need("mods/body/player_torso.txd")
+    -- Models fill whole 2048-byte sectors: the game reads to the end of the last one, and crashes if the file doesn't.
+    local short = {}
+    for _, list in ipairs({ C.cuts, C.beards }) do
+        for _, e in ipairs(list) do
+            local file = e.model and fileOpen("mods/cuts/" .. e.model .. ".dff", true)
+            if file then
+                if fileGetSize(file) % 2048 ~= 0 then short[#short + 1] = e.model end
+                fileClose(file)
+            end
+        end
+    end
     local d = clean({ face = "nobody", skin = 5, cut = "mohawk", beard = "none", beardColour = "pink" })
     local checked = d.face == C.default.face and d.skin == "own" and d.cut == "mohawk" and d.beard == "none" and d.beardColour == "pink"
     -- Rolls: always something there is, and everything there is comes up.
@@ -155,5 +166,6 @@ addCommandHandler("appearancetest", function(source)
     checked = checked and count == all
     outputServerLog(("[appearancetest] %d cuts, %d faces, %d beards, files missing: %s; looks checked: %s; rolls: %d of %d faces and skins; CJ's own face here: %s")
         :format(#C.cuts, #C.faces, #C.beards, #missing == 0 and "none" or table.concat(missing, ", "), tostring(checked), count, all, tostring(ownFace)))
-    outputServerLog("[appearancetest] " .. (#missing == 0 and checked and "PASS" or "FAIL"))
+    if #short > 0 then outputServerLog("[appearancetest] models not padded to 2048 bytes: " .. table.concat(short, ", ")) end
+    outputServerLog("[appearancetest] " .. (#missing == 0 and #short == 0 and checked and "PASS" or "FAIL"))
 end)

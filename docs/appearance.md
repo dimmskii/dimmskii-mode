@@ -33,6 +33,9 @@ server. What clients draw is element data `dimmskii:appearance`: the saved look,
 - **The haircut's shape** is a model in the hair clothes slot. The server only knows the game's
   clothes, so each client puts ours on itself (`engineAddClothingModel`, `addClothingModel`) and
   gives the old hair back after. dimmskii-player still saves the game's hair.
+- **Model files are padded** with zeros to a multiple of 2048 bytes, as in the game's archives. MTA tells the game their
+  size in whole sectors, so it reads on past a shorter file's end and can crash there (Caine fade did,
+  2026-12-14, at `gta_sa.exe+0x3ECABB`). `appearancetest` checks it; `pad.py`, next to the scripts below, does it.
 - **The body** (`body.fx`, on `cj_ped_torso`): the game builds this picture from the bare body with
   the shirt pasted over it. Our bare body (`mods/body/player_torso.txd`, the same size as the game's:
   it doesn't check) is grey and its alpha is a marker; where that's still there, it's skin, and takes the colour.
