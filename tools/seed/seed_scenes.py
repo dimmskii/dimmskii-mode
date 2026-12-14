@@ -47,26 +47,35 @@ PLACES = {
 }
 
 # Ours: who else is there. (model, x, y, z, heading, what they do); dance: DANCER's moves for the model.
-# Bar customers stand across the bar from the barkeeper's line (Bar_Staff's fDepthOfBar, 2.5 m).
+# Where: vanilla's ped attractors (seed_attractors.py: DANCER, BARGUY, FBOOTHL / R, PCHAIR, PCUSTOM), on the floor's height;
+# which of them are taken, and by whom, is ours (vanilla picks as it goes). bar2's dancers and talker and ufobar's
+# pool watcher and dancers stand on floor the scripts show is open: there are no attractors for them.
 BAR1_Z, BAR2_Z, UFO_Z, PIZZA_Z = 999.68, 997.77, 26.77, 1000.53
+# Seated ones: where sitting down leaves them (the root's way in FF_Sit_In_L / _R, 1.01 m to that side, and FF_Sit_In, 0.95 m
+# ahead), on top of the seat (its collision: 0.41 m up for CJ_PIZZA_CHAIR2's bench, 0.52 m for CJ_PIZZA_CHAIR).
+BENCH_Z, CHAIR_Z = PIZZA_Z + 0.41, PIZZA_Z + 0.52
 CROWDS = {
     "bar1": [
-        (98, 485.6, -12.9, BAR1_Z, 250, "dance"), (91, 486.3, -16.3, BAR1_Z, 315, "dance"), (22, 488.7, -17.1, BAR1_Z, 10, "dance"),
-        (40, 490.7, -15.3, BAR1_Z, 70, "dance"), (93, 490.4, -11.9, BAR1_Z, 125, "dance"), (46, 487.7, -11.0, BAR1_Z, 175, "dance"),
-        (20, 499.7, -23.2, BAR1_Z, 270, "drink"), (12, 499.7, -21.2, BAR1_Z, 270, "drink"), (101, 499.7, -18.2, BAR1_Z, 270, "drink"),
+        (98, 483.315, -9.008, BAR1_Z, 197, "dance"), (91, 483.643, -17.665, BAR1_Z, 259.7, "dance"), (22, 484.679, -11.6, BAR1_Z, 32, "dance"),
+        (40, 486.48, -18.031, BAR1_Z, 80.4, "dance"), (93, 488.535, -8.088, BAR1_Z, 220.6, "dance"), (46, 489.739, -16.916, BAR1_Z, 111.3, "dance"),
+        (101, 490.374, -10.493, BAR1_Z, 32, "dance"), (41, 491.837, -13.826, BAR1_Z, 80.4, "dance"),
+        (20, 499.449, -22.369, BAR1_Z, 270.4, "drink"), (12, 499.457, -20.482, BAR1_Z, 270.4, "drink"),
     ],
     "bar2": [
         (48, 500.0, -71.5, BAR2_Z, 250, "dance"), (41, 499.9, -73.4, BAR2_Z, 300, "dance"), (13, 501.7, -74.3, BAR2_Z, 5, "dance"),
-        (21, 495.2, -75.5, BAR2_Z, 180, "drink"), (100, 498.4, -75.5, BAR2_Z, 180, "drink"),
+        (21, 495.197, -75.543, BAR2_Z, 180.4, "drink"), (100, 499.875, -75.649, BAR2_Z, 170.4, "drink"),
         (22, 508.3, -84.8, BAR2_Z, 90, "chat"),
     ],
     "ufobar": [
-        (162, -225.8, 1403.0, UFO_Z, 270, "drink"), (202, -225.8, 1404.8, UFO_Z, 270, "drink"), (159, -225.8, 1406.8, UFO_Z, 270, "drink"),
+        (162, -224.984, 1402.799, UFO_Z, 273.2, "drink"), (202, -224.984, 1404.475, UFO_Z, 273.2, "drink"), (159, -222.936, 1409.59, UFO_Z, 177.5, "served"), # round the corner: not on the barkeeper's line
         (157, -227.6, 1396.4, UFO_Z + 0.59, 270, "chat"), # by the pool table, on its raised floor
         (151, -227.8, 1406.6, UFO_Z + 0.2, 200, "dance"), (34, -227.8, 1407.7, UFO_Z + 0.2, 190, "dance"), # the low platform by the wall
     ],
     "fdpiza": [
-        (101, 372.0, -120.1, PIZZA_Z, 0, "chat"), (41, 375.7, -125.2, PIZZA_Z, 0, "chat"), (22, 376.3, -124.2, PIZZA_Z, 180, "chat"),
+        (101, 368.356, -124.485, BENCH_Z, 180, "eat"), (41, 368.356, -126.37, BENCH_Z, 0, "eat"), # two booths, across the table
+        (22, 378.988, -129.414, BENCH_Z, 0, "eat"), (12, 378.988, -127.521, BENCH_Z, 180, "eat"),
+        (46, 372.939, -125.716, CHAIR_Z, 270, "eat"), (91, 374.967, -125.643, CHAIR_Z, 90, "eat"), # a table for two
+        (20, 377.206, -119.303, PIZZA_Z, 0, "chat"), # waiting at the till
     ],
 }
 # Scenes with no staff of their own here (dimmskii-shops has the counter): name, interior, middle, radius.
@@ -177,9 +186,11 @@ def crowd_peds(crowd):
         ped = {"at": (x, y, z, heading), "model": model, "note": "ours: " + what}
         if what == "dance":
             ped["anims"], ped["animMs"] = dance(model)
-        elif what == "drink":
+        elif what in ("drink", "served"):
             ped["anims"] = "BAR/Barcustom_loop,BAR/dnk_stnd%s_loop" % ("F" if model in FEMALE else "M")
             ped["animMs"] = 15000
+        elif what == "eat":  # FBOOTHL.sc and the others': eating and looking round
+            ped["anims"] = "FOOD/FF_Sit_Eat1,FOOD/FF_Sit_Look,FOOD/FF_Sit_Eat2"
         else:
             ped["anims"] = "PED/IDLE_chat"
         peds.append(ped)

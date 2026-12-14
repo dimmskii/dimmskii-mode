@@ -206,8 +206,7 @@ Low Co. (LS) and Wheel Arch Angels (SF), all open.
   (`carcols.dat`, seeded) in a grid; paintjobs for the 13 models that have them (dimmskii-vehicles'
   `paintjobs`), with Remove paint job, free (ours); Paint Job is greyed out on the rest. Color 1 or 2 is greyed out on a model that has no
   part in it (`config/paint_data.lua`, seeded by `tools/seed/seed_paint.py` from the models'
-  materials: dimmskii-cars' ones; the vanilla ones too when it's given a GTA folder, else both are
-  offered).
+  materials: dimmskii-cars' ones and, since 2026-12-14, vanilla's: 115 of 212 lack one or both).
 - **Wheel and light colours (ours):** wheels $300, headlights and tail lights $500 each
   (`colourPrices`), from the same palette or dimmskii-vehicles' light colours (`lightColours`); the
   crossed-out first cell is the standard colour, free. How they're drawn and which wheels can't take
