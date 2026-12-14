@@ -205,7 +205,7 @@ function Population.personality(model)
         return math.max(lo, math.min(hi, value))
     end
     return {
-        stat = ped and ped.stat or "STAT_STD_MISSION",
+        stat = ped and ped.stat or "STAT_STD_MISSION", pedType = ped and ped.pedType or "CIVMALE",
         fear = vary("fear", 0, 100), temper = vary("temper", 0, 100), lawfulness = vary("lawfulness", 0, 100),
         attackStrength = vary("attackStrength", 0.1, 5), defendWeakness = base.defendWeakness,
         fleeDistance = base.fleeDistance, shootingRate = base.shootingRate, decisionMaker = base.decisionMaker,

@@ -126,7 +126,7 @@ Vanilla's flight recordings ship converted too, in `[data]/dimmskii-data-air` ([
 
 Inside `<config>`, replace the stock `<resource>` lines with these, and only these: the Map Editor
 runs as a server of its own with `editor.conf`, never from this list ([editor.md](editor.md)). The other
-`dimmskii-data-*` resources (player, parked, interiors, encounters, wildlife, radio, trains, air, scenes) aren't started at
+`dimmskii-data-*` resources (player, parked, interiors, encounters, wildlife, radio, trains, air, scenes, peds) aren't started at
 all: dimmskii-lib reads their files; they only have to be in `resources/`.
 
 ```xml
@@ -328,7 +328,7 @@ isn't needed for setup: it's reading material for porting more of vanilla.
 Placement data (car generators, entrances, shop points, vendors, gym equipment, minigame spots,
 burglary doors) lives in the `[data]/dimmskii-data-*` map resources and is edited in the Map Editor. Its
 seed scripts (`seed_cargens`, `seed_interiors`, `seed_vendors`, `seed_gym`, `seed_minigames`,
-`seed_burglary`, `seed_scenes`, `seed_wildlife`) write Lua tables in a temporary folder and print the
+`seed_burglary`, `seed_scenes`, `seed_rest` (needs numpy), `seed_wildlife`) write Lua tables in a temporary folder and print the
 `tools/convert/to_maps.lua` command that puts them in the maps: see [editor.md](editor.md).
 
 The others write straight into the config they're for. All of them know where that is

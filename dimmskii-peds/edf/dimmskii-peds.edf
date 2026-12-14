@@ -1,0 +1,11 @@
+<def name="dimmskii-peds">
+    <element name="restspot" friendlyname="Resting place">
+        <data name="position" type="coord3d" default="0,0,0" />
+        <data name="rotation" type="coord3d" default="0,0,0" />
+        <data name="kind" type="string" default="seat" required="false" description="seat (a bench or lounger), step, towel (one is laid down on the sand) or grass" />
+        <data name="pitch" type="number" default="0" required="false" description="a towel's slope along it (degrees)" />
+        <data name="roll" type="number" default="0" required="false" description="and across it" />
+        <data name="enabled" type="selection:true,false" default="true" required="false" description="used at all" />
+        <ped model="0" />
+    </element>
+</def>

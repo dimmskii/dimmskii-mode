@@ -106,6 +106,7 @@ local function setOwner(walker, owner)
 end
 
 local function removeWalker(walker, keepElement)
+    Rest.stop(walker, false)
     walkers[walker.ped] = nil
     if isElement(walker.owner) then triggerClientEvent(walker.owner, "dimmskii-peds:release", resourceRoot, walker.ped) end
     if not isElement(walker.ped) then return end
@@ -120,11 +121,12 @@ end
 
 -- What already walks around a point, by population kind (for dimmskii-population's picks).
 local function countsNear(x, y, z)
-    local counts, total = { gangs = {} }, 0
+    local counts, total = { gangs = {}, resting = 0 }, 0
     for ped, walker in pairs(walkers) do
         local wx, wy, wz = getElementPosition(ped)
         if getDistanceBetweenPoints3D(x, y, z, wx, wy, wz) < CONFIG.spawnMax + 30 then
             total = total + 1
+            if walker.rest then counts.resting = counts.resting + 1 end
             counts[walker.kind] = (counts[walker.kind] or 0) + 1
             if walker.gang then counts.gangs[walker.gang] = (counts.gangs[walker.gang] or 0) + 1 end
         end
@@ -155,7 +157,7 @@ local function followerSlot(x, y, heading, slot)
     return x + rx * across - fx * back, y + ry * across - fy * back
 end
 
-local function trySpawnNear(player, players, counts)
+local function trySpawnNear(player, players, counts, total)
     local px, py, pz = getElementPosition(player)
     local angle, r = math.random() * 2 * math.pi, CONFIG.spawnMin + math.random() * (CONFIG.spawnMax - CONFIG.spawnMin)
     local area, id = paths:findNearestNode(px + math.cos(angle) * r, py + math.sin(angle) * r, pz, "ped", 30)
@@ -177,6 +179,18 @@ local function trySpawnNear(player, players, counts)
     -- Vanilla population rules decide who walks here, or that the area is already full.
     local spec = population:pickPed(node.x, node.y, node.z, counts, CONFIG.density)
     if not spec then return false end
+
+    -- Some of them are sitting or lying down somewhere near instead (rest.lua).
+    local spot = Rest.placeFor(spec, node.x, node.y, node.z, counts.resting, total, function(s)
+        local _, d = nearestPlayer(s.x, s.y, s.z, players)
+        return d >= CONFIG.spawnMin * 0.8 and d <= CONFIG.spawnMax + 20
+    end)
+    if spot then
+        local ped = createPed(spec.model, spot.x, spot.y, spot.z + 1, spot.heading)
+        if not ped then return false end
+        Rest.begin(startWalker(ped, nil, player, spec.kind, spec.gang, spec.personality), spot, false)
+        return true
+    end
 
     local ped = createPed(spec.model, node.x, node.y, node.z + 1, math.deg(math.atan2(nxt.y - node.y, nxt.x - node.x)) - 90)
     if not ped then return false end
@@ -201,6 +215,7 @@ local function trySpawnNear(player, players, counts)
             if cspec.weapon then giveWeapon(companion, cspec.weapon, 500, cspec.weaponDrawn) end
             local follower = startWalker(companion, nil, player, cspec.kind, cspec.gang, cspec.personality)
             follower.leader, follower.slot = leader, slot
+            leader.leads = true
         end
     end
     return true
@@ -222,6 +237,7 @@ end
 -- fight (kill on foot), flee (smart flee), jack (enter the target's car) or react (leave GTA's own
 -- event response alone). Walking resumes from the nearest sidewalk when it ends.
 local function startEncounter(walker, mode, target, vehicle)
+    Rest.stop(walker, false)
     local e = rules.encounter
     local seconds = (mode == "fight" or mode == "jack" or mode == "arrest") and e.fightSeconds or mode == "flee" and e.fleeSeconds or e.reactSeconds
     walker.encounter = { mode = mode, target = target, vehicle = vehicle, untilTick = getTickCount() + seconds * 1000 }
@@ -298,6 +314,7 @@ local function updateWalker(walker, players, signal, walkMsLeft, closedCrossings
         if walker.encounter then sendEngage(walker) elseif walker.target then sendTarget(walker, walker.target) end
     end
 
+    if not e and Rest.update(walker, sendTarget) then return end
     if e then
         local target = e.target
         local tx, ty, tz
@@ -455,7 +472,7 @@ setTimer(function()
     if not enabled then return end
     for _, player in ipairs(players) do
         local counts, total = countsNear(getElementPosition(player))
-        if total < CONFIG.maxPerPlayer then trySpawnNear(player, players, counts) end
+        if total < CONFIG.maxPerPlayer then trySpawnNear(player, players, counts, total) end
     end
 end, CONFIG.tick, 0)
 
@@ -489,8 +506,10 @@ addCommandHandler("peds", function(source, _, action, value)
         set("*dimmskii-peds.density", tostring(math.max(0, math.min(300, tonumber(value))) / 100)) -- kept across restarts (onDimmskiiSettingChange applies it)
         reply(("Pedestrian density set to %d%% of vanilla."):format(CONFIG.density * 100))
     else
-        reply(("Pedestrians are %s: %d walking, density %d%% of vanilla. Usage: /peds on|off|clear|density <percent>")
-            :format(enabled and "on" or "off", count, CONFIG.density * 100))
+        local resting = 0
+        for _, walker in pairs(walkers) do if walker.rest then resting = resting + 1 end end
+        reply(("Pedestrians are %s: %d about (%d of them sitting or lying down), density %d%% of vanilla. Usage: /peds on|off|clear|density <percent>")
+            :format(enabled and "on" or "off", count, resting, CONFIG.density * 100))
     end
 end, true)
 
@@ -606,6 +625,14 @@ addEventHandler("dimmskii-peds:lost", resourceRoot, function(ped)
     if not walker or walker.owner ~= client then return end
     debugLog(("ped %s hanging in the air on %s's client: removed"):format(tostring(ped):sub(-8), getPlayerName(client)))
     removeWalker(walker)
+end)
+
+-- One resting was startled off its place by one of the game's own reactions: that runs its course first.
+addEventHandler("dimmskii-peds:startled", resourceRoot, function(ped)
+    local walker = walkers[ped]
+    if not walker or walker.owner ~= client or not walker.rest then return end
+    Rest.stop(walker, false)
+    walker.pausedUntil = getTickCount() + RestConfig.startledMs
 end)
 
 addEvent("dimmskii-peds:attacked", true)
@@ -774,6 +801,9 @@ function describePed(ped)
     if w.encounter then
         local e = w.encounter
         order = ("encounter %s on %s, %.0fs left"):format(e.mode, isElement(e.target) and getElementType(e.target) or "nothing", (e.untilTick - now) / 1000)
+    elseif w.rest then
+        order = ("resting (%s) for %.0fs, %s"):format(w.rest.spot.kind, (now - w.rest.since) / 1000,
+            w.rest.untilTick and ("%.0fs left"):format((w.rest.untilTick - now) / 1000) or "until it closes")
     elseif w.target then
         local t = w.target
         order = ("%s to %.1f, %.1f%s, sent %s"):format(w.leader and "follow" or "walk", t.x, t.y, t.hold and " (hold at kerb)" or "", ago(w.sentAt))

@@ -1,6 +1,7 @@
 <meta>
-    <info author="Dimmskii Mode" name="Dimmskii peds" description="Server-planned ambient pedestrians walking with native follow-route tasks" version="0.1.0" type="script" />
+    <info author="Dimmskii Mode" name="Dimmskii peds" description="Server-planned ambient pedestrians walking with native follow-route tasks" version="0.1.0" type="script" edf:definition="edf/dimmskii-peds.edf" />
     <include resource="dimmskii-core" />
+    <include resource="dimmskii-lib" />
     <include resource="dimmskii-paths" />
     <include resource="dimmskii-lights" />
     <include resource="dimmskii-population" />
@@ -12,10 +13,14 @@
         <setting name="*pedsRemove" value="200" desc="Removed once no player is within this (m)" accept="1-400" />
         <setting name="*pedsMax" value="40" desc="At most this many around one player" accept="0-110" />
     </settings>
+    <script src="config/rest.lua" type="shared" />
+    <script src="config/maps.lua" type="server" />
     <script src="planner.lua" type="server" />
+    <script src="rest.lua" type="server" />
     <script src="server.lua" type="server" />
     <script src="test.lua" type="server" />
     <script src="client.lua" type="client" />
+    <script src="rest_client.lua" type="client" />
     <export function="adoptPed" type="server" />
     <export function="engagePed" type="server" />
     <export function="findPeds" type="server" />

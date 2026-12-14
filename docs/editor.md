@@ -13,6 +13,7 @@ MTA's Map Editor like any map.
 | `dimmskii-data-interiors` | `entrance` | `dimmskii-interiors` | `Entrances` |
 | `dimmskii-data-shops` | `shoppoint`, `vendor` | `dimmskii-shops` | `ShopPoints`, `Vendors` |
 | `dimmskii-data-gym` | `gymequipment` | `dimmskii-gym` | `GymEquipment` |
+| `dimmskii-data-peds` | `restspot` | `dimmskii-peds` | `RestSpots`: benches, steps and towel places ([traffic.md](traffic.md)) |
 | `dimmskii-data-encounters` | `encounter` | `dimmskii-encounters` | `Encounters` (one per encounter, by `kind`: Bigfoot) |
 | `dimmskii-data-wildlife` | `wildlifespawner` | `dimmskii-wildlife` | `WildlifeSpawners` (the animals' spots) |
 | `dimmskii-data-radio` | `speaker` | `dimmskii-radio` | `Speakers` (placed by hand: no seed) |

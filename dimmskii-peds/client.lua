@@ -61,7 +61,8 @@ end
 local function walk(ped, cmd)
     -- Holding at a kerb: arrive precisely. Walking: arrive loosely so the ped never slows down
     -- before the next target arrives.
-    local radius = cmd.hold and 0.75 or 2.0
+    -- To a seat (rest.lua): right up to it.
+    local radius = cmd.hold == "seat" and 0.25 or cmd.hold and 0.75 or 2.0
     return goTo(ped, { { task = "go_to", x = cmd.x, y = cmd.y, z = cmd.z, movement = "walk",
         radius = radius, slowdownRadius = cmd.hold and 2.0 or radius } })
 end
@@ -143,6 +144,8 @@ local function isBusy(ped)
     end
     return false
 end
+
+IsPedBusy = isBusy -- for rest_client.lua
 
 setTimer(function()
     for ped, cmd in pairs(commands) do

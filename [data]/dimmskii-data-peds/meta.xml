@@ -1,0 +1,4 @@
+<meta>
+    <info type="map" name="dimmskii-data-peds" author="Dimmskii Mode" description="Placement data for dimmskii-peds: open it in the Map Editor (definitions: dimmskii-peds)" version="1.0.0" edf:definitions="dimmskii-peds" />
+    <map src="rest.map" dimension="0" />
+</meta>

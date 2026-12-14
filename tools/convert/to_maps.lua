@@ -28,6 +28,7 @@ local DATASETS = {
     trains = { owner = "dimmskii-trains", configs = {}, hand = true }, -- converted by tools/convert/tracks_to_maps.lua
     air = { owner = "dimmskii-air", configs = {}, hand = true }, -- flights converted by tools/convert/flights_to_maps.lua; airports, helis ours
     scenes = { owner = "dimmskii-scenes", configs = { "scenes.lua" } }, -- seeded by tools/seed/seed_scenes.py
+    rest = { owner = "dimmskii-peds", configs = { "restspots.lua" } }, -- seeded by tools/seed/seed_rest.py
     activities = { owner = "dimmskii-activities", configs = { "minigames.lua", "burglary_houses.lua", "races.lua" }, notes = true },
 }
 local DATA_DIR = "[data]"
@@ -140,6 +141,9 @@ local function readMap(dataset, path)
     for _, schema in ipairs(dataset.types) do byType[schema.element] = {} end
     local schemas = {}
     for _, schema in ipairs(dataset.types) do schemas[schema.element] = schema end
+    local there = io.open(path)
+    if not there then return byType end -- a new dataset's first time
+    there:close()
     for line in io.lines(path) do
         local tag, body = line:match("^%s*<([%w_]+)%s(.-)/>%s*$")
         if tag and schemas[tag] then

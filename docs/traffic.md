@@ -141,6 +141,32 @@ Spawns reject routes that start on a crossing or bounce inside tiny isolated pat
 `pedtest [seed]` walks 200 virtual peds for 300 s each and checks that no crossing is started
 without approval, alongside the same route checks as `traffictest`.
 
+### Sitting down and sunbathing (`rest.lua`)
+
+Some pedestrians rest instead of walking, as vanilla's do. They're ordinary pedestrians, in the same caps,
+so a busy bench costs nothing extra.
+
+| Where | Places | When | Who |
+| --- | --- | --- | --- |
+| Benches and sun loungers (`seat`) | 810 | 9:00 to 20:00 | half of those who'd appear near a free one, up to half of the people around; and now and then someone walking past |
+| Front steps (`step`) | 29 | 9:00 to 20:00 | the same |
+| Towels on the beach (`towel`) | 495 | 10:00 to 18:00, sunny | three in four of the beach's own people (`STAT_BEACH_*`) |
+| Park lawns (`grass`) | 15 | 10:00 to 18:00, sunny | the same |
+
+- **Vanilla's:** the seats, steps and lawns (ped attractors in the models), the hours and weathers, who
+  doesn't (dealers, prostitutes, bums, criminals), three in four sunbathing, 40% sitting for 15-60 s and the
+  rest until it closes, the towels, one in four with lotion, the animations.
+- **Ours:** the towel places (vanilla's lie down wherever on the sand they appear), how long a sunbather
+  stays (3-8 minutes), the limit on sitters, who sits down in passing, which pose.
+- **The places** are map data (`restspot` in `[data]/dimmskii-data-peds`, [editor.md](editor.md)), seeded by
+  `tools/seed/seed_rest.py`, which drops seats the game's collision has nothing to sit on at.
+- **Getting up:** when their time's up or the place closes, they get up and walk on. Attacked, threatened or
+  frightened by the game's own reactions, or pushed 1.5 m off, they're ordinary pedestrians at once.
+- The rules are in `config/rest.lua`. `/peds` says how many are resting; `resttest` checks the places.
+
+Not seen in game yet: that they sit on the seats and not over or in them, the towels on the slope of the sand,
+walking up to a bench and sitting down, and what a shot near by does.
+
 ## Admin control
 
 `/traffic on|off|clear|density <n>|debug on|off` and `/peds on|off|clear|density <n>` are
