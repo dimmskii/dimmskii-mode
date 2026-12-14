@@ -23,7 +23,7 @@ server. What clients draw is element data `dimmskii:appearance`: the saved look,
 - **The head** (`head.fx`, on `cj_ped_head`): the bald face in the skin colour, the hair picture over it
   in its colour, the facial hair in its own. All of them use the game's head layout, so any cut goes
   on any face. The face picture's alpha is its skin; eyes and teeth keep their colours.
-- **Choices:** 3 faces, 28 haircuts, 10 kinds of facial hair, 7 skin colours and 12 hair colours. Rugged's and the red
+- **Choices:** 3 faces, 27 haircuts, 10 kinds of facial hair, 7 skin colours and 12 hair colours. Rugged's and the red
   mohawk's faces are CJ's own again, so they aren't listed. Emo is a whole head with its own layout: its
   face comes with it, and painted facial hair doesn't go on it.
 - **Pieces of their own:** the dreadlocks are part of their cut's model, told from the head by u coordinates

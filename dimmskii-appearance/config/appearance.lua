@@ -31,7 +31,9 @@ AppearanceConfig = {
         { id = "flattop", name = "Flat top", model = "c_flattop" }, { id = "elvishair", name = "Elvis", model = "c_elvishair" },
         { id = "rugged", name = "Rugged", model = "c_rugged" }, { id = "longhair", name = "Long hair", model = "c_longhair" },
         { id = "longcornrows", name = "Long cornrows", model = "c_longcornrows" }, { id = "locdog", name = "Loc Dog", model = "c_locdog", own = "locdog_own" },
-        { id = "caine", name = "Caine fade", model = "c_caine" }, { id = "newwedge", name = "Bowl", model = "c_newwedge" },
+        -- Off for now: it crashed the game (docs/todo.md).
+        -- { id = "caine", name = "Caine fade", model = "c_caine" },
+        { id = "newwedge", name = "Bowl", model = "c_newwedge" },
         { id = "irokese", name = "Tall mohawk", model = "c_irokese" }, { id = "striped", name = "Striped mohawk", model = "c_mohawk" },
         { id = "combed", name = "Combed back", model = "c_head" }, { id = "slickback", name = "Slicked back", model = "c_afro" },
         { id = "braids", name = "Tight cornrows", model = "c_head" }, { id = "juice", name = "Juice fade", model = "c_juice", picture = "highafro" },
