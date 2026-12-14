@@ -3,9 +3,9 @@
 ## The path graph as map data
 
 The game reads the path graph from map data: one map resource per area,
-`[data]/[paths]/vana-data-paths-00` … `-63` (editable in the Map Editor with the `vana-paths`
-definitions), never started, read by the server from its files (vana-lib's `map_data`).
-`vana-paths/paths_data.lua` says what each element holds and builds each area's tables from them,
+`[data]/[paths]/dimmskii-data-paths-00` … `-63` (editable in the Map Editor with the `dimmskii-paths`
+definitions), never started, read by the server from its files (dimmskii-lib's `map_data`).
+`dimmskii-paths/paths_data.lua` says what each element holds and builds each area's tables from them,
 the same tables the DAT reader gave, so routing, lights, traffic and peds are as before:
 
 | Element | Count | What |
@@ -20,7 +20,7 @@ shares between two links each are one per link (31,468). A field at its default 
 14 MB for the 64 areas.
 
 - **Converting:** `lua5.1 tools/convert/paths_to_maps.lua [folder with NODES*.DAT]` (from
-  `vana-retaildata/data/Paths/` by default) writes the 64 resources, then reads them back the way the game
+  `dimmskii-retaildata/data/Paths/` by default) writes the 64 resources, then reads them back the way the game
   does and checks every node and link against the DAT files.
 - **Loading:** an area loads when first asked for, and every area in the background after start
   (about 8 s in all); a missing area is a warning in the server log.
@@ -30,7 +30,7 @@ shares between two links each are one per link (31,468). A field at its default 
 
 ## Editing paths
 
-Open an area's resource (`vana-data-paths-15` is Grove Street's) in the Map Editor's own server
+Open an area's resource (`dimmskii-data-paths-15` is Grove Street's) in the Map Editor's own server
 ([editor.md](editor.md)). Near the camera our line script draws, refreshed twice a second:
 
 | Drawn | Means |
@@ -68,7 +68,7 @@ area = floor((y + 3000) / 750) * 8 + floor((x + 3000) / 750)
 
 17 retail nodes lie just outside their own file's area.
 
-Layout, verified on all 64 retail files (`vana-paths/paths_format.lua`):
+Layout, verified on all 64 retail files (`dimmskii-paths/paths_format.lua`):
 
 | Section | Entry size | Count |
 | --- | --- | --- |
@@ -147,6 +147,6 @@ against the retail data:
 | Vanilla SA (`CTimer` ms / 2 & 16383) | 10 s | 2 s | 10 s | 2 s | 8.77 s | 32.77 s |
 | MTA built-in (`CGame::ProcessTrafficLights`) | 8 s | 3 s | 8 s | 3 s | 2 s, between N-S and W-E only | 24 s |
 
-`vana-lights` locks the lights and drives MTA states 0 → 1 → 3 → 4 → 2 with the vanilla
+`dimmskii-lights` locks the lights and drives MTA states 0 → 1 → 3 → 4 → 2 with the vanilla
 durations, scaled by game speed. Vanilla's flashing "don't walk" (the last 2 s of the ped
 phase) has no MTA state; the lights stay at state 2 until the cycle restarts.

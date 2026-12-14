@@ -1,4 +1,4 @@
-# Controls: /use, /interact and actions (`vana-controls`)
+# Controls: /use, /interact and actions (`dimmskii-controls`)
 
 Everything a player does to the world outside driving and fighting is a command, so it can be typed,
 bound to a key or picked from a menu, and the three always do the same thing. Two commands carry
@@ -9,16 +9,16 @@ the keys:
 | `/use` | F, Enter (vanilla's enter/exit keys) | What the help box offers where you stand: a shop counter, a machine, loot, getting off gym equipment. With nothing offered, the key is GTA's enter/exit again (cars). |
 | `/interact` | F1, X | The cursor and a command box: click a vehicle, ped or player for its menu, or type any command, with suggestions. |
 
-Both are bound with `bindKey(key, "down", command)`, so they're listed under **vana-controls** in
+Both are bound with `bindKey(key, "down", command)`, so they're listed under **dimmskii-controls** in
 MTA's Settings > Binds, where players rebind them (MTA remembers a player's change over our default).
 `/use` takes F and Enter; the other two slots there are free for a third key or a pad button.
 
 ## /use and offers
 
-Scripts *offer* what `/use` does (client: `exports["vana-controls"]:offer(id, text [, silent])`,
-`withdraw(id)`); the latest offer wins and pressing raises `onClientVanaUse(id)` on the root
-element. Ids start with the resource's name (`vana-shops:vendor`), so a stopping resource's offers go
-with it. When vana-controls (re)starts it raises `onClientVanaUseReset` and scripts offer again.
+Scripts *offer* what `/use` does (client: `exports["dimmskii-controls"]:offer(id, text [, silent])`,
+`withdraw(id)`); the latest offer wins and pressing raises `onClientDimmskiiUse(id)` on the root
+element. Ids start with the resource's name (`dimmskii-shops:vendor`), so a stopping resource's offers go
+with it. When dimmskii-controls (re)starts it raises `onClientDimmskiiUseReset` and scripts offer again.
 
 - **The prompt** ("Press F to order food") shows as the status text, top middle with no box: GTA's
   own font with its drop shadow, drawn by the game (SA:O's positioned `drawText`), clear of the chat
@@ -42,28 +42,28 @@ with it. When vana-controls (re)starts it raises `onClientVanaUseReset` and scri
 ### Prompts
 
 A marker you stand on, on foot, that starts something on `/use`. Any resource makes one of its
-markers a prompt and handles the use itself (vana-controls' `prompts.lua`):
+markers a prompt and handles the use itself (dimmskii-controls' `prompts.lua`):
 
 ```lua
-exports["vana-controls"]:addPrompt(marker, "use the shooting range" [, walkIn])
-addEventHandler("onVanaPromptUse", marker, function(player) ... end, false)
+exports["dimmskii-controls"]:addPrompt(marker, "use the shooting range" [, walkIn])
+addEventHandler("onDimmskiiPromptUse", marker, function(player) ... end, false)
 ```
 
 `walkIn` also uses it the moment the player walks on (vanilla's shop counters). The prompt is kept on
-the marker as element data (`vana:prompt`), so it lasts as long as the marker whatever restarts. The
+the marker as element data (`dimmskii:prompt`), so it lasts as long as the marker whatever restarts. The
 server checks the player is still on it, on foot, in its interior, before raising the event.
 
 ## Actions
 
 An action is something a player does to something: `/engine`, `/lights`, `/givemoney`, `/buyfood`.
 Each resource lists its own, as data, from an exported `getActions()` (server); the fields are at the
-top of `vana-controls/server.lua`. The parts that decide something (`accepts`, `available`,
-`labelBy`, `run`) name the resource's own **exported functions**, which vana-controls calls back
-with the action's name first, so one function can serve several actions (vana-vehicles keeps its
-closures in a table by name and exports four dispatchers). vana-controls collects every running
+top of `dimmskii-controls/server.lua`. The parts that decide something (`accepts`, `available`,
+`labelBy`, `run`) name the resource's own **exported functions**, which dimmskii-controls calls back
+with the action's name first, so one function can serve several actions (dimmskii-vehicles keeps its
+closures in a table by name and exports four dispatchers). dimmskii-controls collects every running
 resource's actions and registers each one, aliases too, as a **client** command (MTA also sends any
 typed command to the server, so the server never registers them itself: they would run twice).
-`exports["vana-controls"]:runAction(name, player, target)` runs one as if typed (a shop counter's
+`exports["dimmskii-controls"]:runAction(name, player, target)` runs one as if typed (a shop counter's
 prompt runs its shop's action).
 
 A GTA control (`radio_next`, ...) runs an action through a function bind: `bindKey` takes a control
@@ -88,12 +88,12 @@ within the action's `reach`, in the seen list (or the player's own vehicle), and
 action's `run` decides the rest (who may, money, cooldowns) and returns the message to show.
 Line of sight is the client's word: the server has no collision to check it against.
 
-**Messages** go to the status line (`exports["vana-controls"]:status(player, text)` on the server,
+**Messages** go to the status line (`exports["dimmskii-controls"]:status(player, text)` on the server,
 or `status(text)` from another resource's client): the status
-text (top middle) for 4 s, copied to the player's console. Activity help (vana-activities'
+text (top middle) for 4 s, copied to the player's console. Activity help (dimmskii-activities'
 `Hud.help`) shares it: a message first, then help, then the prompt. **Subtitles** (objectives, spoken lines, "You cannot mod
 this vehicle.") go to the game's own subtitle line, bottom middle (`subtitle(text, ms)` on the
-client; vana-activities' subtitles use it). A text longer than the game takes (160 bytes) is drawn by
+client; dimmskii-activities' subtitles use it). A text longer than the game takes (160 bytes) is drawn by
 us in the same place instead.
 
 ### The actions
@@ -110,7 +110,7 @@ us in the same place instead.
 | `/buyfood`, `/buyweapons`, `/buyclothes`, `/buyitems`, `/haircut`, `/tattoo`, `/learnstyle`, `/changeclothes` | the shop's keeper or counter marker, 8 m | anyone | Opens that shop's menu (the keeper seats you; shops without one need you at the counter) |
 
 A shop point's action is its kind's unless its map element names another (`action` on `shoppoint`
-in `[data]/vana-data-shops/shops.map`, editable in the Map Editor); the target is that shop's keeper.
+in `[data]/dimmskii-data-shops/shops.map`, editable in the Map Editor); the target is that shop's keeper.
 Walking onto a shop counter runs its action at once, as vanilla's counters open their menu.
 
 ### Leaving what you're doing
@@ -123,7 +123,7 @@ exporting two functions, asked each time, so nothing is reported or cleared:
 - `getDoing(player)`: what leaving it is called, or false when the player isn't busy with it.
 - `leaveDoing(player)`: ends it; the message to show (or nil), or false and why.
 
-vana-activities and vana-gym do. How each activity ends is in `vana-activities/config/activities.lua`
+dimmskii-activities and dimmskii-gym do. How each activity ends is in `dimmskii-activities/config/activities.lua`
 (`leave`): games just stop, jobs and races count as given up. Dancing, the lowrider contest and the
 shooting range also leave on Backspace, as the casino, pool, arcade and gym do; the line at the bottom
 says so. A vehicle job still ends on its own key too.
@@ -146,9 +146,9 @@ takes the keys, with binds off while it has them; we draw it).
 - **The menu:** next to the click. Click, or arrows and Enter. An entry that needs more (an amount)
   fills the box with its command for that target, so typing the rest and Enter runs it.
 - **Typing:** suggestions from the actions and every documented command the player may use
-  (vana-help's pages, as `/?` lists them). Enter takes the highlighted one, Tab completes it. Anything
+  (dimmskii-help's pages, as `/?` lists them). Enter takes the highlighted one, Tab completes it. Anything
   that isn't an action runs as the command it is: client handlers here, server handlers through
-  `executeCommandHandler` (a right vana-controls asks for in its meta), which checks the player's ACL
+  `executeCommandHandler` (a right dimmskii-controls asks for in its meta), which checks the player's ACL
   rights as typing it would.
 - Escape closes the menu, then the box; the `/interact` key closes it too. Running anything closes it.
 - Picking needs the mouse; the menus themselves don't.
@@ -156,9 +156,9 @@ takes the keys, with binds off while it has them; we draw it).
 ## Preferences (`/preferences`, `/prefs`, F9)
 
 One panel for each player's own settings, one of our list menus: the sections and settings are
-`vana-controls/config/preferences.lua` (key, label, choices, default), headings the selection passes
-over. Values change at once and are kept in `@prefs.json`, a private file of vana-controls on the
-player's machine. Any client script reads one with `exports["vana-controls"]:getPreference(key)` and
+`dimmskii-controls/config/preferences.lua` (key, label, choices, default), headings the selection passes
+over. Values change at once and are kept in `@prefs.json`, a private file of dimmskii-controls on the
+player's machine. Any client script reads one with `exports["dimmskii-controls"]:getPreference(key)` and
 hears about changes from `onClientPreferenceChange` (key, value) on the root element.
 
 | Key | Setting | Read by |
@@ -170,7 +170,7 @@ hears about changes from `onClientPreferenceChange` (key, value) on the root ele
 
 ## Menus
 
-Every menu takes the keyboard, the pad and the mouse (vana-controls' `menu_input_client.lua`): arrows, D-pad or
+Every menu takes the keyboard, the pad and the mouse (dimmskii-controls' `menu_input_client.lua`): arrows, D-pad or
 wheel move; Enter, the pad's sprint button (else joy1) or a left click take; Backspace, Escape, the
 pad's enter/exit button (else joy2) or a right click go back. The cursor shows while a menu is open.
 A long menu scrolls two ways: moved by the keys or the pad, the view follows the selection as it
@@ -178,23 +178,23 @@ always has (a margin of half the rows); picked by the mouse, it stays where it i
 selects), and the wheel over the menu scrolls it a row at a time, selecting the row then under the
 cursor. Away from the menu, the wheel moves the selection like the arrow keys.
 Menus with the controls off swallow their keys, so binds (`/use` on Enter) don't fire under them.
-Every list menu is vana-controls' `menu_list_client.lua`: the shop and garage menus (the garage's
+Every list menu is dimmskii-controls' `menu_list_client.lua`: the shop and garage menus (the garage's
 colour grid is its own, the list suspended under it), the activity pick list, the driving schools and
 the preferences panel. The casino, pool and side games still take the arrow keys only.
 
-Other resources get one through vana-controls' exports (`menu_client.lua` has the whole list): a
-`vana-menu` element, rows as data, and what the player does as events on that element.
+Other resources get one through dimmskii-controls' exports (`menu_client.lua` has the whole list): a
+`dimmskii-menu` element, rows as data, and what the player does as events on that element.
 
 ```lua
-local menu = exports["vana-controls"]:createMenu{ title = "Shop", x = 40, y = 120, width = 360, rows = 12, footer = "%money%" }
-exports["vana-controls"]:setMenuItems(menu, { { heading = "Pistols" }, { id = "colt45", label = "9mm", right = "$200" } }, 2)
-addEventHandler("onClientVanaMenuRun", menu, function(index, id) ... end, false)    -- also Select, Change
-addEventHandler("onClientVanaMenuBack", menu, function() ... cancelEvent() end, false) -- cancelled: stays open
-exports["vana-controls"]:openMenu(menu)
+local menu = exports["dimmskii-controls"]:createMenu{ title = "Shop", x = 40, y = 120, width = 360, rows = 12, footer = "%money%" }
+exports["dimmskii-controls"]:setMenuItems(menu, { { heading = "Pistols" }, { id = "colt45", label = "9mm", right = "$200" } }, 2)
+addEventHandler("onClientDimmskiiMenuRun", menu, function(index, id) ... end, false)    -- also Select, Change
+addEventHandler("onClientDimmskiiMenuBack", menu, function() ... cancelEvent() end, false) -- cancelled: stays open
+exports["dimmskii-controls"]:openMenu(menu)
 ```
 
 A choice row (`choices = { { "Small", 0.8 }, ... }, value = 0.8`) changes in place and raises
-`onClientVanaMenuChange (index, value, id)`. A menu goes when its resource stops. A view of a
+`onClientDimmskiiMenuChange (index, value, id)`. A menu goes when its resource stops. A view of a
 resource's own (the garage's colour grid) uses the same keys through `menuKeyAction(key)`.
 
 `controlstest` (console) checks that the actions load and parse, `#id`s and the reach.
@@ -204,5 +204,5 @@ resource's own (the garage's colour grid) uses the same keys through `menuKeyAct
 - **In game:** the native help box (font, sound, how it sits with other HUD), the highlight shader,
   the command box's focus after clicking the world, and pad buttons are untested.
 - **Desktop:** a column of icons at a screen edge may come later; the command box and menus keep
-  clear of the sides. vana-help's old window (`desktop_client.lua`) waits for its "?" icon.
+  clear of the sides. dimmskii-help's old window (`desktop_client.lua`) waits for its "?" icon.
 - **Vehicles:** which car GTA will pick to enter isn't known to scripts; /interact uses what you click.

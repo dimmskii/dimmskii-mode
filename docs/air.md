@@ -1,4 +1,4 @@
-# Aircraft (`vana-air`)
+# Aircraft (`dimmskii-air`)
 
 Airliners between Los Santos, San Fierro and Las Venturas; Dodos and Rustlers flying circuits at
 Verdant Meadows; news helicopters circling the cities by day; helicopters and airliners passing
@@ -33,7 +33,7 @@ that can't start partway through or move to another client. A
 new owner gets the leg and how far into it the aircraft is, and carries on. Without a pilot (shot,
 pulled out) the flying stops and the game's physics has it: what's in the air comes down.
 
-## Data (`[data]/vana-data-air`)
+## Data (`[data]/dimmskii-data-air`)
 
 | File | Elements | From |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ pulled out) the flying stops and the game's physics has it: what's in the air co
 | `helis.map` | `helispot` (news: where a news helicopter circles, its radius and city) | Ours |
 
 - **Converting the flights:** `lua5.1 tools/convert/flights_to_maps.lua [folder with carrec.img]`
-  (from `vana-retaildata/data/Paths/` by default) reads the recordings (32-byte frames: time, velocity /16384 in
+  (from `dimmskii-retaildata/data/Paths/` by default) reads the recordings (32-byte frames: time, velocity /16384 in
   game units, right and forward /127, position), works out when the gear goes up (30 m over the
   runway) and down (60 m over it on the way in), and checks the result against the recordings. Ours,
   but close to vanilla's ticket desk (LS to LV: gear down at 105 s ours, 110 s vanilla).
@@ -65,7 +65,7 @@ lands, taxis to a departure spot there, and so on. Its pilot is `WMYPLT`, as in 
 - **Taken:** a player who pulls the pilot out (on the ground) has the plane: it leaves the
   timetable, its bookings are dropped, and what it stands on is never booked through. A plane taken
   or wrecked is replaced by another of its model in the air, on its way in. The pilot walks off as
-  one of vana-peds' pedestrians, fighting or fleeing by temper and fear.
+  one of dimmskii-peds' pedestrians, fighting or fleeing by temper and fear.
 
 The ATP mod's spots are all on the runways, and landings at Las Venturas and San Fierro roll through
 the departure spots there, so each of those airports handles one plane at a time and busy planes hold
@@ -84,13 +84,13 @@ flight school's rings at 100-110 m (touch-and-go training).
   in from 1.5 km away, laps of one of the city's heli spots at 18 m/s, away again. SAN News' Maverick
   (488), pilot and camera operator.
 - **Following a wanted player (vanilla):** from 4 stars the second helicopter is the news one; that's
-  vana-services ([services.md](services.md)).
+  dimmskii-services ([services.md](services.md)).
 - **Passing by (ours):** every minute, for each player with none around, a 15% chance of a helicopter
   flying past 150-400 m off, 110-180 m up (weights: Maverick 50, Sparrow 25, Raindance 15, Leviathan
-  10, and with vana-cars Little Willy 15, Armadillo 10). Every 2 minutes, 5%: a Blimp drifting over
+  10, and with dimmskii-cars Little Willy 15, Armadillo 10). Every 2 minutes, 5%: a Blimp drifting over
   (12 m/s, 150-250 m up).
 - **Airliners overhead (vanilla's ambient planes, `CPlane::DoPlaneGenerationAndRemoval`):** every
-  90 s, 12% for each player: one high over them (300-550 m; with vana-cars also the Baron, AT-20 and
+  90 s, 12% for each player: one high over them (300-550 m; with dimmskii-cars also the Baron, AT-20 and
 the pack's airliner), never in vanilla's no-plane zones and
   only the small ones (Shamal, Nevada) in its no-big-plane zones (downtown Los Santos and San Fierro;
   `CPlane::AreWeInNoPlaneZone`, `AreWeInNoBigPlaneZone`, gta-reversed). Vanilla's choice of where they
@@ -106,7 +106,7 @@ the pack's airliner), never in vanilla's no-plane zones and
 | `/air at400\|andromada\|shamal\|nevada <count>` | How many airliners of each (kept; resets them) |
 | `/air pass` | A helicopter flies past you now |
 | `/air near` | Every vehicle but cars within 150 m of you (or the first player, from the console): our craft, who syncs it, its driver, where its leg wants it |
-| `/air debug on\|off` | The `vana-air:sync` debug switch ([debug.md](debug.md)) |
+| `/air debug on\|off` | The `dimmskii-air:sync` debug switch ([debug.md](debug.md)) |
 | `airtest` (console) | 4 hours of the timetable and the circuit: every plane keeps flying, never jumps, no two within 25 m on the ground or in a hold, nobody waits 15 minutes, circuit planes never within 100 m |
 
 ## Not yet

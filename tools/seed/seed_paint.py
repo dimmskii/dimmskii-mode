@@ -4,11 +4,11 @@
 A model's paintable parts are materials in fixed marker colours (gta-reversed, CVehicleModelInfo::
 SetEditableMaterialsCB): (60, 255, 0) takes colour 1, (255, 0, 175) colour 2. Read from:
 
-  - vana-cars' own models (mods/**/*.dff), by name;
+  - dimmskii-cars' own models (mods/**/*.dff), by name;
   - with a GTA: San Andreas folder: the game's own (models/gta3.img, data/vehicles.ide), by ID. Without
     one, the vanilla models already in the file are kept.
 
-Writes vana-shops/config/paint_data.lua: only models missing a colour are listed.
+Writes dimmskii-shops/config/paint_data.lua: only models missing a colour are listed.
 
 usage: seed_paint.py [GTA: San Andreas folder]
 """
@@ -19,7 +19,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from places import VANA  # noqa: E402
+from places import DIMMSKII  # noqa: E402
 from seed_attractors import find, img_entries  # noqa: E402
 
 CLUMP, GEOMETRY_LIST, GEOMETRY, MATERIAL_LIST, MATERIAL, STRUCT = 0x10, 0x1A, 0x0F, 0x08, 0x07, 0x01
@@ -53,17 +53,17 @@ def colours(dff):
 
 def main():
     args = sys.argv[1:]
-    if args and os.path.isdir(os.path.join(args[0], "vana-shops")):
-        args = args[1:]  # it used to take the [vana] folder first
+    if args and os.path.isdir(os.path.join(args[0], "dimmskii-shops")):
+        args = args[1:]  # it used to take the [dimmskii] folder first
     if len(args) > 1:
         sys.exit(__doc__)
-    root, game = VANA, args[0] if args else None
+    root, game = DIMMSKII, args[0] if args else None
     if game and not os.path.isdir(game):
         sys.exit("No such folder: " + game)
-    out = os.path.join(root, "vana-shops", "config", "paint_data.lua")
+    out = os.path.join(root, "dimmskii-shops", "config", "paint_data.lua")
 
     added = {}
-    for path in glob.glob(os.path.join(glob.escape(root), "vana-cars", "mods", "**", "*.dff"), recursive=True):
+    for path in glob.glob(os.path.join(glob.escape(root), "dimmskii-cars", "mods", "**", "*.dff"), recursive=True):
         with open(path, "rb") as f:
             found = colours(f.read())
         if found is not None:
@@ -93,7 +93,7 @@ def main():
     with open(out, "w") as f:
         f.write("-- Origin: vehicle models' materials via tools/seed/seed_paint.py; rerunning it overwrites edits.\n")
         f.write("-- Vehicles that don't show both paint colours: { colour 1, colour 2 }. Vanilla's by ID (only seeded\n")
-        f.write("-- from a GTA folder: one not listed is taken to show both), vana-cars' by name.\n")
+        f.write("-- from a GTA folder: one not listed is taken to show both), dimmskii-cars' by name.\n")
         f.write("CarPaint = {\n")
         f.writelines(rows)
         for name, c in sorted(added.items()):

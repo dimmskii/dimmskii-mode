@@ -1,11 +1,11 @@
-# Activities (`vana-activities`)
+# Activities (`dimmskii-activities`)
 
 Ports of vanilla's always-available activities from `main.scm`: burglary, dating, the vehicle side
 jobs, schools, races and challenges, minigames and gambling. Agreed rules:
 
 - **Solo instances.** Each player runs their own activity: their own targets, timers and rewards.
   Others can see what's spawned but can't take part or take over progress.
-- **Vanilla rewards, saved.** Permanent perks are earned per player and kept with `vana-player`.
+- **Vanilla rewards, saved.** Permanent perks are earned per player and kept with `dimmskii-player`.
 - **Vanilla first.** Rules, numbers and text come from the mission scripts and `american.gxt`;
   anything we had to invent is marked "ours" in the configs.
 
@@ -20,9 +20,9 @@ jobs, schools, races and challenges, minigames and gambling. Agreed rules:
 - **HUD** (`core/client.lua`): vanilla-style big titles, objectives (subtitles), the help box and
   on-screen counters (numbers, money, bars and timers). GXT formatting is rendered: colours, new
   lines and `~k~~CONTROL~` key names (mapped to MTA controls).
-- **Text** (`Gxt`, from `vana-text`): the game's text from MAIN and the missions' own tables (e.g.
+- **Text** (`Gxt`, from `dimmskii-text`): the game's text from MAIN and the missions' own tables (e.g.
   `BURGLAR`), with `~1~` numbers filled in.
-- **Progress and perks:** `vana-player`'s `getProgress` / `setProgress` keep levels, totals and
+- **Progress and perks:** `dimmskii-player`'s `getProgress` / `setProgress` keep levels, totals and
   earned perks (`perk.<name>`); earned perks are re-applied on every spawn.
 - **Private dimensions:** instanced places (burglary houses) use a dimension per player
   (`privateDimensionBase` in `config/activities.lua`).
@@ -37,7 +37,7 @@ Vanilla `BURGJB` (the mission) and `BURG_BRAINS` (residents).
 - **Houses:** 622 burglary doors lead into 20 furnished house interiors, seeded by
   `tools/seed/seed_burglary.py`. Most doors are "enex" effects inside the house models, not IPL
   entries. The seeder reads both and places the model ones through the models' IPL placements.
-  The doors (yellow arrows) only work for a burglar, at night; `vana-interiors` no longer opens
+  The doors (yellow arrows) only work for a burglar, at night; `dimmskii-interiors` no longer opens
   burglary-access doors (flag `0x1000`) to anyone. Each burglar's houses are in their own
   dimension. A house keeps its remaining loot (and resident) for the night.
 - **Stealing:** walk up to an item and press F (/use): CJ lifts it with the engine's own
@@ -71,7 +71,7 @@ Vanilla `GF_MEETING`, `GFAGNT`, `GF_DATE` and `GF_SEX`, per player (`config/dati
 
 - **Meeting:** each girl waits at her vanilla meeting spot; Denise and Millie, met through the story
   in vanilla, wait at home. Walk up and answer yes or no. Vanilla's appraisal decides: sex appeal / 10
-  (worked out by `vana-shops` from the "sexy" values of what CJ wears, x5; ours), her outfit, and fat
+  (worked out by `dimmskii-shops` from the "sexy" values of what CJ wears, x5; ours), her outfit, and fat
   and muscle against her taste.
 - **Dates:** stop a car with a free seat at her house when she isn't busy. She picks food, a
   cruise or dancing as vanilla does. Food: stop at a diner, bar, restaurant or fast food place; she
@@ -82,14 +82,14 @@ Vanilla `GF_MEETING`, `GFAGNT`, `GF_DATE` and `GF_SEX`, per player (`config/dati
 - **Rewards:** car keys at 50 (her car with its vanilla plate at her house, only yours), the gift
   outfit at 100 (worn from the closet: Special), and perks: Michelle repairs your car at her place,
   Helena's stash (ours: chainsaw, molotovs, flamethrower), Barbara and Katie get you out of jail and
-  hospital free with your weapons (`vana-player`).
+  hospital free with your weapons (`dimmskii-player`).
 - **Not yet:** phone calls asking for dates (and missed-date penalties), two-timing, Michelle driving,
   Denise's drive-bys, her walking to the car (she may warp in).
 
 ## Vehicle side jobs
 
 Started from the vehicle with the sub-mission key, as vanilla's R3 launcher does; pressing it again
-ends the job. Fares, patients and so on are placed on the retail path network (`vana-paths`), on the
+ends the job. Fares, patients and so on are placed on the retail path network (`dimmskii-paths`), on the
 same road network as you (`Activity.streetSpot`). Tuning in `config/jobs.lua`.
 
 ### Taxi driver (`TAXIODD`)
@@ -101,8 +101,8 @@ Pay is distance / 40, or / 16 if the tip bar is still up (SPEED BONUS!); damage 
 fares in total (saved) earns vanilla's reward: nitro in every taxi you drive. Ours: fares spawn
 60-180 m away and ride 300-1500 m; 10 s to get back in the taxi. A fare let out (`Activity.letOut`)
 gets out through their own door with GTA's exit, taken out beside it if still seated after a few
-tries (never under the car), then walks on as one of vana-peds' pedestrians; one fleeing a trashed
-taxi runs from you. Without vana-peds (or a sidewalk near) they go after 15 s.
+tries (never under the car), then walks on as one of dimmskii-peds' pedestrians; one fleeing a trashed
+taxi runs from you. Without dimmskii-peds (or a sidewalk near) they go after 15 s.
 
 ### Paramedic (`AMBULAN`)
 
@@ -127,7 +127,7 @@ car, from vanilla's list of getaway cars; they drive off, and bail out and fight
 while they're slow or wrecked (their AI runs on your client). Kill them all in time: the clock is
 distance / 6 m/s, at least 40 s, and carries over. Levels pay level x level x $50. Vanilla's level 12
 reward is 150% maximum armour; MTA caps armour at 100, so ours is full armour on every spawn.
-Criminals are fair game: killing them is no crime (`vana:fairGame`). Ours: their weapons by level.
+Criminals are fair game: killing them is no crime (`dimmskii:fairGame`). Ours: their weapons by level.
 
 ### Pimping (`PIMP`)
 
@@ -203,7 +203,7 @@ and that scores are client-judged.
 ### Race tournament (`CPRACE`)
 
 All 27 of vanilla's races, taken once from main.scm (no script makes them again) into
-`[data]/vana-data-activities/activities.map` (checkpoints, line-ups, laps, stadium grids). Press F (/use) on an entry marker and pick
+`[data]/dimmskii-data-activities/activities.map` (checkpoints, line-ups, laps, stadium grids). Press F (/use) on an entry marker and pick
 a race: Los Santos (races 0-8), San Fierro (9-14), Las Venturas (15-18), the LV airport's air races
 (19-24, against the clock), the LS stadium's 8-Track (12 laps) and the LV stadium's Dirt Track (6
 laps; the same marker offers Kickstart). Races run in your private dimension, with vanilla's
@@ -254,7 +254,7 @@ rounds are judged on your client.
 
 `tools/seed/seed_minigames.py` places every object vanilla attaches a minigame brain to (171: slot
 machines, video poker, roulette and blackjack tables, wheels of fortune, betting machines, arcade
-machines and consoles, basketball hoops, pool tables) into `[data]/vana-data-activities/activities.map`. Walk up and
+machines and consoles, basketball hoops, pool tables) into `[data]/dimmskii-data-activities/activities.map`. Walk up and
 press F (/use) (vanilla's prompts where it has them).
 
 ### Casino (`BANDIT`, `VIDPOK`, `ROULETE`, `BLACKJ`, `WOF`)
@@ -298,7 +298,7 @@ it, and what to add while a bet is on it (a stake is lost).
   the black last); a win pays double. Ours: a top-down table with 2D physics, the CPU's shot choice
   (the straightest pot, with a little error), and that the game is judged on your client. Walking out
   forfeits the wager.
-- **Music zones:** each dance floor and the lowrider contest has a station in `vana-radio` that plays
+- **Music zones:** each dance floor and the lowrider contest has a station in `dimmskii-radio` that plays
   vanilla's beat tracks as routines, heard from speakers ([radio.md](radio.md)). Everyone there hears
   the same moment, and the games run on the routine that's playing, timed on the server's clock: a
   routine already playing is joined if half its beats are still ahead, otherwise the next one (a
@@ -309,7 +309,7 @@ it, and what to add while a bet is on it (a stake is lost).
   `DANCE_LOOP` between beats, each hit the next of `DANCE_G1`-`G16` in turn, each miss
   `DANCE_B1`-`B16`. Best scores are kept. Dance dates use the rhythm game with made-up beats.
 - **The rhythm game** (`games/rhythm_client.lua`) is drawn as vanilla's beat display (`BDISPLY`):
-  `LD_BEAT`'s arrows (`LD_BEAT.txd` in vana-retaildata, copied from your game at setup and sent to players) scroll
+  `LD_BEAT`'s arrows (`LD_BEAT.txd` in dimmskii-retaildata, copied from your game at setup and sent to players) scroll
   along a track from 4.5 s ahead into the target ring, fading in, and out 0.8 s after it; a hit
   flashes the ring (`CHIT`), brighter and shorter the better. Judged and scored as vanilla's scripts:
   - Dance (`DANCE`): within 35 ms PERFECT, 60 good, 110 ok, a press further off "bad timing"; arrow

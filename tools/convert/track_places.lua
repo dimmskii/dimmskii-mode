@@ -1,12 +1,12 @@
 -- Works out where trains meet the rest of the world, from the map data we ship (no game files): every
 -- road and footpath link of the path graph ([data]/[paths]) that crosses a track of
--- [data]/vana-data-trains at the same height, and the platform spots at the station stops (the ped
+-- [data]/dimmskii-data-trains at the same height, and the platform spots at the station stops (the ped
 -- path nodes on the platform beside each). Writes crossings.map and platforms.map into
--- vana-data-trains (vana-trains/tracks_data.lua says what's in them), replacing what they held, hand
+-- dimmskii-data-trains (dimmskii-trains/tracks_data.lua says what's in them), replacing what they held, hand
 -- edits included.
 -- usage (from the repo root): lua5.1 tools/convert/track_places.lua
-dofile("vana-lib/lib/map_data.lua")
-dofile("vana-trains/tracks_data.lua")
+dofile("dimmskii-lib/lib/map_data.lua")
+dofile("dimmskii-trains/tracks_data.lua")
 
 local OUT = "[data]/" .. TracksData.resource
 local SAME_HEIGHT = 3                 -- m between link and rail where they cross (more: a bridge or tunnel)
@@ -36,7 +36,7 @@ local function elements(path, tag)
     return out
 end
 local function writeMap(file, schema, records)
-    local out = { '<map edf:definitions="vana-trains">', ("    <!-- %s -->"):format(schema.friendly) }
+    local out = { '<map edf:definitions="dimmskii-trains">', ("    <!-- %s -->"):format(schema.friendly) }
     for _, rec in ipairs(records) do
         local attrs = {}
         for _, at in ipairs(MapData.toAttributes(schema, rec)) do attrs[#attrs + 1] = ('%s="%s"'):format(at[1], xml(at[2])) end
@@ -58,7 +58,7 @@ local tracks = assert(TracksData.build(tracknodes))
 -- The path graph: nodes by id, links.
 local nodes, links = {}, {}
 for area = 0, 63 do
-    local path = ("[data]/[paths]/vana-data-paths-%02d/paths.map"):format(area)
+    local path = ("[data]/[paths]/dimmskii-data-paths-%02d/paths.map"):format(area)
     for _, attr in ipairs(elements(path, "pathnode")) do
         nodes[attr.id] = { x = tonumber(attr.posX), y = tonumber(attr.posY), z = tonumber(attr.posZ),
                            kind = attr.kind or "ped", boats = attr.boats == "true" }
@@ -162,7 +162,7 @@ writeMap("platforms.map", TracksData.placeSchemas[2], spots)
 local f = assert(io.open(OUT .. "/meta.xml", "w"))
 f:write(([[
 <meta>
-    <info type="map" name="%s" author="Dimmskii Mode" description="Railway tracks (GTA:SA's tracks*.dat), their crossings and platforms: open it in the Map Editor (definitions: vana-trains)" version="1.0.0" edf:definitions="vana-trains" />
+    <info type="map" name="%s" author="Dimmskii Mode" description="Railway tracks (GTA:SA's tracks*.dat), their crossings and platforms: open it in the Map Editor (definitions: dimmskii-trains)" version="1.0.0" edf:definitions="dimmskii-trains" />
     <map src="tracks.map" dimension="0" />
     <map src="crossings.map" dimension="0" />
     <map src="platforms.map" dimension="0" />

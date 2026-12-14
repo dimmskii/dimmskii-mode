@@ -1,0 +1,4 @@
+<meta>
+    <info type="map" name="dimmskii-data-paths-31" author="Dimmskii Mode" description="Path graph, area 31 (GTA:SA's NODES31): open it in the Map Editor (definitions: dimmskii-paths)" version="1.0.0" edf:definitions="dimmskii-paths" />
+    <map src="paths.map" dimension="0" />
+</meta>

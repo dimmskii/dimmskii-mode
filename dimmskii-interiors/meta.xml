@@ -1,0 +1,10 @@
+<meta>
+    <info author="Dimmskii Mode" name="Dimmskii interiors" description="Vanilla entry/exit markers into interiors" version="0.1.0" type="script" edf:definition="edf/dimmskii-interiors.edf" />
+    <include resource="dimmskii-core" />
+    <include resource="dimmskii-lib" />
+    <script src="config/maps.lua" type="server" />
+    <script src="server.lua" type="server" />
+    <script src="client.lua" type="client" />
+    <script src="help.lua" type="server" />
+    <export function="getHelpPages" type="server" />
+</meta>

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Seeds vana-shops' spoiler fits from the San Andreas Online branch's upgrade table (read, never compiled):
+"""Seeds dimmskii-shops' spoiler fits from the San Andreas Online branch's upgrade table (read, never compiled):
 
   - Server/mods/deathmatch/logic/CVehicleUpgrades.cpp, CVehicleUpgrades::IsUpgradeCompatible: before
     its per-model switch it passes every spoiler on every car, so getVehicleCompatibleUpgrades never
     rules one out (bought, it doesn't show: the model has nowhere to put it). The switch itself still
     lists, per vanilla model, the spoilers that model takes (as carmods.dat does).
 
-Writes vana-shops/config/spoilers_data.lua: the spoiler IDs, and each model's spoilers.
+Writes dimmskii-shops/config/spoilers_data.lua: the spoiler IDs, and each model's spoilers.
 
 usage: seed_spoilers.py <CVehicleUpgrades.cpp>
 """
@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import places  # noqa: E402
 
-SRC, OUT = places.source(__doc__), places.config("vana-shops")
+SRC, OUT = places.source(__doc__), places.config("dimmskii-shops")
 text = open(SRC, errors="ignore").read()
 
 body = text[text.index("bool CVehicleUpgrades::IsUpgradeCompatible"):]

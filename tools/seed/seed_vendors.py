@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seeds vana-shops' vending machines and food carts from retail map data.
+"""Seeds dimmskii-shops' vending machines and food carts from retail map data.
 
 Reads (never executes) the text IPLs' inst sections and the binary IPLs in models/gta3.img and
 models/gta_int.img, and writes vendors.lua: every placed vending machine, candy

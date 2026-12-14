@@ -1,0 +1,24 @@
+<meta>
+    <info author="Dimmskii Mode" name="Dimmskii radio" description="Radio stations on one server clock: vanilla's programme, car and outside radios, music zones" version="0.1.0" type="script" edf:definition="edf/dimmskii-radio.edf" />
+    <include resource="dimmskii-lib" />
+    <include resource="dimmskii-controls" />
+    <script src="config/radio.lua" type="shared" />
+    <script src="config/maps.lua" type="server" />
+    <script src="config/radio_data.lua" type="server" />
+    <script src="sources/vanilla.lua" type="server" />
+    <script src="sources/sources.lua" type="server" />
+    <script src="server.lua" type="server" />
+    <script src="client/player.lua" type="client" />
+    <script src="client/car.lua" type="client" />
+    <script src="client/zones.lua" type="client" />
+    <export function="getStationNow" type="server" />
+    <export function="getStationSegments" type="server" />
+    <export function="getBeats" type="server" />
+    <export function="getServerTime" type="client" />
+    <script src="help.lua" type="server" />
+    <export function="getHelpPages" type="server" />
+    <export function="getActions" type="server" /> <!-- dimmskii-controls' actions; it calls these back by name: -->
+    <export function="radioActionAccepts" type="server" />
+    <export function="radioActionAvailable" type="server" />
+    <export function="radioActionRun" type="server" />
+</meta>

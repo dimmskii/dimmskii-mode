@@ -1,13 +1,13 @@
 # Population
 
-`vana-population` decides **who** appears where: which kind of ped (civilian, gang member, dealer,
+`dimmskii-population` decides **who** appears where: which kind of ped (civilian, gang member, dealer,
 cop), which model, which car, which driver and which weapon. It follows the vanilla rules from
-`CPopCycle` and `CPopulation` (gta-reversed). `vana-peds` and `vana-traffic` decide *where* and
-*how* they move, and ask `vana-population` what to spawn.
+`CPopCycle` and `CPopulation` (gta-reversed). `dimmskii-peds` and `dimmskii-traffic` decide *where* and
+*how* they move, and ask `dimmskii-population` what to spawn.
 
 ## Data sources
 
-Read at runtime from `vana-retaildata/data/`, copied from the retail disc (see `setup.md`):
+Read at runtime from `dimmskii-retaildata/data/`, copied from the retail disc (see `setup.md`):
 
 | File | Used for |
 | --- | --- |
@@ -17,7 +17,7 @@ Read at runtime from `vana-retaildata/data/`, copied from the retail disc (see `
 | `info.zon` / `map.zon` | Navigation zones (smallest containing zone wins) and city regions |
 | `pedstats.dat` / `ped.dat` | Personalities and ped-type relationships (loaded for upcoming work) |
 
-Seeded once into **our own editable Lua** in `vana-population/config/` by
+Seeded once into **our own editable Lua** in `dimmskii-population/config/` by
 `tools/seed/seed_population.py` (only `groups.lua` still comes from it; the others, once from `main.scm`, are
 edited by hand). These files are committed and free to diverge from vanilla.
 
@@ -147,10 +147,10 @@ refinement.
 ## One population
 
 Traffic occupants (driver and passengers) who end up on foot, whether pulled out, fleeing, after
-a crash or getting out to fight, are adopted by `vana-peds` (`adoptPed`). They keep their kind,
+a crash or getting out to fight, are adopted by `dimmskii-peds` (`adoptPed`). They keep their kind,
 gang, personality and any encounter, leave mission-actor mode, get the ambient event profile, and
 walk on as ordinary pedestrians. In the other direction, a ped who jacks a car is handed to
-`vana-traffic` (`adoptVehicle`).
+`dimmskii-traffic` (`adoptVehicle`).
 
 Cars carry passengers: gang cars 1-3 more members of the gang, cop cars a partner half the time,
 civilian cars a passenger from the same group 15% of the time.
@@ -173,7 +173,7 @@ appear: Grove Street, El Corona, the LS airport, the SF golf club and SF downtow
   jack tasks behave.
 - **Emergency services:** medics, firefighters, police response.
 - **Data:** zone-specific car generators and parked cars; boats, aircraft. Trains: [trains.md](trains.md).
-- **Added vehicles** (vana-cars, [cars.md](cars.md)) join the car groups they belong to, and service units
+- **Added vehicles** (dimmskii-cars, [cars.md](cars.md)) join the car groups they belong to, and service units
   pick among the vanilla vehicle and its variants (`Population.variant`), taken again whenever
-  vana-cars starts.
+  dimmskii-cars starts.
 - **Storage:** move config and data to XML and elements (long-term).

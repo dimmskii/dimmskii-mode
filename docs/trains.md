@@ -1,4 +1,4 @@
-# Trains (`vana-trains`)
+# Trains (`dimmskii-trains`)
 
 Freight trains and the Brown Streak on the mainland line, trams in San Fierro. The server keeps
 every train on its track all the time, like a timetable; a train only becomes elements while a
@@ -7,8 +7,8 @@ player is near it, simulated by one nearby player's client, the same split as tr
 
 ## The tracks as map data
 
-GTA:SA's four tracks (`data/Paths/tracks*.dat`) ship converted in `[data]/vana-data-trains`
-(never started: the server reads its file, as the paths' areas). `vana-trains/tracks_data.lua`
+GTA:SA's four tracks (`data/Paths/tracks*.dat`) ship converted in `[data]/dimmskii-data-trains`
+(never started: the server reads its file, as the paths' areas). `dimmskii-trains/tracks_data.lua`
 says what's in it and builds each track's tables from it.
 
 | Element | File | Count | What |
@@ -36,7 +36,7 @@ says what's in it and builds each track's tables from it.
 - **Stops:** the DAT files' last column is 1 on exactly six nodes of the mainland line, at the
   stations. Trains that stop halt with their middle there (ours: the platforms' extent isn't in the data).
 - **Converting:** `lua5.1 tools/convert/tracks_to_maps.lua [folder with tracks*.dat]` (from
-  `vana-retaildata/data/Paths/` by default) writes the resource, then reads it back the way the game does and
+  `dimmskii-retaildata/data/Paths/` by default) writes the resource, then reads it back the way the game does and
   checks every node against the DAT files (positions keep MapData's 4 decimals). The DAT files are
   only needed for that ([setup.md](setup.md)).
 - **Crossings and platforms:** `lua5.1 tools/convert/track_places.lua` works them out from the map
@@ -49,7 +49,7 @@ says what's in it and builds each track's tables from it.
 
 ## The timetable (`schedule.lua`, `config/trains.lua`)
 
-Each service runs a number of trains (settings `freight`, `passenger`, `trams`, 2 each; `/vanaset trains`
+Each service runs a number of trains (settings `freight`, `passenger`, `trams`, 2 each; `/dimmskiiset trains`
 or `/trains <service> <count>`), spread evenly along its track. All trains of a track run the same
 way, so none meets another head on. Every 500 ms each train:
 
@@ -58,7 +58,7 @@ way, so none meets another head on. Every 500 ms each train:
 - if it stops at stations (the Brown Streak), brakes to halt with its middle on each stop and waits
   20 s.
 
-Vanilla instead spawns trains around the player; the speeds, counts and dwell are ours. vana-cars'
+Vanilla instead spawns trains around the player; the speeds, counts and dwell are ours. dimmskii-cars'
 train models (the Mastodon and its wagons, the Streakliner) are commented out of the services,
 waiting on a San Andreas Online branch fix: an added train model crashes the client ([cars.md](cars.md)).
 
@@ -81,10 +81,10 @@ waiting on a San Andreas Online branch fix: an added train model crashes the cli
   train shows otherwise (three readbacks in a row going backwards), the server flips it once and
   logs it. A second time is only a warning in the log.
 - **Vanilla:** no radar blips for trains; they can't be wrecked (damage-proof) and don't derail while
-  they run themselves. They're `vana:managed`, so vana-vehicles never keeps one.
+  they run themselves. They're `dimmskii:managed`, so dimmskii-vehicles never keeps one.
 - **Taken:** a player who pulls the driver out drives the train: it leaves the timetable, the others
   keep clear of it, and it can derail, as in vanilla. The driver fights or flees by temper and fear
-  (config/personalities.lua) and walks on as one of vana-peds' pedestrians; vana-services counts
+  (config/personalities.lua) and walks on as one of dimmskii-peds' pedestrians; dimmskii-services counts
   the jacking (`car_steal`). A train with nobody at the controls brakes to a halt. Once nobody is
   aboard, it's removed after 60 s (at once if derailed) as soon as no player is near, and a new train
   of its service goes back on the line where nobody is.
@@ -106,15 +106,15 @@ it at its speed (at least 50 m), is on it, or hasn't cleared it by 10 m; a taken
 on both sides, as it may go either way. The tram's crossings never close: trams share the street,
 as in vanilla. The schedule works it out every tick for every train, in the world or not.
 
-- **Cars** (`vana-traffic`, `planner.lua`): a closed crossing on the way to a route node is a stop
+- **Cars** (`dimmskii-traffic`, `planner.lua`): a closed crossing on the way to a route node is a stop
   line 7 m before the first rails (4 m from their centre, plus the light stop's 3 m), in the car's
   lane; as with a red light, a car that can't stop braking at 7 m/s² commits and clears it. Roads
   over the double track stop before the nearer rails.
-- **Pedestrians** (`vana-peds`, `planner.lua`): they wait 4 m before the first rails on their path;
+- **Pedestrians** (`dimmskii-peds`, `planner.lua`): they wait 4 m before the first rails on their path;
   one already past that point walks on.
 - **How they know:** each of them (`refreshCrossings` in its `server.lua`) fetches the crossings of
-  its kind by path link from vana-trains once (`getCrossingIndex("vehicle" | "ped")`) and the closed
-  ones each tick (`getClosedCrossings`). Without vana-trains there are none.
+  its kind by path link from dimmskii-trains once (`getCrossingIndex("vehicle" | "ped")`) and the closed
+  ones each tick (`getClosedCrossings`). Without dimmskii-trains there are none.
 
 ## Platforms and passengers (`platforms.lua`)
 
@@ -122,16 +122,16 @@ Vanilla's trains let passengers off and take new ones on at stations (SA:O switc
 
 - **Waiting:** a station fills while a player is within 150 m: one at a time, at a free platform
   spot no closer than 20 m to a player, up to 60% of its spots by day (7:00-22:00) and 25% at night,
-  at most 6. Civilians from vana-population. A station nobody is within 220 m of empties. Someone
-  who strays 15 m from their spot (fleeing gunfire, say) is no longer waiting: vana-peds takes them.
+  at most 6. Civilians from dimmskii-population. A station nobody is within 220 m of empties. Someone
+  who strays 15 m from their spot (fleeing gunfire, say) is no longer waiting: dimmskii-peds takes them.
 - **Aboard:** a Brown Streak made near a player starts with each passenger-car seat (570: the
   driver's and the passenger seat) taken at even odds.
 - **At a stop:** each passenger gets off at 40%, and each person waiting gets on at 70%, into the
   nearest free seat (native enter and exit tasks, run by the client that syncs them). The train waits
   up to 15 s longer for those still getting on. Anyone not in after 15 s is put in if they're at the
   car, or goes back to waiting; a passenger not out after 6 s is taken out onto the platform.
-- **After:** whoever gets off walks on as one of vana-peds' pedestrians. Someone waiting or riding
-  who is hurt by a player fights or flees by temper and fear, through vana-peds.
+- **After:** whoever gets off walks on as one of dimmskii-peds' pedestrians. Someone waiting or riding
+  who is hurt by a player fights or flees by temper and fear, through dimmskii-peds.
 
 ## Not yet
 
@@ -147,5 +147,5 @@ Vanilla's trains let passengers off and take new ones on at stations (SA:O switc
 | `/trains on`, `off` | Trains appear near players, or stay out of the world (still on the timetable) |
 | `/trains reset` | Every train back at its start |
 | `/trains freight\|passenger\|tram <count>` | How many run (kept; resets the trains) |
-| `/trains debug on\|off` | The `vana-trains:sync` debug switch ([debug.md](debug.md)) |
+| `/trains debug on\|off` | The `dimmskii-trains:sync` debug switch ([debug.md](debug.md)) |
 | `traintest` (console) | Three hours of the timetable: no train runs into another, the Brown Streak stops at every stop on each lap, nobody over cruise or braking harder than 2 m/s², a train left on the line holds the ones behind it, no crossing is open with a train on it, and crossings are open most of the time |

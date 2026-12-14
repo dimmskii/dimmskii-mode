@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Seeds vana-scenes' scenes from the original scripts (https://github.com/Almamu/sa_scm_sources: a
+"""Seeds dimmskii-scenes' scenes from the original scripts (https://github.com/Almamu/sa_scm_sources: a
 local clone): the lowrider meet (oddjobs/mini_games/lowr.sc), and the staff of the bars, strip clubs and
 casinos (misc/bar_ambience.sc, Strip_ambience.sc, casino_ambience.sc, with People/Bar_Staff.sc's round).
-Writes the old-style Lua table that tools/convert/to_maps.lua turns into [data]/vana-data-scenes:
+Writes the old-style Lua table that tools/convert/to_maps.lua turns into [data]/dimmskii-data-scenes:
 
   python3 tools/seed/seed_scenes.py /path/to/sa_scm_sources [folder for the table]
 
@@ -69,7 +69,7 @@ CROWDS = {
         (101, 372.0, -120.1, PIZZA_Z, 0, "chat"), (41, 375.7, -125.2, PIZZA_Z, 0, "chat"), (22, 376.3, -124.2, PIZZA_Z, 180, "chat"),
     ],
 }
-# Scenes with no staff of their own here (vana-shops has the counter): name, interior, middle, radius.
+# Scenes with no staff of their own here (dimmskii-shops has the counter): name, interior, middle, radius.
 OWN_PLACES = {"fdpiza": (5, 373.5, -122.0, PIZZA_Z, 40, "the Well Stacked Pizza places' customers")}
 FEMALE = {12, 13, 40, 41, 91, 93, 151, 157}
 

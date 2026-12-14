@@ -17,4 +17,4 @@
 *.db binary
 
 # Mods (docs/credits.md): kept exactly as their authors shipped them, CRLF text included.
-vana-*/mods/** -text
+dimmskii-*/mods/** -text

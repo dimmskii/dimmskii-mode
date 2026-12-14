@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seeds vana-population's popcycle group table from gta_sa.exe (US 1.0, sha256 a559aa77...cbd26):
+"""Seeds dimmskii-population's popcycle group table from gta_sa.exe (US 1.0, sha256 a559aa77...cbd26):
 groups.lua, each popcycle group's pedgrp.dat line (CPopulation::m_TranslationArray in the exe).
 
 Zones (zones.lua) and gang weapons (gangs.lua) came from main.scm once and are canonical config now,
@@ -15,7 +15,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import places  # noqa: E402
 
-GTA, OUT = places.source(__doc__), places.config("vana-population")
+GTA, OUT = places.source(__doc__), places.config("dimmskii-population")
 EXE = os.path.join(GTA, "gta_sa.exe")
 EXE_SHA256 = "a559aa772fd136379155efa71f00c47aad34bbfeae6196b0fe1047d0645cbd26"
 

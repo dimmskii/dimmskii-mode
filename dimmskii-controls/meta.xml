@@ -1,0 +1,52 @@
+<meta>
+    <info author="Dimmskii Mode" name="Dimmskii controls" description="/use and /interact, the status line, every resource's actions as commands, prompts and menus" version="0.2.0" type="script" />
+    <aclrequest>
+        <right name="function.executeCommandHandler" access="true" /> <!-- /interact's box running other commands (with the player's own rights) -->
+    </aclrequest>
+    <include resource="dimmskii-core" />
+    <script src="server.lua" type="server" />
+    <script src="actions.lua" type="server" />
+    <script src="prompts.lua" type="server" />
+    <script src="help.lua" type="server" />
+    <script src="menu_input_client.lua" type="client" />
+    <script src="menu_list_client.lua" type="client" />
+    <script src="menu_client.lua" type="client" />
+    <script src="status_client.lua" type="client" />
+    <script src="commands_client.lua" type="client" />
+    <script src="use_client.lua" type="client" />
+    <script src="prompts_client.lua" type="client" />
+    <script src="interact_client.lua" type="client" />
+    <script src="config/preferences.lua" type="client" />
+    <script src="prefs_client.lua" type="client" />
+    <file src="highlight.fx" />
+    <export function="getHelpPages" type="server" />
+    <export function="getActions" type="server" />
+    <export function="runAction" type="server" />
+    <export function="leaveLabel" type="server" />
+    <export function="leaveAvailable" type="server" />
+    <export function="leaveAction" type="server" />
+    <export function="addPrompt" type="server" />
+    <export function="status" type="server" />
+    <export function="status" type="client" />
+    <export function="help" type="client" />
+    <export function="subtitle" type="client" />
+    <export function="offer" type="client" />
+    <export function="withdraw" type="client" />
+    <export function="getPreference" type="client" />
+    <export function="createMenu" type="client" />
+    <export function="setMenuItems" type="client" />
+    <export function="openMenu" type="client" />
+    <export function="closeMenu" type="client" />
+    <export function="toggleMenu" type="client" />
+    <export function="isMenuOpen" type="client" />
+    <export function="setMenuTitle" type="client" />
+    <export function="setMenuHint" type="client" />
+    <export function="setMenuFooter" type="client" />
+    <export function="menuMessage" type="client" />
+    <export function="selectMenuItem" type="client" />
+    <export function="getMenuSelected" type="client" />
+    <export function="setMenuLocked" type="client" />
+    <export function="suspendMenu" type="client" />
+    <export function="menuKeyAction" type="client" />
+    <export function="menuCursor" type="client" />
+</meta>

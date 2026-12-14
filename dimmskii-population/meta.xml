@@ -1,0 +1,29 @@
+<meta>
+    <info author="Dimmskii Mode" name="Dimmskii population" description="Vanilla population rules: zones, popcycle, ped/car groups, gangs" version="0.1.0" type="script" />
+    <include resource="dimmskii-core" />
+    <include resource="dimmskii-lib" />
+    <script src="config/zones.lua" type="server" />
+    <script src="config/gangs.lua" type="server" />
+    <script src="config/groups.lua" type="server" />
+    <script src="config/personalities.lua" type="server" />
+    <script src="config/drops.lua" type="server" />
+    <script src="config/companions.lua" type="server" />
+    <script src="data.lua" type="server" />
+    <script src="population.lua" type="server" />
+    <script src="server.lua" type="server" />
+    <export function="getZoneAt" type="server" />
+    <export function="getProfile" type="server" />
+    <export function="pickPed" type="server" />
+    <export function="pickCar" type="server" />
+    <export function="getPersonality" type="server" />
+    <export function="getPersonalityRules" type="server" />
+    <export function="getPedRadio" type="server" />
+    <export function="pickScenePed" type="server" />
+    <export function="getDropRules" type="server" />
+    <export function="pickParkedCar" type="server" />
+    <export function="pickCompanion" type="server" />
+    <export function="getCompanionRules" type="server" />
+    <export function="getServiceUnit" type="server" />
+    <script src="help.lua" type="server" />
+    <export function="getHelpPages" type="server" />
+</meta>

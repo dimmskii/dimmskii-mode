@@ -1,4 +1,4 @@
-# Scenes (`vana-scenes`)
+# Scenes (`dimmskii-scenes`)
 
 Static NPCs and parked cars that are there whenever a player is near, as vanilla's lowrider meet is:
 its regulars standing at their spots playing their animations, some seated in the cars, the cars
@@ -6,8 +6,8 @@ bouncing on their hydraulics.
 
 ## Data
 
-Map data in `[data]/vana-data-scenes` (`scenes.map`, editable in the Map Editor: definitions
-`vana-scenes`; `config/maps.lua` has the fields):
+Map data in `[data]/dimmskii-data-scenes` (`scenes.map`, editable in the Map Editor: definitions
+`dimmskii-scenes`; `config/maps.lua` has the fields):
 
 - `scene`: its middle, `radius` (it's there while a player is this near, 2D; vanilla's meet 150 m)
   and `enabled`.
@@ -61,7 +61,7 @@ room shared by every bar with that door name, so each has the same regulars.
 Rules: `config/scenes.lua`. `scenetest` (console) checks every scene loads whole; `scenetest live`
 compares the loaded scenes' peds with their spots as a player's game has them: one well above its spot
 stands on something (or the floor there is higher). Dormant without
-`vana-data-scenes`.
+`dimmskii-data-scenes`.
 
 ## Not yet verified in game
 

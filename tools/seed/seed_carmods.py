@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Seeds vana-shops' mod garage facts from the retail data files (read, never executed):
+"""Seeds dimmskii-shops' mod garage facts from the retail data files (read, never executed):
 
   - data/maps/veh_mods/veh_mods.ide: each vehicle upgrade's model ID by name (as shopping.dat names
     them: the mod garages' stock and prices are read from shopping.dat at runtime)
   - data/carcols.dat: the car colour palette (RGB of colours 0-126), for the garages' colour menus
 
-Writes vana-shops/config/carmods_data.lua: facts only (IDs, colours).
+Writes dimmskii-shops/config/carmods_data.lua: facts only (IDs, colours).
 
 usage: seed_carmods.py <GTA San Andreas dir>
 """
@@ -16,7 +16,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import places  # noqa: E402
 
-GTA, OUT = places.source(__doc__), places.config("vana-shops")
+GTA, OUT = places.source(__doc__), places.config("dimmskii-shops")
 
 ids = {}
 for line in open(os.path.join(GTA, "data", "maps", "veh_mods", "veh_mods.ide"), errors="ignore"):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts every Rockstar file Dimmskii Mode needs into vana-retaildata/data (docs/setup.md, step 3): copied
+"""Puts every Rockstar file Dimmskii Mode needs into dimmskii-retaildata/data (docs/setup.md, step 3): copied
 from your own GTA:SA install (PC v1.0), never committed. Runs on Windows and Linux (Python 3, nothing to
 install); file names are matched without regard to case.
 
@@ -10,7 +10,7 @@ Usage:
   python3 tools/setup_gamefiles.py "/path/to/GTA San Andreas" --converters    also the converters' inputs
 On Windows:  py tools\\setup_gamefiles.py "C:\\Program Files (x86)\\Rockstar Games\\GTA San Andreas"
 
-Run it from anywhere; it writes next to itself ([vana]/...). Copying replaces files already there.
+Run it from anywhere; it writes next to itself ([dimmskii]/...). Copying replaces files already there.
 """
 import filecmp
 import os
@@ -19,15 +19,15 @@ import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VANA = os.path.dirname(HERE)
-DATA = os.path.join(VANA, "vana-retaildata", "data")
+GROUP = os.path.dirname(HERE)
+DATA = os.path.join(GROUP, "dimmskii-retaildata", "data")
 
 POPULATION = ("popcycle.dat", "pedgrp.dat", "cargrp.dat", "peds.ide", "vehicles.ide", "pedstats.dat", "ped.dat", "info.zon", "map.zon")
 TRACKS = ("tracks.dat", "tracks2.dat", "tracks3.dat", "tracks4.dat")
 NODES = tuple("NODES%d.DAT" % i for i in range(64))
 RADAR_TILES = tuple("radar%02d.txd" % i for i in range(144))  # 12 x 12 squares of 500 m, radar00 the north-west
 
-# (from, in the game folder) -> (to, in vana-retaildata/data): the files the game needs.
+# (from, in the game folder) -> (to, in dimmskii-retaildata/data): the files the game needs.
 FILES = [
     ("models/hud.txd", "hud.txd"),
     ("models/txd/LD_BEAT.txd", "LD_BEAT.txd"),
@@ -38,8 +38,12 @@ FILES = [
 # Only to run the converters again (tools/convert): the data ships converted in [data].
 CONVERTERS = [("data/Paths/" + f, "Paths/" + f) for f in NODES + TRACKS + ("carrec.img",)]
 
-# Where older versions kept them, in [vana]: (folder, files, where in vana-retaildata/data).
+# Where older versions kept them (the resources were vana-* then): (folder, files, where in
+# dimmskii-retaildata/data).
 OLD_PLACES = [
+    ("vana-retaildata/data", tuple(to for _, to in FILES) + ("face_cj.png",), ""),
+    ("vana-retaildata/data/radar", RADAR_TILES, "radar"),
+    ("vana-retaildata/data/Paths", NODES + TRACKS + ("carrec.img",), "Paths"),
     ("vana-gametextures/data", ("hud.txd", "LD_BEAT.txd"), ""), ("vana-gametextures/data/radar", RADAR_TILES, "radar"),
     ("vana-map/data", ("hud.txd",), ""), ("vana-map/data/radar", RADAR_TILES, "radar"),
     ("vana-activities/data", ("LD_BEAT.txd",), ""), ("vana-text/data", ("american.gxt",), ""),
@@ -92,7 +96,7 @@ def move_old():
     moved = 0
     for folder, names, to in OLD_PLACES:
         for name in names:
-            src = find(VANA, folder + "/" + name)
+            src = find(GROUP, folder + "/" + name)
             if not src:
                 continue
             dst = target(to + "/" + name if to else name)
@@ -102,19 +106,19 @@ def move_old():
             elif filecmp.cmp(src, dst, shallow=False):
                 os.remove(src)
             else:
-                print("Left alone: %s differs from the one already in vana-retaildata" % os.path.relpath(src, VANA))
+                print("Left alone: %s differs from the one already in dimmskii-retaildata" % os.path.relpath(src, GROUP))
     # Only folders with nothing left in them (deepest first).
     old = {folder for folder, _, _ in OLD_PLACES} | {"vana-gametextures"}
     for folder in sorted(old, key=len, reverse=True):
         try:
-            os.rmdir(os.path.join(VANA, *folder.split("/")))
+            os.rmdir(os.path.join(GROUP, *folder.split("/")))
         except OSError:
             pass
     return moved
 
 
 def missing_files():
-    """What the game needs and vana-retaildata doesn't have."""
+    """What the game needs and dimmskii-retaildata doesn't have."""
     out = [to for _, to in FILES if not os.path.isfile(os.path.join(DATA, to))]
     tiles = sum(os.path.isfile(os.path.join(DATA, "radar", t)) for t in RADAR_TILES)
     if tiles < len(RADAR_TILES):

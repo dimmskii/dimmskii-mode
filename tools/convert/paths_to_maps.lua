@@ -1,13 +1,13 @@
 -- One-time conversion of GTA:SA's path graph (data/Paths/NODES0-63.DAT) into map data: one map
--- resource per area, [data]/[paths]/vana-data-paths-NN (vana-paths/paths_data.lua says what's in
--- them), and the vana-paths EDF. Then reads them back the way the game does and checks every node,
+-- resource per area, [data]/[paths]/dimmskii-data-paths-NN (dimmskii-paths/paths_data.lua says what's in
+-- them), and the dimmskii-paths EDF. Then reads them back the way the game does and checks every node,
 -- link and navi node against the DAT files.
 -- usage (from the repo root): lua5.1 tools/convert/paths_to_maps.lua [folder with NODES*.DAT]
-dofile("vana-lib/lib/map_data.lua")
-dofile("vana-paths/paths_format.lua")
-dofile("vana-paths/paths_data.lua")
+dofile("dimmskii-lib/lib/map_data.lua")
+dofile("dimmskii-paths/paths_format.lua")
+dofile("dimmskii-paths/paths_data.lua")
 
-local from = arg[1] or "vana-retaildata/data/Paths"
+local from = arg[1] or "dimmskii-retaildata/data/Paths"
 local OUT = "[data]/[paths]"
 
 local function xml(s)
@@ -45,7 +45,7 @@ end
 local counts = { pathnode = 0, pathlink = 0 }
 for id = 0, 63 do
     local name = PathsData.resourceName(id)
-    local out = { '<map edf:definitions="vana-paths">' }
+    local out = { '<map edf:definitions="dimmskii-paths">' }
     for _, schema in ipairs(PathsData.schemas) do
         for _, rec in ipairs(byArea[id][schema.element]) do
             local attrs = {}
@@ -60,12 +60,12 @@ for id = 0, 63 do
     writeFile(OUT .. "/" .. name .. "/paths.map", table.concat(out, "\n"))
     writeFile(OUT .. "/" .. name .. "/meta.xml", ([[
 <meta>
-    <info type="map" name="%s" author="Dimmskii Mode" description="Path graph, area %d (GTA:SA's NODES%d): open it in the Map Editor (definitions: vana-paths)" version="1.0.0" edf:definitions="vana-paths" />
+    <info type="map" name="%s" author="Dimmskii Mode" description="Path graph, area %d (GTA:SA's NODES%d): open it in the Map Editor (definitions: dimmskii-paths)" version="1.0.0" edf:definitions="dimmskii-paths" />
     <map src="paths.map" dimension="0" />
 </meta>
 ]]):format(name, id, id))
 end
-print(("wrote 64 areas: %d nodes, %d links -> %s/vana-data-paths-NN"):format(counts.pathnode, counts.pathlink, OUT))
+print(("wrote 64 areas: %d nodes, %d links -> %s/dimmskii-data-paths-NN"):format(counts.pathnode, counts.pathlink, OUT))
 
 -- Back as the game reads them: attributes -> records -> each area's tables.
 local cache = {}

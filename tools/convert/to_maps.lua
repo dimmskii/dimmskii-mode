@@ -7,28 +7,28 @@
 -- folder has no file for stays as the map has it (the races came from main.scm once, like the parked
 -- cars in `keep`).
 -- usage (from the repo root): lua5.1 tools/convert/to_maps.lua --from <folder with the .lua files> [dataset ...]
-dofile("vana-lib/lib/map_data.lua")
+dofile("dimmskii-lib/lib/map_data.lua")
 
 local DATASETS = {
-    restarts = { owner = "vana-player", configs = { "restarts.lua" } },
-    cargens = { owner = "vana-parked", configs = { "cargens.lua" },
+    restarts = { owner = "dimmskii-player", configs = { "restarts.lua" } },
+    cargens = { owner = "dimmskii-parked", configs = { "cargens.lua" },
         -- A seed only knows the IPLs' car generators: main.scm's and our own stay.
         keep = function(seeded, map)
             for _, c in ipairs(map.CarGenerators) do
                 if not (c.source or ""):find("%.ipl$") then table.insert(seeded.CarGenerators, c) end
             end
         end },
-    entrances = { owner = "vana-interiors", configs = { "entrances.lua" } },
-    shops = { owner = "vana-shops", configs = { "points.lua", "vendors.lua" }, notes = true },
-    gym = { owner = "vana-gym", configs = { "equipment.lua" } },
-    encounters = { owner = "vana-encounters", configs = { "bigfoot.lua" } },
-    wildlife = { owner = "vana-wildlife", configs = { "wildlife_spawners.lua" } },
-    radio = { owner = "vana-radio", configs = {}, hand = true }, -- placed by hand: no seed to convert
-    paths = { owner = "vana-paths", configs = {}, hand = true }, -- converted by tools/convert/paths_to_maps.lua (per area)
-    trains = { owner = "vana-trains", configs = {}, hand = true }, -- converted by tools/convert/tracks_to_maps.lua
-    air = { owner = "vana-air", configs = {}, hand = true }, -- flights converted by tools/convert/flights_to_maps.lua; airports, helis ours
-    scenes = { owner = "vana-scenes", configs = { "scenes.lua" } }, -- seeded by tools/seed/seed_scenes.py
-    activities = { owner = "vana-activities", configs = { "minigames.lua", "burglary_houses.lua", "races.lua" }, notes = true },
+    entrances = { owner = "dimmskii-interiors", configs = { "entrances.lua" } },
+    shops = { owner = "dimmskii-shops", configs = { "points.lua", "vendors.lua" }, notes = true },
+    gym = { owner = "dimmskii-gym", configs = { "equipment.lua" } },
+    encounters = { owner = "dimmskii-encounters", configs = { "bigfoot.lua" } },
+    wildlife = { owner = "dimmskii-wildlife", configs = { "wildlife_spawners.lua" } },
+    radio = { owner = "dimmskii-radio", configs = {}, hand = true }, -- placed by hand: no seed to convert
+    paths = { owner = "dimmskii-paths", configs = {}, hand = true }, -- converted by tools/convert/paths_to_maps.lua (per area)
+    trains = { owner = "dimmskii-trains", configs = {}, hand = true }, -- converted by tools/convert/tracks_to_maps.lua
+    air = { owner = "dimmskii-air", configs = {}, hand = true }, -- flights converted by tools/convert/flights_to_maps.lua; airports, helis ours
+    scenes = { owner = "dimmskii-scenes", configs = { "scenes.lua" } }, -- seeded by tools/seed/seed_scenes.py
+    activities = { owner = "dimmskii-activities", configs = { "minigames.lua", "burglary_houses.lua", "races.lua" }, notes = true },
 }
 local DATA_DIR = "[data]"
 

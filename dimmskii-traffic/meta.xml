@@ -1,0 +1,21 @@
+<meta>
+    <info author="Dimmskii Mode" name="Dimmskii traffic" description="Server-planned road traffic driven by native drive-to tasks" version="0.1.0" type="script" />
+    <include resource="dimmskii-core" />
+    <include resource="dimmskii-paths" />
+    <include resource="dimmskii-lights" />
+    <include resource="dimmskii-population" />
+    <!-- The levers: /dimmskiiset traffic <name> <value> (or /traffic density), or the admin panel. -->
+    <settings>
+        <setting name="@density" value="1" desc="Multiplies vanilla's popcycle targets (1 = vanilla)" accept="0-3" />
+        <setting name="@maxPerPlayer" value="30" desc="Hard cap on traffic around one player" accept="0-200" />
+    </settings>
+    <script src="planner.lua" type="server" />
+    <script src="server.lua" type="server" />
+    <script src="test.lua" type="server" />
+    <script src="client.lua" type="client" />
+    <export function="adoptVehicle" type="server" />
+    <export function="handOverUnit" type="server" />
+    <export function="panicUnit" type="server" />
+    <script src="help.lua" type="server" />
+    <export function="getHelpPages" type="server" />
+</meta>

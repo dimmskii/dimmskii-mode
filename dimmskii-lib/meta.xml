@@ -1,0 +1,29 @@
+<meta>
+    <info author="Dimmskii Mode" name="Dimmskii lib" description="Shared services: map data, the game's data files and textures (docs/libraries.md)" version="2.0.0" type="script" />
+    <aclrequest>
+        <!-- reading the data resources' .map files and the game's files in dimmskii-retaildata (server.lua) -->
+        <right name="general.ModifyOtherObjects" access="true" />
+    </aclrequest>
+    <script src="lib/sa_reader.lua" type="shared" />
+    <script src="lib/sa_ide.lua" type="server" />
+    <script src="lib/sa_dat.lua" type="server" />
+    <script src="lib/sa_txd.lua" type="client" />
+    <script src="lib/map_data.lua" type="shared" />
+    <script src="mapdata.lua" type="shared" />
+    <script src="server.lua" type="server" />
+    <script src="client.lua" type="client" />
+
+    <export function="loadMapData" type="shared" />
+    <export function="followRecords" type="shared" />
+    <export function="spotSchema" type="shared" />
+    <export function="mapFileElements" type="server" />
+    <export function="recordFromAttributes" type="server" />
+    <export function="recordToAttributes" type="server" />
+    <export function="spotAt" type="shared" />
+    <export function="spotSet" type="shared" />
+    <export function="parseGameFile" type="server" />
+    <export function="indexIdeRows" type="server" />
+    <export function="gameFileExists" type="server" />
+    <export function="loadTxd" type="client" />
+    <export function="loadGameTxd" type="client" />
+</meta>

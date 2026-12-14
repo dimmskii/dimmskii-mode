@@ -1,10 +1,10 @@
 # Interiors and shops
 
-## Entrances (`vana-interiors`)
+## Entrances (`dimmskii-interiors`)
 
 MTA disables GTA's own entry/exit manager, so the 370 vanilla entrances are reproduced server-side.
 `tools/seed/seed_interiors.py` seeds them from the map IPLs' `enex` sections into
-`[data]/vana-data-interiors/entrances.map`.
+`[data]/dimmskii-data-interiors/entrances.map`.
 
 - **Markers:** each entry is one marker: a yellow arrow over the doorway and a trigger box (the
   IPL's full widths, at least 1.2 m).
@@ -27,15 +27,15 @@ MTA disables GTA's own entry/exit manager, so the 370 vanilla entrances are repr
 
 `interiortest` (console) checks that entrances pair up.
 
-## Shops (`vana-shops`)
+## Shops (`dimmskii-shops`)
 
 Prices and stock come from the retail `shopping.dat`, and names from the retail text file
 `american.gxt`; both are read at runtime (copy them from the disc; see `setup.md`).
 
 - **Names:** each item's nametag in `shopping.dat` is a GXT key (`VESTA` is "Black Tank", `PISTOL`
-  is "9mm"). `vana-shops/gxt.lua` reads the GXT's MAIN table, whose keys are JAMCRC32 hashes, so
+  is "9mm"). `dimmskii-shops/gxt.lua` reads the GXT's MAIN table, whose keys are JAMCRC32 hashes, so
   menus show exactly the vanilla names.
-- **Prices:** `shopping.dat`'s, overridable per item in `config/shops.lua` (`prices`). Each shop interior has a point where customers stand (`[data]/vana-data-shops/shops.map`): walking onto
+- **Prices:** `shopping.dat`'s, overridable per item in `config/shops.lua` (`prices`). Each shop interior has a point where customers stand (`[data]/dimmskii-data-shops/shops.map`): walking onto
 its orange marker opens the menu, as vanilla's counters do, and `/use` (F) there opens it again.
 - **Actions** ([controls.md](controls.md)): each point runs its kind's action (`/buyfood`, `/buyweapons`,
   `/buyclothes`, `/buyitems`, `/haircut`, `/tattoo`, `/learnstyle`, `/changeclothes`), or the one its `action` field
@@ -70,7 +70,7 @@ price overrides and `fatPerCalorie`.
   only one chain).
   - The menu opens on apparel categories (`clothesCategories` in `config/shops.lua`: torso, legs,
     shoes, hats, glasses, necklaces, watches); each category lists its items, plus "Take off".
-  - Clothes are bought once and owned for good (saved with the player by `vana-player`). Owned
+  - Clothes are bought once and owned for good (saved with the player by `dimmskii-player`). Owned
     items show OWNED instead of a price, and choosing one just puts it on.
 - **Trying on:** in clothes shops, the closet, barbers and tattoo parlours, the highlighted item is
   put on while browsing. Leaving (or dying) puts back what the player came in wearing; a purchase
@@ -80,7 +80,7 @@ price overrides and `fatPerCalorie`.
 
 ### Shopkeepers
 
-`vana-shops/keepers.lua` ports the vanilla shop scripts' staff (`BARB`, `TATTO`, `AMUNAT`, `JFUD` and
+`dimmskii-shops/keepers.lua` ports the vanilla shop scripts' staff (`BARB`, `TATTO`, `AMUNAT`, `JFUD` and
 `CLOTH` in `main.scm`). Shop points for these shops are vanilla's customer spots.
 Each shop type has one layout in interior coordinates (keeper, customer seat, camera) and each shop
 an offset from it, in `config/keepers.lua`; the keeper models are vanilla's.
@@ -100,7 +100,7 @@ an offset from it, in `config/keepers.lua`; the keeper models are vanilla's.
 - **Clothes:** CJ steps into the changing room (`CLO_In`), poses per apparel category, `CLO_Buy` on
   a purchase and steps out when done; hats and glasses use vanilla's hat camera. Each chain's
   changing room door is placed as vanilla does and hidden while CJ passes it (vanilla animates it).
-- What a keeper holds is the ped's `vana:holding` model; `keepers_client.lua` keeps it in the hand.
+- What a keeper holds is the ped's `dimmskii:holding` model; `keepers_client.lua` keeps it in the hand.
 - One customer per shop at a time; anyone else is told the shop is busy. A killed keeper comes back
   after a minute. `shoptest` checks that every keeper is in place.
 
@@ -113,7 +113,7 @@ the clothes shops' changing room: CJ steps in (`CLO_In`), poses under vanilla's 
 when done. It's the clothes shops' layout moved by `wardrobe.sc`'s offset (43.529, 0.694, 0.012),
 with Binco's door (`CJ_BINCO_DOOR`, 2877) and no clerk (`Keepers.CLOSET` has no model). One player
 at a time. The menu: every clothing item the player owns, from all chains, by the same categories,
-free to put on, plus "Take off" per category. `vana-interiors` still reports arrivals with the
+free to put on, plus "Take off" per category. `dimmskii-interiors` still reports arrivals with the
 `onPlayerUseEntrance` event (name, from interior, to interior, arrived at a hub).
 
 ### Shop points
@@ -125,7 +125,7 @@ scripts in `script.img`.
 
 To correct one in game, stand where customers should and use `/shoppoint <NAME>` (restricted:
 `command.shoppoint`). The marker moves at once, and the server log prints the line to paste into
-`[data]/vana-data-shops/shops.map`.
+`[data]/dimmskii-data-shops/shops.map`.
 
 `shoptest` (console) checks that every shop has stock, every weapon maps to a game weapon and every
 vendor has a known kind.
@@ -150,7 +150,7 @@ half duck, the rest put their hands up); our shops have no customer peds yet.
 ### Vending machines and food carts
 
 `tools/seed/seed_vendors.py` places them from the map IPLs and both IMGs into
-`[data]/vana-data-shops/shops.map` (104: soda and candy machines, hot dog, noodle and ice cream carts).
+`[data]/dimmskii-data-shops/shops.map` (104: soda and candy machines, hot dog, noodle and ice cream carts).
 Walk up to one and `/use` (F) to buy. The server checks the distance and money, then takes
 the money, adds health and fat and plays the vanilla `VENDING` animation. Prices and effects are in
 `config/vendorkinds.lua`; they're ours, since vanilla's are inside the compiled vendor scripts.
@@ -177,7 +177,7 @@ Low Co. (LS) and Wheel Arch Angels (SF), all open.
   (`getVehicleCompatibleUpgrades`) are shown greyed out, `N/A`. Spoilers go by model instead: MTA
   passes every spoiler on every car, though only 37 models have somewhere to put one (bought, it never
   showed), so each model's own spoilers come from MTA's per-model table (`config/spoilers_data.lua`;
-  an added model, vana-cars', takes its parent's).
+  an added model, dimmskii-cars', takes its parent's).
 - **Removing (ours):** a category the car has a part in starts with **Remove** (free): the part comes
   off, back to stock. The same for performance parts (Turbo, the lightweight kit, AWD...). Parts the
   car has that this garage doesn't sell are listed too, so they can come off.
@@ -186,28 +186,28 @@ Low Co. (LS) and Wheel Arch Angels (SF), all open.
   of the car (front, rear, side, roof).
 - **Submenus (ours; a tree of pages, `menus` in `config/garages.lua`):** Repair, then **Body** (every
   upgrade slot not named below), **Wheels** (Wheel Type: the design; Wheel Color),
-  **Performance** (vana-vehicles' parts, [vehicles.md](vehicles.md): Engine, Turbo, Brakes, Suspension,
+  **Performance** (dimmskii-vehicles' parts, [vehicles.md](vehicles.md): Engine, Turbo, Brakes, Suspension,
   Tyres, Armour, Tyre armour, Lightweight, Drivetrain, with vanilla's Nitro and Hydraulics among them;
   tried on like the rest), **Lights** (Lights Color: Headlights, Taillights), **Paint Job & Color**
   (Color 1, Color 2, Paint Job).
 - **Colours and paintjobs:** $150 each (vanilla). Colour 1 and 2 from the 127-colour palette
-  (`carcols.dat`, seeded) in a grid; paintjobs for the 13 models that have them (vana-vehicles'
+  (`carcols.dat`, seeded) in a grid; paintjobs for the 13 models that have them (dimmskii-vehicles'
   `paintjobs`), with Remove paint job, free (ours); Paint Job is greyed out on the rest. Color 1 or 2 is greyed out on a model that has no
   part in it (`config/paint_data.lua`, seeded by `tools/seed/seed_paint.py` from the models'
-  materials: vana-cars' ones; the vanilla ones too when it's given a GTA folder, else both are
+  materials: dimmskii-cars' ones; the vanilla ones too when it's given a GTA folder, else both are
   offered).
 - **Wheel and light colours (ours):** wheels $300, headlights and tail lights $500 each
-  (`colourPrices`), from the same palette or vana-vehicles' light colours (`lightColours`); the
+  (`colourPrices`), from the same palette or dimmskii-vehicles' light colours (`lightColours`); the
   crossed-out first cell is the standard colour, free. How they're drawn and which wheels can't take
   one (Wheel Color is greyed out then): [vehicles.md](vehicles.md). The lights come on while you
   choose theirs.
 - **Messages:** the game's: "You don't have enough money to buy this item." (`SHOPNO`), "Your
   vehicle is already this color." (`COLORNO`), "You have already bought this item!" (`CLTHNO2`).
-- **Kept:** bought parts, colours and paintjobs stay on the car, and `vana-vehicles` persists them
+- **Kept:** bought parts, colours and paintjobs stay on the car, and `dimmskii-vehicles` persists them
   with the rest of it. A car saved while in a garage is saved as it will leave: in the doorway, with
-  what was bought (element data `vana:garage`), not in the garage's dimension with a part on trial.
+  what was bought (element data `dimmskii:garage`), not in the garage's dimension with a part on trial.
 - **Data:** `config/carmods_data.lua` (part IDs from `veh_mods.ide`, the palette from `carcols.dat`)
-  is seeded by `tools/seed/seed_carmods.py`; stock and prices are read from `shopping.dat` (vana-retaildata).
+  is seeded by `tools/seed/seed_carmods.py`; stock and prices are read from `shopping.dat` (dimmskii-retaildata).
   `config/spoilers_data.lua` (each model's spoilers) is seeded by `tools/seed/seed_spoilers.py` from
   the San Andreas Online branch's `Server/mods/deathmatch/logic/CVehicleUpgrades.cpp`.
 - `garagetest` (console): the stock resolves, a Blade's menu builds as configured, light colours go on and off, a police car takes the
@@ -234,10 +234,10 @@ nothing to fix.
 (as their radar icons), each with its radar icon (vanilla's `radar_modGarage` / `radar_spray` from
 `hud.txd`, copied at setup) standing in it, turned to face you (`icons_client.lua`).
 
-## Gym (`vana-gym`)
+## Gym (`dimmskii-gym`)
 
 The equipment is seeded from `gta_int.img` by `tools/seed/seed_gym.py` into
-`[data]/vana-data-gym/gym.map`: 4 bikes, 4 treadmills, 5 benches and 4 mats in the three public
+`[data]/dimmskii-data-gym/gym.map`: 4 bikes, 4 treadmills, 5 benches and 4 mats in the three public
 gyms and Madd Dogg's home gym. Vanilla's gym scripts (`GYMBIKE`, `GYMBENC`, `GYMTREA`, `GYMDUMB` in
 `main.scm`) are script brains on those objects; the mats are the dumbbell stations.
 
@@ -248,7 +248,7 @@ gyms and Madd Dogg's home gym. Vanilla's gym scripts (`GYMBIKE`, `GYMBENC`, `GYM
   the dumbbells by the mat until the hands pick them up partway through getting on, and go back
   partway through getting off; the bike's pedals turn while someone rides. Every client draws them,
   following the user's hand bones each frame.
-- **Gains per rep** (`vana-gym/config/gym.lua`):
+- **Gains per rep** (`dimmskii-gym/config/gym.lua`):
 
   | Machine | Trains | Fat |
   | --- | --- | --- |
@@ -257,11 +257,11 @@ gyms and Madd Dogg's home gym. Vanilla's gym scripts (`GYMBIKE`, `GYMBENC`, `GYM
   | Dumbbells | muscle +2 | -1 |
 
   The server checks the pace (a rep takes at least 0.9 s) and caps gains at 60 points per stat per
-  real hour (vanilla caps a day's workout). `vana-player` saves the stats.
+  real hour (vanilla caps a day's workout). `dimmskii-player` saves the stats.
 - **Placement:** the player starts in front of the machine (`placement`: the inverse of how far
   each get-on animation carries the root), and the marker sits there.
 - **Fighting styles:** `fighting` shop points at the vanilla trainers' spots (`GYM1`-`3` in
-  `[data]/vana-data-shops/shops.map`). Ganton teaches boxing, Cobra in San Fierro kung fu, Below the
+  `[data]/dimmskii-data-shops/shops.map`). Ganton teaches boxing, Cobra in San Fierro kung fu, Below the
   Belt in Las Venturas kickboxing.
   - Learning a style needs 35% muscle (`fightingMinMuscle`).
   - Learned styles are owned for good, and any trainer lets you switch between them or back to the

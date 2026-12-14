@@ -1,7 +1,7 @@
 #!/bin/bash
 # Headless control for the server (dev or prod): srv.sh start|stop|status|cmd "<console command>"|log [n]|restartall
 set -euo pipefail
-# Lives in the repo at [vana]/tools/, i.e. <server>/mods/deathmatch/resources/[vana]/tools/.
+# Lives in the repo at [dimmskii]/tools/, i.e. <server>/mods/deathmatch/resources/[dimmskii]/tools/.
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 SRV="$(cd "$HERE/../../../../.." && pwd)"
 RUN="$SRV/.run"
@@ -57,11 +57,11 @@ case "${1:-}" in
         tail -n "${2:-40}" "$OUT"
         ;;
     restartall)
-        # Every vana resource (not the data maps), in mtaserver.conf's startup order. A joining player's
+        # Every dimmskii resource (not the data maps), in mtaserver.conf's startup order. A joining player's
         # client starts resources in the order the server last started them, so after restarting
-        # vana-lib alone its importers would start before it there and fail (docs/libraries.md).
+        # dimmskii-lib alone its importers would start before it there and fail (docs/libraries.md).
         running || { echo "not running"; exit 1; }
-        for res in $(grep -oE 'resource src="vana-[a-z-]+"' "$SRV/mods/deathmatch/mtaserver.conf" | cut -d'"' -f2 | grep -v '^vana-data-'); do
+        for res in $(grep -oE 'resource src="dimmskii-[a-z-]+"' "$SRV/mods/deathmatch/mtaserver.conf" | cut -d'"' -f2 | grep -v '^dimmskii-data-'); do
             before=$(wc -l < "$OUT")
             echo "restart $res" > "$FIFO"
             sleep 3

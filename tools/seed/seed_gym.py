@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seeds vana-gym's equipment list from retail interior data.
+"""Seeds dimmskii-gym's equipment list from retail interior data.
 
 Reads (never executes) models/gta_int.img (binary IPL placements) and data/maps/**/*.ide (model
 names), and writes equipment.lua: every gym bike, treadmill, bench press and

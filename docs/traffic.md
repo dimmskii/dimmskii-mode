@@ -13,12 +13,12 @@ SA:O offers two levels of driving AI:
   physics toward a point we choose. With the driving style `stop_for_cars_ignore_lights`, its own
   light logic is switched off.
 
-`vana-traffic` uses the second, with all decisions in server-side Lua:
+`dimmskii-traffic` uses the second, with all decisions in server-side Lua:
 
 | Concern | Where |
 | --- | --- |
-| Route (every junction choice) | Server: `planner.lua`, over the retail path graph (`vana-paths`) |
-| Traffic lights | Server: the synced MTA light state (`vana-lights`), with vanilla stop rules |
+| Route (every junction choice) | Server: `planner.lua`, over the retail path graph (`dimmskii-paths`) |
+| Traffic lights | Server: the synced MTA light state (`dimmskii-lights`), with vanilla stop rules |
 | Spawning, despawning, density, which client simulates which car | Server: `server.lua` |
 | Steering, lanes, collision avoidance, physics | The owning client: native drive-to task (`client.lua`) |
 
@@ -51,7 +51,7 @@ built, so ambient traffic and scripted actors behave alike.
 - **Bikes, bicycles and quads:** their riders stay ambient peds with GTA's ambient event profile while
   riding (not mission actors), so collisions knock them off as in vanilla.
 - **When a unit ends** (jacked, driver killed or out, wrecked, bailing out): its occupants are
-  released (automatic sync) and become vana-peds pedestrians once on foot. Those still seated stop
+  released (automatic sync) and become dimmskii-peds pedestrians once on foot. Those still seated stop
   being mission actors (so a jacked car's passenger bails out, as in vanilla) and are told to get out
   by whoever syncs them, every 2 s; after 5 tries they're taken out of the car, beside it. Before
   this, a passenger of a car you jacked sat on in it as a mission actor nothing ran.
@@ -60,7 +60,7 @@ built, so ambient traffic and scripted actors behave alike.
   - Amber: stop if it can be done comfortably (5 m/s²) at the stop point; otherwise commit and
     clear the junction.
   - A decision to stop is never reversed before green.
-- **Level crossings:** while vana-trains has one closed (a train coming or passing), a stop line
+- **Level crossings:** while dimmskii-trains has one closed (a train coming or passing), a stop line
   7 m before the first rails, with the red-light rule: a car that can't stop braking hard commits
   ([trains.md](trains.md)). `traffictest` checks a stop, a commit and an open crossing.
 - **Routes:**
@@ -76,12 +76,12 @@ built, so ambient traffic and scripted actors behave alike.
   fight, jack, honk), and occupants joining the pedestrian population on foot.
 - **Release:** jacked, wrecked or killed units are released to the world. Released elements are
   destroyed once no player is near.
-- **Kept cars:** a car a player has been in is remembered by `vana-vehicles` (see
+- **Kept cars:** a car a player has been in is remembered by `dimmskii-vehicles` (see
   [vehicles.md](vehicles.md)) and never destroyed here. A kept unit that despawns leaves its car
   where it is, driverless, with the engine off.
 - **Radio:** a spawned car tunes to one of its driver's favourite stations (`peds.ide`).
 
-## Pedestrians (`vana-peds`)
+## Pedestrians (`dimmskii-peds`)
 
 The same split. The server plans routes over the retail ped nodes and decides road crossings. The
 owning client runs a straight native go-to (a `go_to` task sequence) toward the next sidewalk node
@@ -104,7 +104,7 @@ Road crossings use the intersection flags on the links:
   crossing early in the walk phase (6 s or more left); later, only one that can mostly be finished
   in the time left.
 - **Unlit crossing:** wait until no moving vehicle is within 18 m of it.
-- **Level crossing:** while vana-trains has it closed, wait 4 m before the first rails; a ped
+- **Level crossing:** while dimmskii-trains has it closed, wait 4 m before the first rails; a ped
   already past that point walks on ([trains.md](trains.md)). `pedtest` checks both and an open one.
 - **No stopping halfway:** a ped already more than 3 m out on a crossing never stops. Arriving at
   the kerb never counts as being out.
@@ -113,7 +113,7 @@ Road crossings use the intersection flags on the links:
 
 - **Nobody simulates it** (it freezes in its pose, even in mid-air): every tick the server checks the
   ped's syncer is still its owner, and if not, pins it back (`setElementSyncer(..., true, true)`) and
-  sends its orders again. vana-services does the same for its crews.
+  sends its orders again. dimmskii-services does the same for its crews.
 - **The order didn't take** (it stands idle): a walk that arrives stays the ped's task, standing
   still at its end, and GTA refuses a new walk over it, or over one still walking, or queues the new
   one and quietly drops it; so nearly every re-target used to fail, and the ped stopped at the old
@@ -124,7 +124,7 @@ Road crossings use the intersection flags on the links:
   Otherwise, after 0.8 s it gives the order again; after 6 tries in vain (a ped that's blocked: GTA
   ends a walk short when it can't get through) it asks the server for a fresh route. A fight against
   a target the owner hasn't streamed in runs to where the target is until it can attack; one still
-  idle after its 5 re-issues is called off and the ped walks on. vana-services' clients watch
+  idle after its 5 re-issues is called off and the ped walks on. dimmskii-services' clients watch
   their crews' walk, get-in and get-out orders the same way (5 tries in 25 s), clearing an old walk
   the same way.
 - **The target can't be reached:** not moving 1.5 m in 8 s, the server sends the target again, and
@@ -135,7 +135,7 @@ Road crossings use the intersection flags on the links:
 A ped hanging in the air (not on the ground, not falling, for 1 s) is put back on the ground under it,
 and no walk is given meanwhile. GTA can keep one pinned there (waiting for collision): the second time
 it's also nudged downwards, the third time it's removed even in view. With no ground loaded under it
-and out of view, it's removed at once. With `vana-peds:orders` on (docs/debug.md), every one of these is logged.
+and out of view, it's removed at once. With `dimmskii-peds:orders` on (docs/debug.md), every one of these is logged.
 
 Spawns reject routes that start on a crossing or bounce inside tiny isolated path fragments.
 `pedtest [seed]` walks 200 virtual peds for 300 s each and checks that no crossing is started

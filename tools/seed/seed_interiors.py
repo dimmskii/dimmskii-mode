@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seeds vana-interiors' entrances and vana-shops' counter points from retail map data.
+"""Seeds dimmskii-interiors' entrances and dimmskii-shops' counter points from retail map data.
 
 Reads (never executes):
   - data/maps/**/*.ipl: the "enex" sections (entry/exit markers, 376 lines)

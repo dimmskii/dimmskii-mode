@@ -1,6 +1,6 @@
 # Radio
 
-`vana-radio` runs every station on the server's clock: each car, outside radio and speaker tuned to
+`dimmskii-radio` runs every station on the server's clock: each car, outside radio and speaker tuned to
 a station hears the same moment of it. The game's own radio is switched off for good.
 
 ## How it works
@@ -19,7 +19,7 @@ a station hears the same moment of it. The game's own radio is switched off for 
   - `stream`: an internet radio URL, played live. It can't be position-synced, and every listener
     downloads it, so at most `maxStreams` (2) play at once on a client.
   - `timer`: silent segments of a set length, for testing or as placeholders.
-- **Station IDs** are what cars store (`vana:radio`, set by `vana-vehicles`). 1 to 11 are vanilla's
+- **Station IDs** are what cars store (`dimmskii:radio`, set by `dimmskii-vehicles`). 1 to 11 are vanilla's
   stations, which are also MTA's radio channels, so saved cars keep theirs. 0 is off.
 
 ### Music zones
@@ -28,7 +28,7 @@ a station hears the same moment of it. The game's own radio is switched off for 
   vanilla's beat tracks (dance and lowrider music), each played as a routine up to its end marker
   and faded out over 3 s. The clubs play beat tracks 1-4 at random (no repeat in a row), the lowrider
   contest alternates 13 and 0 as vanilla's LOWR does.
-- **Speakers** are `speaker` elements in `[data]/vana-data-radio` (edit them in the Map Editor:
+- **Speakers** are `speaker` elements in `[data]/dimmskii-data-radio` (edit them in the Map Editor:
   position, interior, station, range, volume). Each client plays the nearest 4 in range, in its
   interior, as 3D sounds.
 - **Activities** join the routine playing at their zone (`getStationSegments`, `getBeats`), so the
@@ -44,7 +44,7 @@ a station hears the same moment of it. The game's own radio is switched off for 
 - Switching is two actions ([controls.md](controls.md)), `/radionext` and `/radioprevious`, which
   step through the stations, then off. The radio keys (`radio_next` / `radio_previous`, the mouse
   wheel by default) are bound to them. As with `/engine`, only the driver can: anyone else gets
-  "Only the driver can do that." The server sets the car's `vana:radio`, and every client in the car
+  "Only the driver can do that." The server sets the car's `dimmskii:radio`, and every client in the car
   shows the new station's name when it changes.
 - The station's name shows top centre on getting in and on each switch, as vanilla does. The font
   and colour are approximations (`hud` in the config).
@@ -75,7 +75,7 @@ range), and back on when you leave, so the two never play over each other.
 - `radiostatus` (console): every station's current and upcoming segments, and how many clients
   are listening.
 
-## Track data (`vana-radio/config/radio_data.lua`)
+## Track data (`dimmskii-radio/config/radio_data.lua`)
 
 Seeded from your game files by `tools/seed/seed_radio.py` (see [setup.md](setup.md)). It holds facts
 only (track IDs, durations, beats), no audio: each player's game plays the audio itself.
@@ -129,7 +129,7 @@ trailer. The Ogg Vorbis data follows (32 kHz stereo).
 | banter: general, evening, morning, night, rain, sun, fog | 0x8C8CB0, 0x8C8D70, 0x8C8DD0, 0x8C8E30, 0x8C8E90, 0x8C8EF0, 0x8C8F50 (pair per station) |
 | beat-track lookup | 0x8AE538 (14 × int16) |
 
-Ported in `vana-radio/sources/vanilla.lua`.
+Ported in `dimmskii-radio/sources/vanilla.lua`.
 
 - **What comes next** (`ResolveProbability` rolls):
   - 95% of the time:

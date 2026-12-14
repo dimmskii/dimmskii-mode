@@ -1,0 +1,10 @@
+<meta>
+    <info author="Dimmskii Mode" name="Dimmskii parked cars" description="Vanilla parked car generators from the map and main.scm" version="0.1.0" type="script" edf:definition="edf/dimmskii-parked.edf" />
+    <include resource="dimmskii-core" />
+    <include resource="dimmskii-lib" />
+    <include resource="dimmskii-population" />
+    <script src="config/maps.lua" type="server" />
+    <script src="server.lua" type="server" />
+    <script src="help.lua" type="server" />
+    <export function="getHelpPages" type="server" />
+</meta>

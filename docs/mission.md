@@ -29,7 +29,7 @@ the linear story.
 
 ## Shape of the code
 
-- **Pure Lua resources** live under `mods/deathmatch/resources/[vana]/`. Server and engine
+- **Pure Lua resources** live under `mods/deathmatch/resources/[dimmskii]/`. Server and engine
   changes are out of scope.
 - **The resources folder starts clean:** no stock MTA resources are assumed. Anything we depend
   on is either ours or an explicit, documented dependency.

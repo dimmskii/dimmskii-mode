@@ -4,7 +4,7 @@
 
 - **Community mods** we port or use content from (models, textures, scripts, text) are copied into
   a `mods/<mod>/` folder in the resource that uses them, and committed. The usual `.gitignore` rule
-  against game files has an exception for `vana-*/mods/**`.
+  against game files has an exception for `dimmskii-*/mods/**`.
 - **Rockstar's files** (the retail game data: IMG, IPL, IDE, DAT, GXT, SCM...) are never committed.
   They're copied from your own install at setup (see [setup.md](setup.md)), or extracted into our own
   config.
@@ -22,13 +22,13 @@
 - **Source:** a local copy of the CLEO mod (`gtaref/mta_modded`): `cleo/Bigfoot.cs`,
   `models/Bigfoot.img`, `docs/bigfoot.txt`, `docs/bigfoot map.jpg`. Original download site unknown.
 - **License:** none stated.
-- **In the project:** `vana-encounters/mods/bigfoot/`
+- **In the project:** `dimmskii-encounters/mods/bigfoot/`
   - `bigfoot.dff`, `bigfoot.txd`: the model, extracted from `Bigfoot.img`
   - `Bigfoot.cs`: the compiled CLEO script; `Bigfoot.txt`: its decompile (Sanny Builder, GTAG opcode
     database, 2013), the reference for our Lua port
   - `readme.txt`, `bigfoot_map.jpg`: the original readme and spawn-area map
-  - Ported in `vana-encounters` (see [encounters.md](encounters.md)); the spawn spots are
-    `encounter` elements in `[data]/vana-data-encounters`
+  - Ported in `dimmskii-encounters` (see [encounters.md](encounters.md)); the spawn spots are
+    `encounter` elements in `[data]/dimmskii-data-encounters`
 
 ### Gasoline (fuel gauge and speedometer)
 
@@ -40,14 +40,14 @@
   against those archives.
 - **Source:** a local copy (`gtaref/mta_modded`): `cleo/gasoline.cs`, `models/txd/gasoline.txd`.
 - **License:** none known.
-- **In the project:** `vana-vehicles/mods/gasoline/`: `gasoline.txd` (the gauge textures, for the
-  dashboard), `gasoline.cs` (the compiled script; our fuel rules in `vana-vehicles/fuel.lua` are a
+- **In the project:** `dimmskii-vehicles/mods/gasoline/`: `gasoline.txd` (the gauge textures, for the
+  dashboard), `gasoline.cs` (the compiled script; our fuel rules in `dimmskii-vehicles/fuel.lua` are a
   port of it, read through a disassembly with Sanny Builder's `SASCM.INI`) and `gasoline.txt` (its
   decompile, the source of the pumps' exact positions).
 
 ## Ours
 
-- **Gas station icons** (`vana-vehicles/icons/`: `radar_gasstn`, `radar_gasair`, `radar_gaswater`,
+- **Gas station icons** (`dimmskii-vehicles/icons/`: `radar_gasstn`, `radar_gasair`, `radar_gaswater`,
   PNG with their Paint.NET `.pdn` sources): drawn for Dimmskii Mode by Dimmskii.
 
 ### Myths Maker 2.7 ("Animal World")
@@ -59,9 +59,9 @@
   (`Myths_Maker.cs` decompiled, `Myths_Maker2.cs` doesn't: "Unknown parameter type 4Dh at offset
   17868"), and `cleo/Animals/AnimN`: each animal's ini, models, animations and sounds.
 - **License:** none stated.
-- **In the project:** `vana-wildlife/mods/myths_maker/<species>/`: the animals' models, textures,
+- **In the project:** `dimmskii-wildlife/mods/myths_maker/<species>/`: the animals' models, textures,
   animations and sounds, de-duplicated (`tools/seed/seed_wildlife.py`); their locations and settings
-  became `[data]/vana-data-wildlife`. Not its myths (the hunter) or its menus. See
+  became `[data]/dimmskii-data-wildlife`. Not its myths (the hunter) or its menus. See
   [wildlife.md](wildlife.md).
 
 ## Available, not used yet
@@ -91,11 +91,11 @@ In `gtaref/mta_modded`, with their readmes' credits:
   compilation; its readme names no single author.
 - **Source:** a local copy (`gtaref/vehicle skins/extended-vanilla-vehicles-pack-reboot_1762020974_583960`).
 - **License:** none stated.
-- **In the project:** `vana-cars/mods/evvpr/` ([cars.md](cars.md)): 363 added vehicles (cherry-picked:
+- **In the project:** `dimmskii-cars/mods/evvpr/` ([cars.md](cars.md)): 363 added vehicles (cherry-picked:
   their `.dff` and `.txd`; the pack's models that replace vanilla ones, its scripts and plugins are
   not used), and `generic/vehicle.txd`, the shared vehicle textures, credited in the pack as **Proper
   Vehicle Retex** by Miguel Araújo, Jéssica Natália, Nick Oliveira, Meck, Junior_Djjr and
-  CassadorEterno. Their data (handling, colours, car groups, names) is in `vana-cars/config/vehicles.lua`.
+  CassadorEterno. Their data (handling, colours, car groups, names) is in `dimmskii-cars/config/vehicles.lua`.
 
   | Model | Name | Author |
   | --- | --- | --- |
@@ -468,7 +468,7 @@ In `gtaref/mta_modded`, with their readmes' credits:
 - **Authors:** original model and textures by Silver3o5; edited model and new textures by FunGt
   (readme). Source: gta-modding.com (readme), a local copy (`gtaref/vehicle skins/131_flame_infernus4`).
 - **License:** none stated ("You can edit this Infernus as you want").
-- **In the project:** `vana-cars/mods/flame_infernus/`: `infernfl.dff` (the "DFF primary color"
+- **In the project:** `dimmskii-cars/mods/flame_infernus/`: `infernfl.dff` (the "DFF primary color"
   version: stripes take the primary colour), `infernfl.txd`, the readme. A model of its own; the
   vanilla Infernus is untouched.
 
@@ -476,10 +476,10 @@ In `gtaref/mta_modded`, with their readmes' credits:
 
 - **Author:** not given (readme, from gta-modding.it). Source: a local copy (`gtaref/vehicle skins/124_bad_boy_toys_monster_truck`).
 - **License:** none stated.
-- **In the project:** `vana-cars/mods/bigboys_monster/`: `monstbbt.txd` (the mod's `monsterb.txd`),
+- **In the project:** `dimmskii-cars/mods/bigboys_monster/`: `monstbbt.txd` (the mod's `monsterb.txd`),
   on a model of its own built on the vanilla Monster (557); the readmes.
 
-### Player appearance (`vana-appearance/mods/`)
+### Player appearance (`dimmskii-appearance/mods/`)
 
 Hair, beards, a face and a body made from these (hair cut out and greyed, the body greyed and scaled down).
 Sources: the user's downloads (`gtacharacter`), from gtainside.com, libertycity.ru and others. Licenses: none stated

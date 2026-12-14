@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seeds vana-activities' burglary houses and doors from retail map data.
+"""Seeds dimmskii-activities' burglary houses and doors from retail map data.
 
 Reads (never executes) the text IPLs' enex sections, the models in models/gta3.img (their "enex" 2DFX
 effects: most house doors live there, not in the IPLs) and the IPL placements of those models, and

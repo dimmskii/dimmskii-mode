@@ -20,14 +20,15 @@
 
 # Player database
 *.db
+*.db.before-migration*
 *.gxt
 *.GXT
 
 # Mod assets we use (not Rockstar's): committed, credited in docs/credits.md
-!vana-*/mods/**
+!dimmskii-*/mods/**
 
 # The retail files' folder: nothing in it but its own note
-vana-retaildata/data/*
-!vana-retaildata/data/_COPY_RETAIL_FILES_HERE.md
+dimmskii-retaildata/data/*
+!dimmskii-retaildata/data/_COPY_RETAIL_FILES_HERE.md
 
 __pycache__/

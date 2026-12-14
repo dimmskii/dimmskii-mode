@@ -1,4 +1,4 @@
-# Added vehicles (`vana-cars`)
+# Added vehicles (`dimmskii-cars`)
 
 Vehicles San Andreas never had: first where it should have (each city's own police cars, more
 ambulances and fire trucks, school and tour buses, mail and delivery vans, more taxis and beaters),
@@ -16,14 +16,14 @@ higher-resolution set, as the pack does.
   parent, name)`: IDs from 42341 up, the same on every client), and sets its handling from the
   pack's `handling.cfg` line (`setModelHandling`; the value and lights' shapes aren't settable and
   stay the parent's). Clients load its TXD and DFF onto that model only (`client.lua`).
-- **IDs change** each time vana-cars starts (SA:O doesn't reuse freed IDs), so other resources ask
-  it by name (`getModel`), and kept cars are saved by model name (`modelName` in vana-vehicles'
+- **IDs change** each time dimmskii-cars starts (SA:O doesn't reuse freed IDs), so other resources ask
+  it by name (`getModel`), and kept cars are saved by model name (`modelName` in dimmskii-vehicles'
   snapshot) and rebuilt by it.
 - **Dressing:** a vehicle of an added model made by any resource gets one of the model's own colour
   sets (the pack's `carcols.dat`), and, for an emergency vehicle, sirens (the game only gives its
   own models theirs): two lights on the roof, positions a first guess (`CarSirens`, to tune in
-  game). vana-vehicles' `tuneRandomly` (traffic, parked cars, events), `/car`, kept cars rebuilt
-  (colours kept) and vana-services' responders and roadblocks all call it.
+  game). dimmskii-vehicles' `tuneRandomly` (traffic, parked cars, events), `/car`, kept cars rebuilt
+  (colours kept) and dimmskii-services' responders and roadblocks all call it.
 - **Shared textures:** `mods/evvpr/generic/vehicle.txd` (19 textures, 14 MB) is imported into every
   vehicle model, vanilla and added.
 - **Files** (about 920 MB in all) aren't sent at join: a model's DFF and TXD are downloaded the first
@@ -31,7 +31,7 @@ higher-resolution set, as the pack does.
   variants in the background, two at a time. MTA keeps them for next time. The shared textures
   (14 MB) come at join.
 - **The ID budget:** SA:O never reuses a model ID while the server runs (so a late packet can't be
-  mistaken for a new model), and IDs go up to 65534: vana-cars can be restarted about 60 times
+  mistaken for a new model), and IDs go up to 65534: dimmskii-cars can be restarted about 60 times
   (365 models each) before the server itself must be. Allocation failures are a warning in the log.
 
 ## Where they appear
@@ -40,9 +40,9 @@ higher-resolution set, as the pack does.
   name, not its parent's ([vehicles.md](vehicles.md), Names).
 - **Their handling** is theirs through tuning too: performance parts build on it, not the parent's.
 
-- **Traffic and parked cars:** vana-population adds each to the car groups the pack puts it in
+- **Traffic and parked cars:** dimmskii-population adds each to the car groups the pack puts it in
   (`groups`, the popcycle groups of `cargrp.dat`: taxis with workers, business people, park and
-  beach folk; delivery vans with workers; beaters with the poor), whenever vana-cars (re)starts.
+  beach folk; delivery vans with workers; beaters with the poor), whenever dimmskii-cars (re)starts.
 - **Services** (`CarVariants`, from the pack's `ModelVariations_Vehicles.ini`): the vanilla service
   vehicle or one of its variants, at random:
 
@@ -61,9 +61,9 @@ higher-resolution set, as the pack does.
 - **Trains:** none for now. **On hold (commented out):** the added train models (Streakliner, Mastodon and its wagons) crash
 the client: SA:O's `CPoolsSA::AddTrain` only creates the six vanilla train models, and an added one
 reaches `CTrain::CreateMissionTrain` with no model (2026-10-23). Their entries in
-`config/vehicles.lua`, their files in `meta.xml` and vana-trains' use of them are commented out,
+`config/vehicles.lua`, their files in `meta.xml` and dimmskii-trains' use of them are commented out,
 waiting on a fix in the San Andreas Online branch.
-- **Aircraft** (vana-air): Little Willy and the Armadillo among the helicopters passing by, the
+- **Aircraft** (dimmskii-air): Little Willy and the Armadillo among the helicopters passing by, the
   Baron and AT-20 among the small planes overhead and the airliner among the big ones; the Blimp
   drifts over now and then.
 - **Retextures** (`CarSkins`): now and then in place of the vanilla model where it's picked as a
@@ -110,7 +110,7 @@ reuses a vanilla label (Taxi, Ambulance, Securicar, Ranger...).
 - **The Flame Jester:** a paintjob TXD, which the game applies to the car's remap materials from
   its paintjob slots, not the model's TXD; needs its own handling.
 - **Tuning parts and paintjobs** the pack gives some cars (bumpers, spoilers, paintjob TXDs).
-- **Aircraft in game:** the added aircraft flown by vana-air are untested.
+- **Aircraft in game:** the added aircraft flown by dimmskii-air are untested.
 
 ## Commands
 

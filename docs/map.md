@@ -1,22 +1,22 @@
-# Map (`vana-map`)
+# Map (`dimmskii-map`)
 
-One place for everything on the map. Resources publish permanent points; `vana-map` turns them into
+One place for everything on the map. Resources publish permanent points; `dimmskii-map` turns them into
 radar blips with vanilla's icons, and is where legends, category filters and GPS will live.
 
 ## Publishing points
 
 - Put the point on your resource root as element data (server-only), and remove it the same way:
-  `setElementData(resourceRoot, "vana:map:" .. id, point, false)`,
-  `removeElementData(resourceRoot, "vana:map:" .. id)`. Ids are shared by everyone: prefix them
+  `setElementData(resourceRoot, "dimmskii:map:" .. id, point, false)`,
+  `removeElementData(resourceRoot, "dimmskii:map:" .. id)`. Ids are shared by everyone: prefix them
   (`"spray:3"`).
 - A point is `{ category = "...", x, y, z, interior = 0, label = "..." }`, or `{ tag = "<enex name>", ... }`
-  for doors: `vana-map` decides the category from the tag (`MapEntranceCategories`) and ignores tags
+  for doors: `dimmskii-map` decides the category from the tag (`MapEntranceCategories`) and ignores tags
   it has no category for.
-- It doesn't matter which starts first: the points live on the provider's root, `vana-map` picks
+- It doesn't matter which starts first: the points live on the provider's root, `dimmskii-map` picks
   up every running resource's when it starts and each change after; a provider that stops takes its
   points with it (its root goes).
 - Every point is an admin warp too (`/warp gas.3`, `/warp spray`: [player.md](player.md)), by
-  category, number and zone, through vana-map's `getPoints` export.
+  category, number and zone, through dimmskii-map's `getPoints` export.
 - Personal, temporary blips (an activity's targets, a player's girlfriends' homes) stay with the
   activity; the map is for the world's permanent places.
 
@@ -27,17 +27,17 @@ vanilla's shop icons do) or map-wide.
 
 | From | Points |
 | --- | --- |
-| `vana-interiors` (street doors) | Ammu-Nation, barbers, tattoo parlours, clothes shops, Burger Shot, Cluckin' Bell, Well Stacked Pizza, restaurants, diners, bars, clubs, gyms, casinos, the driving school, 24/7s (ours: `vana-shops/icons/radar_247.png`) |
-| `vana-vehicles` | Gas stations (the pumps: the mod's 16 and ours) |
-| `vana-encounters` | Encounters while they're out (Bigfoot: `vana-encounters/icons/radar_bigfoot.png`) |
-| `vana-shops` | Mod garages, Pay 'n' Sprays |
-| `vana-activities` | Race entries, stadium events, the Chiliad Challenge, triathlons, schools (bike, boat, flight), trucking, the quarry, courier pick-ups, the lowrider contest |
+| `dimmskii-interiors` (street doors) | Ammu-Nation, barbers, tattoo parlours, clothes shops, Burger Shot, Cluckin' Bell, Well Stacked Pizza, restaurants, diners, bars, clubs, gyms, casinos, the driving school, 24/7s (ours: `dimmskii-shops/icons/radar_247.png`) |
+| `dimmskii-vehicles` | Gas stations (the pumps: the mod's 16 and ours) |
+| `dimmskii-encounters` | Encounters while they're out (Bigfoot: `dimmskii-encounters/icons/radar_bigfoot.png`) |
+| `dimmskii-shops` | Mod garages, Pay 'n' Sprays |
+| `dimmskii-activities` | Race entries, stadium events, the Chiliad Challenge, triathlons, schools (bike, boat, flight), trucking, the quarry, courier pick-ups, the lowrider contest |
 
 `maptest` (console) counts the points by category.
 
 ## Client
 
-`vana-map/client.lua` keeps the points; the map and the radar (both ours) draw them, each in its own
+`dimmskii-map/client.lua` keeps the points; the map and the radar (both ours) draw them, each in its own
 interior only. `Map.setHidden(category, true)` hides a category for this player: the hook for a legend
 / filter screen.
 
@@ -49,8 +49,8 @@ commands": disabled with `toggleControl`, they reach script command handlers ins
 player binds to them (F11, the numpad) opens and drives ours. `radar_opacity_*` aren't: ours is opaque.
 
 - **Imagery:** GTA's 144 radar tiles (`radar00`–`radar143`, 500 m squares, `radar00` the north-west
-  corner) and the blip sprites from `hud.txd`, both in vana-retaildata (copied at setup:
-  `tools/setup_gamefiles.py`), read with vana-lib's `loadGameTxd`. Without them the map
+  corner) and the blip sprites from `hud.txd`, both in dimmskii-retaildata (copied at setup:
+  `tools/setup_gamefiles.py`), read with dimmskii-lib's `loadGameTxd`. Without them the map
   still works, with no imagery or vanilla icons. Full screen, opaque.
 - **On it:** every blip in your dimension and interior (all of them, short-range or not: filters will
   come from the legend), at a smaller size than MTA's; radar areas; you (the radar's arrow, turned your
@@ -60,8 +60,8 @@ player binds to them (F11, the numpad) opens and drives ours. `radar_opacity_*` 
   drag moves the map; the wheel (or the zoom keys, held) zooms on the cursor, so you can creep across
   the map by zooming. `radar_attach` follows you.
 - **Legend:** top right: you, the destination, and each category with points (its icon and name).
-- **GPS:** right click or Space asks the server for a route (`vana-map:route`) from you to the road
-  nearest the spot, along the vehicle paths (vana-paths' `findRoute`: weighted A*, about 75 ms for the
+- **GPS:** right click or Space asks the server for a route (`dimmskii-map:route`) from you to the road
+  nearest the spot, along the vehicle paths (dimmskii-paths' `findRoute`: weighted A*, about 75 ms for the
   longest routes across the map). The route is drawn on the map, and a waypoint blip (41) of your own
   marks the end, on the radar too; it goes when you're within 30 m, or when you right-click the
   destination again. `routetest` (console) routes across the map.
@@ -81,12 +81,12 @@ with MTA's and SA:O's radar settings applied), drawn with the map's code (`draw_
   the rest stay on the rim when off the disc. Squares (icon 0/1) turn into triangles pointing up or down
   for anything more than 4 m above or below you. North on the rim, you in the middle.
 - **The GPS route** is drawn on the disc too.
-- vana-vehicles' dashboards and fuel gauge show with it (`exports["vana-map"]:isRadarShown()`); another
+- dimmskii-vehicles' dashboards and fuel gauge show with it (`exports["dimmskii-map"]:isRadarShown()`); another
   script can hide it with `setRadarHidden(true)`.
 
-vana-map's own points have no MTA blips at all (`client.lua` keeps them as data): the map and the radar
+dimmskii-map's own points have no MTA blips at all (`client.lua` keeps them as data): the map and the radar
 draw each with its category's icon, a vanilla sprite or an image of ours, so the gas stations show
-`vana-vehicles/icons/radar_gasstn.png` directly.
+`dimmskii-vehicles/icons/radar_gasstn.png` directly.
 
 ## Not yet
 

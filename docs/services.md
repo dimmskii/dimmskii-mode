@@ -1,8 +1,8 @@
 # Emergency services and parked cars
 
-## Wanted levels and police (`vana-services`)
+## Wanted levels and police (`dimmskii-services`)
 
-Values are seeded from `CWanted` (gta-reversed `Wanted.cpp`) into `vana-services/config/wanted.lua`.
+Values are seeded from `CWanted` (gta-reversed `Wanted.cpp`) into `dimmskii-services/config/wanted.lua`.
 Edit freely.
 
 - **Chaos points:** crimes add chaos points (hurting a ped 5, hurting a cop 45, stabbing a cop 100,
@@ -19,9 +19,9 @@ Edit freely.
   counts, including hits on pursuing crews (their clients report them), which is how players climb
   past two stars.
 - **Where crimes come from:**
-  - pedestrians and service crews being hurt (`vana-peds`, `vana-services`)
-  - traffic incidents (`vana-traffic`)
-  - killing cops, running peds over, and taking a car from its driver (`vana-services`)
+  - pedestrians and service crews being hurt (`dimmskii-peds`, `dimmskii-services`)
+  - traffic incidents (`dimmskii-traffic`)
+  - killing cops, running peds over, and taking a car from its driver (`dimmskii-services`)
 - **Arrest or fight (`getCopMode`):** while the player is under two stars with nothing in hand
   (melee weapons count), cops arrest: nightstick out (every cop carries one), beat the player
   down. Otherwise they shoot. Crews and walking cops switch as soon as that changes.
@@ -103,7 +103,7 @@ away and never closer than `minToAnyone` to any player, at most `maxActive` at o
 - **Mugging:** a street criminal (the place's dealers) with a knife, bat or fists goes for a
   pedestrian, who answers as anyone attacked would; cops walking nearby step in.
 - **Car theft:** a criminal breaks into a parked car and drives off in it as traffic (in a panic).
-- **Shootout:** two crews of rival gangs (`rivals` in vana-population) open fire on each other; the
+- **Shootout:** two crews of rival gangs (`rivals` in dimmskii-population) open fire on each other; the
   usual gang backup applies.
 - **Car fire:** a parked car's engine catches fire, burns out and explodes; a fire truck always comes.
 - **Street fire:** a fire in the street, kept alight (GTA fires burn out, and are local to each
@@ -114,10 +114,10 @@ away and never closer than `minToAnyone` to any player, at most `maxActive` at o
 
 `/event [kind]` starts one near you (restricted: `command.event`); `eventtest` checks the config.
 
-## Parked cars (`vana-parked`)
+## Parked cars (`dimmskii-parked`)
 
 Vanilla car generators (`CCarGenerator`), seeded by `tools/seed/seed_cargens.py` into
-`[data]/vana-data-parked/cargens.map`:
+`[data]/dimmskii-data-parked/cargens.map`:
 
 - 1,043 from the binary streaming IPLs inside `gta3.img` (`CFileCarGenerator`, 48 bytes each;
   headings converted from radians).

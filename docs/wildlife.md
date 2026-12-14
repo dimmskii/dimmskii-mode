@@ -1,15 +1,15 @@
-# Wildlife (`vana-wildlife`)
+# Wildlife (`dimmskii-wildlife`)
 
 Animals at their places in the countryside (and strays in town), from Myths Maker 2.7's animal pack
 ("Animal World", credits in [credits.md](credits.md)): its animals only, never its myths (the
-hunter). Encounters with individual creatures (Bigfoot) are [vana-encounters](encounters.md).
+hunter). Encounters with individual creatures (Bigfoot) are [dimmskii-encounters](encounters.md).
 
 ## The data
 
 `tools/seed/seed_wildlife.py` read the pack once (each animal folder, `cleo/Animals/AnimN`):
 
 - **Spawners:** every location in each folder's ini, with the folder's settings, became a
-  `wildlifespawner` in `[data]/vana-data-wildlife/wildlife.map` (1454; ours now, edit them in the Map
+  `wildlifespawner` in `[data]/dimmskii-data-wildlife/wildlife.map` (1454; ours now, edit them in the Map
   Editor): `species`, `angle`, `quantity` (how many at once), `startHour`/`endHour`, `findRadius`
   (a player this close wakes the spot), `spawnRadius`, `health`, `damage`, `attacksPeds`,
   `attacksAnimals`, `respawn` (s), `weather`. The pack's own weather values (100, 201, 403, 504)
@@ -18,7 +18,7 @@ hunter). Encounters with individual creatures (Bigfoot) are [vana-encounters](en
 - **Files:** each species' models (the base and its variants: `{ dff, txd }` pairs), its own
   animations (IFP and `animgrp.dat`, where it has them) and its sounds (random calls, a hurt sound),
   without the pack's duplicates (276 MB of copies down to 74 MB), in
-  `vana-wildlife/mods/myths_maker/<species>/`, listed in `config/species.lua` (generated).
+  `dimmskii-wildlife/mods/myths_maker/<species>/`, listed in `config/species.lua` (generated).
 
 | Species | Spawners | Own animations |
 | --- | --- | --- |
@@ -83,17 +83,17 @@ would stand on GTA's human animations.
   scaled down where the animal is simulated, as Bigfoot's.
 - **Sounds:** a call now and then from each animal streamed in within 70 m, a cry when hurt; GTA's own ped voice (human pain cries on a fall) is off on them.
 - **Who runs them:** the nearest player's client (the syncer) runs the orders, the chased player's
-  during an attack. Killing one is no crime and calls no ambulance (`vana:fairGame`).
+  during an attack. Killing one is no crime and calls no ambulance (`dimmskii:fairGame`).
 - **Files:** downloaded at connect (`<file>` in meta.xml, only the species `config/wildlife.lua`
   knows: `python3 tools/seed/wildlife_files.py` after changing it). Models and animations load the
   first time one shows.
 
 `/animal <species>` (restricted, `command.animal`): one 8 m ahead of you, for testing.
-`/vanadebug wildlife brains`: chases and their ends, and orders a client couldn't give.
+`/dimmskiidebug wildlife brains`: chases and their ends, and orders a client couldn't give.
 
 ## Settings
 
-Through `/vanaset wildlife <name> <value>` (or the admin panel's resource settings; kept in the
+Through `/dimmskiiset wildlife <name> <value>` (or the admin panel's resource settings; kept in the
 server's `settings.xml`, see [setup.md](setup.md)):
 
 | Setting | Default | |

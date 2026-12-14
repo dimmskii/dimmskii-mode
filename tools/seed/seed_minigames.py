@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seeds vana-activities' minigame spots from retail map data.
+"""Seeds dimmskii-activities' minigame spots from retail map data.
 
 Reads (never executes) the text IPLs and the binary IPLs in models/gta3.img and models/gta_int.img,
 and writes minigames.lua: every placed object vanilla attaches a minigame brain

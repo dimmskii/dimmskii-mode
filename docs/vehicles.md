@@ -1,4 +1,4 @@
-# Vehicles: registry, persistence, fuel and radio stations (`vana-vehicles`)
+# Vehicles: registry, persistence, fuel and radio stations (`dimmskii-vehicles`)
 
 ## The registry
 
@@ -15,12 +15,12 @@ cleanup that recycles traffic, parked and police cars.
   `dropRadius` (250 m), unless traffic is still driving them.
 - **Kept cars stay in the world**, wherever they were left. A traffic car whose unit despawns
   (nobody near) keeps its spot, driverless with the engine off; its driver and passengers go.
-- **Excluded:** vehicles another resource manages (`vana:managed`: mission vehicles, quarry
-  rewards, courier bikes) and owned reward cars (`vana:owner`).
+- **Excluded:** vehicles another resource manages (`dimmskii:managed`: mission vehicles, quarry
+  rewards, courier bikes) and owned reward cars (`dimmskii:owner`).
 - **Rejoining:** quitting in a kept car puts you back in your seat when you rejoin.
 
-Other resources check the element data `vana:kept` (server-only) before destroying a vehicle:
-`vana-traffic` (despawn and released cleanup), `vana-parked` (abandoned cars), `vana-services`
+Other resources check the element data `dimmskii:kept` (server-only) before destroying a vehicle:
+`dimmskii-traffic` (despawn and released cleanup), `dimmskii-parked` (abandoned cars), `dimmskii-services`
 (responders and roadblocks). If anything destroys a kept car anyway, for example a resource that
 created it stopping, it is rebuilt from a snapshot straight away.
 
@@ -36,16 +36,16 @@ Everything the server knows about the car, in `vehicles.db` (sqlite, not committ
 
 Kept cars are saved every `saveIntervalMs` (30 s, only when something changed), on exit, when a
 player quits in one, and when the resource stops. A server restart rebuilds them; restarting only
-`vana-vehicles` picks up the cars still in the world. An added vehicle (vana-cars, [cars.md](cars.md))
+`dimmskii-vehicles` picks up the cars still in the world. An added vehicle (dimmskii-cars, [cars.md](cars.md))
 is saved by its model name as well as its ID, and rebuilt by the name: its ID is only the one it got
-when vana-cars last started.
+when dimmskii-cars last started.
 
 GTA:SA has no free-form body deformation: all visible damage is these component states, which MTA
 syncs from the clients natively. So a snapshot is the complete damage.
 
 ## Actions
 
-vana-controls' actions ([controls.md](controls.md)): `/engine` and `/lights` (on, off, automatic,
+dimmskii-controls' actions ([controls.md](controls.md)): `/engine` and `/lights` (on, off, automatic,
 in turn) from the driver's seat; `/lock` from the driver's seat or beside a car you hold;
 `/hood`, `/trunk` and the four `/door...` commands: sitting in a car, only that car (the driver
 has the hood and trunk, each seat its own door); on foot, the car beside you that you look at, when
@@ -69,7 +69,7 @@ After the `gasoline.cs` CLEO mod (bytecode read with `SASCM.INI`):
   `config/vehicles.lua`), with our gas station icon standing in it, turned to face you
   (`icons/radar_gasstn.png`, `pumps_client.lua`; vanilla has no fuel icon). The icons' Paint.NET
   sources sit next to them, with `radar_gasair` and `radar_gaswater` for aircraft and boat fuel later.
-- Each pump is on the map and, nearby, the radar: vana-map's gas station category, with our icon
+- Each pump is on the map and, nearby, the radar: dimmskii-map's gas station category, with our icon
   ([map.md](map.md), "Our icons on the radar").
 - A car first driven by a player has 10-100% of a tank (the mod: anything from empty).
 - Bicycles, boats, aircraft and trains don't use fuel. Ped drivers don't burn fuel.
@@ -77,11 +77,11 @@ After the `gasoline.cs` CLEO mod (bytecode read with `SASCM.INI`):
 
 ## Dashboards
 
-Each vehicle has a dashboard skin (`vana:dashboard`), picked by the server the first time a player
+Each vehicle has a dashboard skin (`dimmskii:dashboard`), picked by the server the first time a player
 gets in: by model (`models` in `config/dashboards.lua`), else `default`; bicycles and trains have none.
 Kept cars keep theirs. A skin names a TXD and lays out its parts (images, needles, a lamp, text) in
 vanilla's 640 x 448 HUD space, anchored to the bottom right and scaled with the screen height; the
-client reads the TXD once with vana-lib's `loadTxd`. Without a skin (or if it fails to load) the plain fuel
+client reads the TXD once with dimmskii-lib's `loadTxd`. Without a skin (or if it fails to load) the plain fuel
 gauge above the radar stands in.
 
 - **`gasoline`** (the default), from the gasoline mod's `gasoline.txd`: the speedometer (0-260 km/h),
@@ -93,11 +93,11 @@ gauge above the radar stands in.
 ## Names (`names.lua`, `name_client.lua`)
 
 The game names a car after the model it builds it from, so an added model said its vanilla parent's
-name ("Admiral"). Ours: the server works out every model's name and publishes it on vana-vehicles'
-root (`vana:vehicleNames`, model -> name; `getVehicleDisplayName(vehicleOrModel)` on the server):
+name ("Admiral"). Ours: the server works out every model's name and publishes it on dimmskii-vehicles'
+root (`dimmskii:vehicleNames`, model -> name; `getVehicleDisplayName(vehicleOrModel)` on the server):
 vanilla models as the game names them (`vehicles.ide`'s game name in `american.gxt`: "Police", not
 MTA's "Police LS"), added ones by their label's game text, else their `display`. Rebuilt when
-vana-cars or vana-text restarts.
+dimmskii-cars or dimmskii-text restarts.
 
 The vehicle name text is ours too: GTA's is hidden (`vehicle_name`) and the client draws the name as
 `CHud::DrawVehicleName` does, through SA:O's native text (`drawText`: the game's menu font, HUD green,
@@ -107,21 +107,21 @@ same table. `nametest` (console) checks it.
 
 ## Radio
 
-- **Station per car** (`vana:radio`: a `vana-radio` station ID, 1 Playback FM .. 11 WCTR, 0 off),
+- **Station per car** (`dimmskii:radio`: a `dimmskii-radio` station ID, 1 Playback FM .. 11 WCTR, 0 off),
   first picked as vanilla (`CPed::SetRadioStation`): one of the driver's two favourites from
   `peds.ide`, else the model's default (engine vehicle audio settings, via gta-reversed). Police and
-  other emergency vehicles, and vehicles without a radio, get no station; an added model (vana-cars)
+  other emergency vehicles, and vehicles without a radio, get no station; an added model (dimmskii-cars)
   has its vanilla parent's radio. The station is persisted with the car. (Planned: the radio and
   sirens as server actions, [todo.md](todo.md).)
-- **Playing it, switching and the outside radio** are `vana-radio`'s: see [radio.md](radio.md).
+- **Playing it, switching and the outside radio** are `dimmskii-radio`'s: see [radio.md](radio.md).
 
 ## Performance parts (`performance.lua`)
 
 Ours, sold at the mod garages after the vanilla parts (any car the garages take). A car's tune is
-element data `vana:tune` (category -> level, synced), kept with it like its colours (snapshot
+element data `dimmskii:tune` (category -> level, synced), kept with it like its colours (snapshot
 `tune`, also for a car saved mid-visit to a garage). Its handling is always worked out from the
 model's handling (`getModelHandling`) with the levels' multipliers on top, so levels never compound
-and a rebalanced config reaches every car. For an added model that is its own handling (vana-cars
+and a rebalanced config reaches every car. For an added model that is its own handling (dimmskii-cars
 sets it), not its vanilla parent's, which `getOriginalHandling` gives: built from that, a fast added
 car got slower with every part.
 
@@ -164,7 +164,7 @@ Ours: headlights, tail lights and wheels in other colours, sold at the mod garag
 exports) take `{ head, tail, wheel }`, each `{ r, g, b }`, or nil for standard.
 
 - **Headlights** are the game's own property (`setVehicleHeadLightColor`: beam, glow, light on the
-  road); the lit glass is ours. **Tail lights** and **wheels** are element data `vana:look`.
+  road); the lit glass is ours. **Tail lights** and **wheels** are element data `dimmskii:look`.
 - **Drawing** (`look_client.lua`): shaders on the car's own textures, only on cars that have a colour.
   All lamps share one picture, so `lights.fx` tells them by colour: red glass is a tail light, white
   lit glass a headlight (reversing lights, white too, take the headlights' colour); orange
@@ -202,11 +202,11 @@ any vehicle; only the driver of one with guns of its own can't (`armed`: both fi
 
 ## Admin spawning (`/car`, `/spawncar`)
 
-Admin (`command.car`, `command.spawncar`, granted to `Admin` by vana-player; `spawn.lua`):
+Admin (`command.car`, `command.spawncar`, granted to `Admin` by dimmskii-player; `spawn.lua`):
 
 - `/car <vehicle> [player]`: a new vehicle where you (or the player) stand, you in the driver's seat,
   engine on, full tank. It replaces the last one `/car` gave that player; from someone else's car
-  you're taken out and the new one appears alongside. Not kept by the registry (`vana:managed`);
+  you're taken out and the new one appears alongside. Not kept by the registry (`dimmskii:managed`);
   it goes when its player leaves (if empty).
 - `/spawncar <vehicle> [player]`: a new vehicle, empty, in front of you or the player (5 m; boats,
   helicopters and planes further: `spawnAhead`), full tank. An ordinary vehicle: kept once someone
@@ -217,7 +217,7 @@ Admin (`command.car`, `command.spawncar`, granted to `Admin` by vana-player; `sp
 
 ## Cleaning up (`/cleanvehicles`)
 
-Admin (`command.cleanvehicles`, granted to `Admin` by vana-player):
+Admin (`command.cleanvehicles`, granted to `Admin` by dimmskii-player):
 
 - `/cleanvehicles`: every empty vehicle nobody keeps (abandoned traffic, parked cars, dropped cars).
 - `/cleanvehicles all`: every empty vehicle, kept ones too.
@@ -225,10 +225,10 @@ Admin (`command.cleanvehicles`, granted to `Admin` by vana-player):
 
 Kept cars removed this way come off every player's list and out of the registry first, so they
 aren't rebuilt. Never removed: a vehicle with anyone alive in any seat (player or ped), a trailer such
-a vehicle tows, mission and reward cars (`vana:managed`, `vana:owner`), trains. The dead in a removed
+a vehicle tows, mission and reward cars (`dimmskii:managed`, `dimmskii:owner`), trains. The dead in a removed
 car go with it (left behind, they hung in the air where it was), and with `force` so do its peds;
 players are put out. Parked cars come back from their generators as usual. `vehicletest` checks the
-occupied and kept cases. Bodies elsewhere: `/cleanpeds` (vana-core, [setup.md](setup.md)).
+occupied and kept cases. Bodies elsewhere: `/cleanpeds` (dimmskii-core, [setup.md](setup.md)).
 
 ## Ambient cars' parts (`tuning.lua`)
 
@@ -250,7 +250,7 @@ Traffic, parked cars and random-event cars get parts as they're made (`tuneRando
   and radio picks.
 - `performancetest` (console): a tuned car's handling and stock again, and an added model tuning
   from its own handling.
-- `vehicletest keep`, then restart (or stop and start) `vana-vehicles`, then `vehicletest check`:
+- `vehicletest keep`, then restart (or stop and start) `dimmskii-vehicles`, then `vehicletest check`:
   one kept car survives the restart exactly.
 
 ## Not yet verified in game

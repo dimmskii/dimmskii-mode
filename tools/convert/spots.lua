@@ -3,16 +3,16 @@
 -- (tools/lib/map_data.lua). Everything that isn't a position stays in the Lua, comments included.
 -- Writes nothing unless the rewritten configs, run against the new spots, equal the originals.
 -- usage (from the repo root): lua5.1 tools/convert/spots.lua [--write]
-dofile("vana-lib/lib/map_data.lua")
+dofile("dimmskii-lib/lib/map_data.lua")
 
 -- What moves: Lua patterns over dotted config paths. list: a list of plain positions becomes
 -- Spots(path) (the map owns the list); point: one position becomes At(path, { rest }).
 -- path: the list is a route. interior: the editor's interior for these spots (display only).
 local OWNERS = {
     {
-        owner = "vana-activities", map = "[data]/vana-data-activities/activities.map",
-        files = { "vana-activities/config/jobs.lua", "vana-activities/config/racing.lua", "vana-activities/config/dating.lua",
-                  "vana-activities/config/games.lua", "vana-activities/config/burglary.lua", "vana-activities/config/schools.lua" },
+        owner = "dimmskii-activities", map = "[data]/dimmskii-data-activities/activities.map",
+        files = { "dimmskii-activities/config/jobs.lua", "dimmskii-activities/config/racing.lua", "dimmskii-activities/config/dating.lua",
+                  "dimmskii-activities/config/games.lua", "dimmskii-activities/config/burglary.lua", "dimmskii-activities/config/schools.lua" },
         rules = {
             { "^Jobs%.courier%.cities%.%d+%.drops$", "list" },
             { "^Jobs%.courier%.cities%.%d+%.base$", "point" }, { "^Jobs%.courier%.cities%.%d+%.back$", "point" },
@@ -53,8 +53,8 @@ local OWNERS = {
         },
     },
     {
-        owner = "vana-player", map = "[data]/vana-data-player/player.map",
-        files = { "vana-player/config/player.lua" },
+        owner = "dimmskii-player", map = "[data]/dimmskii-data-player/player.map",
+        files = { "dimmskii-player/config/player.lua" },
         rules = { { "^PlayerConfig%.start%.spawn$", "point" } },
     },
 }

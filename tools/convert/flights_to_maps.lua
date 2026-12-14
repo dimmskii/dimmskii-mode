@@ -1,13 +1,13 @@
 -- One-time conversion of vanilla's flight recordings (data/Paths/carrec.img: carrec041-049, the
--- airport ticket desk's flights, main.scm PLANES) into map data: flights.map in [data]/vana-data-air
--- (vana-air/air_data.lua says what's in it). Then reads it back the way the game does and checks
+-- airport ticket desk's flights, main.scm PLANES) into map data: flights.map in [data]/dimmskii-data-air
+-- (dimmskii-air/air_data.lua says what's in it). Then reads it back the way the game does and checks
 -- every frame against the recording.
 -- usage (from the repo root): lua5.1 tools/convert/flights_to_maps.lua [folder with carrec.img]
-dofile("vana-lib/lib/sa_reader.lua")
-dofile("vana-lib/lib/map_data.lua")
-dofile("vana-air/air_data.lua")
+dofile("dimmskii-lib/lib/sa_reader.lua")
+dofile("dimmskii-lib/lib/map_data.lua")
+dofile("dimmskii-air/air_data.lua")
 
-local from = arg[1] or "vana-retaildata/data/Paths"
+local from = arg[1] or "dimmskii-retaildata/data/Paths"
 local OUT = "[data]/" .. AirData.resource
 local RECORDINGS = { 41, 42, 43, 44, 46, 48, 49 }
 -- Where each lands or takes off from: the nearest airport.
@@ -86,7 +86,7 @@ for _, n in ipairs(RECORDINGS) do
         #list, (last.t - first.t) / 1000, (gearUp or 0) / 1000, (gearDown or 0) / 1000))
 end
 
-local out = { '<map edf:definitions="vana-air">' }
+local out = { '<map edf:definitions="dimmskii-air">' }
 for k, recs in ipairs({ paths, frameRecs }) do
     local schema = AirData.flightSchemas[k]
     out[#out + 1] = ("    <!-- %s -->"):format(schema.friendly)

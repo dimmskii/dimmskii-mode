@@ -3,10 +3,10 @@
 Loosely re-creates singleplayer freeroam in GTA:SA Online with pedestrians, events, and optional bonuses.
 
 A gamemode for the [San Andreas Online branch](https://github.com/Dryxio/san-andreas-online) of MTA:SA
-(formerly MTA Neon; SA:O below), written in pure Lua. It used to be called Project Vana; its resources
-still carry that name's prefix (`vana-`).
+(formerly MTA Neon; SA:O below), written in pure Lua. It used to be called Project Vana:
+[docs/setup.md](docs/setup.md) has how to update a server from then.
 
-This repository is the `[vana]` resource group: put it at `mods/deathmatch/resources/[vana]` on an
+This repository is the `[dimmskii]` resource group: put it at `mods/deathmatch/resources/[dimmskii]` on an
 San Andreas Online branch server. Rockstar's data files are not included; `docs/setup.md` lists what to copy from
 your own copy of GTA:SA. `tools/` holds the seed scripts and a headless server control script.
 
@@ -33,45 +33,45 @@ Start here:
 | [docs/appearance.md](docs/appearance.md) | Players' faces, skin colours, haircuts and facial hair (an in-game test so far) |
 | [docs/vehicles.md](docs/vehicles.md) | Kept cars (registry and persistence), fuel, each car's radio station |
 | [docs/radio.md](docs/radio.md) | The radio: stations on one server clock, car and outside radios, vanilla's programme and track data |
-| [docs/editor.md](docs/editor.md) | Placement data in MTA map resources (`[data]/vana-data-*`) and editing it in the Map Editor |
+| [docs/editor.md](docs/editor.md) | Placement data in MTA map resources (`[data]/dimmskii-data-*`) and editing it in the Map Editor |
 | [docs/encounters.md](docs/encounters.md) | Creatures and NPCs you may run into at their spots (Bigfoot) |
 | [docs/wildlife.md](docs/wildlife.md) | Animals in the countryside (Myths Maker's animal pack): spawners, models |
-| [docs/libraries.md](docs/libraries.md) | Shared code as services and their exports: `vana-lib` (map data, game files, textures), `vana-text`, `vana-core`, `vana-controls` |
+| [docs/libraries.md](docs/libraries.md) | Shared code as services and their exports: `dimmskii-lib` (map data, game files, textures), `dimmskii-text`, `dimmskii-core`, `dimmskii-controls` |
 | [docs/scenes.md](docs/scenes.md) | Static NPCs and parked cars in set places (the lowrider meet) |
 | [docs/todo.md](docs/todo.md) | Dev notes: decided directions not built yet |
-| [docs/debug.md](docs/debug.md) | Debug switches (`/vanadebug`): per-resource checks by topic, the stuck-ped detector, players' errors in the server log |
+| [docs/debug.md](docs/debug.md) | Debug switches (`/dimmskiidebug`): per-resource checks by topic, the stuck-ped detector, players' errors in the server log |
 | [docs/credits.md](docs/credits.md) | Third-party mods we use (authors, sources, terms) and how mod content is handled |
 
 ## Resources
 
 | Resource | Purpose |
 | --- | --- |
-| `vana-lib` | Shared services: map data, the game's data files and textures, as exports (docs/libraries.md) |
-| `vana-appearance` | Players' faces, skin colours, hair and beards (test) |
-| `vana-retaildata` | The files from your own GTA:SA install, all in one place, copied at setup (docs/setup.md) |
-| `vana-text` | The game's text (`american.gxt`) for every resource |
-| `vana-controls` | `/use` and `/interact`, every resource's actions as commands, the status line (the game's help box) |
-| `vana-core` | Players' script errors in the server log; debug switches (`/vanadebug`) and the stuck-ped detector |
-| `vana-player` | Player persistence, spawning, wasted/busted restarts |
-| `vana-paths` | The path graph (GTA:SA's, converted to map data in `[data]/[paths]`); nearest-node, link and navi queries; traffic light stop rule |
-| `vana-lights` | Runs the traffic lights on the vanilla single-player cycle |
-| `vana-population` | Vanilla population rules: zone/time densities, ped and car groups, gangs, cops, weapons |
-| `vana-parked` | Parked cars from vanilla car generators (map IPLs and the script's generators) |
-| `vana-services` | Wanted levels, police pursuit, ambulances and medics |
-| `vana-interiors` | Vanilla entry/exit markers into interiors |
-| `vana-shops` | Ammu-Nation, fast food, clothes shops, 24/7 counters, gym fighting styles |
-| `vana-gym` | Gym equipment workouts: stamina, muscle, fat |
-| `vana-activities` | Per-player activities: burglary, dating, side jobs, schools, races, minigames |
-| `vana-scenes` | Static NPCs and parked cars there whenever a player is near (docs/scenes.md) |
-| `vana-map` | Map points and radar blips for every resource (categories, icons, ranges) |
-| `vana-vehicles` | Vehicle registry and exact persistence, fuel, each car's radio station |
-| `vana-help` | The manual in the chat: `/?` and `/man`, every resource's commands and topics as each player may use them |
-| `vana-radio` | Radio stations on one server clock (vanilla's programme, internet streams), car and outside radios |
-| `[data]/vana-data-*` | Map resources holding placement data (spots, markers, paths); see docs/editor.md |
-| `vana-encounters` | Creatures and NPCs you may run into at their spots: Bigfoot |
-| `vana-wildlife` | Animals in the countryside: Myths Maker's animals at its spots |
-| `vana-traffic` | Road traffic: server-planned routes and light stops, driven by native drive-to tasks |
-| `vana-peds` | Ambient pedestrians: server-planned walks and road crossings, native follow-route tasks and event reactions |
-| `vana-cars` | Added vehicles (each a model of its own, never replacing a vanilla one): service vehicles, liveries, everyday types; clean shared vehicle textures |
-| `vana-air` | Airliners on vanilla's flight recordings, the Verdant Meadows circuit, news and passing helicopters |
-| `vana-trains` | Freight trains, the Brown Streak and the San Fierro trams: a server timetable, elements only near players |
+| `dimmskii-lib` | Shared services: map data, the game's data files and textures, as exports (docs/libraries.md) |
+| `dimmskii-appearance` | Players' faces, skin colours, hair and beards (test) |
+| `dimmskii-retaildata` | The files from your own GTA:SA install, all in one place, copied at setup (docs/setup.md) |
+| `dimmskii-text` | The game's text (`american.gxt`) for every resource |
+| `dimmskii-controls` | `/use` and `/interact`, every resource's actions as commands, the status line (the game's help box) |
+| `dimmskii-core` | Players' script errors in the server log; debug switches (`/dimmskiidebug`) and the stuck-ped detector |
+| `dimmskii-player` | Player persistence, spawning, wasted/busted restarts |
+| `dimmskii-paths` | The path graph (GTA:SA's, converted to map data in `[data]/[paths]`); nearest-node, link and navi queries; traffic light stop rule |
+| `dimmskii-lights` | Runs the traffic lights on the vanilla single-player cycle |
+| `dimmskii-population` | Vanilla population rules: zone/time densities, ped and car groups, gangs, cops, weapons |
+| `dimmskii-parked` | Parked cars from vanilla car generators (map IPLs and the script's generators) |
+| `dimmskii-services` | Wanted levels, police pursuit, ambulances and medics |
+| `dimmskii-interiors` | Vanilla entry/exit markers into interiors |
+| `dimmskii-shops` | Ammu-Nation, fast food, clothes shops, 24/7 counters, gym fighting styles |
+| `dimmskii-gym` | Gym equipment workouts: stamina, muscle, fat |
+| `dimmskii-activities` | Per-player activities: burglary, dating, side jobs, schools, races, minigames |
+| `dimmskii-scenes` | Static NPCs and parked cars there whenever a player is near (docs/scenes.md) |
+| `dimmskii-map` | Map points and radar blips for every resource (categories, icons, ranges) |
+| `dimmskii-vehicles` | Vehicle registry and exact persistence, fuel, each car's radio station |
+| `dimmskii-help` | The manual in the chat: `/?` and `/man`, every resource's commands and topics as each player may use them |
+| `dimmskii-radio` | Radio stations on one server clock (vanilla's programme, internet streams), car and outside radios |
+| `[data]/dimmskii-data-*` | Map resources holding placement data (spots, markers, paths); see docs/editor.md |
+| `dimmskii-encounters` | Creatures and NPCs you may run into at their spots: Bigfoot |
+| `dimmskii-wildlife` | Animals in the countryside: Myths Maker's animals at its spots |
+| `dimmskii-traffic` | Road traffic: server-planned routes and light stops, driven by native drive-to tasks |
+| `dimmskii-peds` | Ambient pedestrians: server-planned walks and road crossings, native follow-route tasks and event reactions |
+| `dimmskii-cars` | Added vehicles (each a model of its own, never replacing a vanilla one): service vehicles, liveries, everyday types; clean shared vehicle textures |
+| `dimmskii-air` | Airliners on vanilla's flight recordings, the Verdant Meadows circuit, news and passing helicopters |
+| `dimmskii-trains` | Freight trains, the Brown Streak and the San Fierro trams: a server timetable, elements only near players |

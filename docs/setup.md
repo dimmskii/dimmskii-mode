@@ -30,7 +30,7 @@ after a rebuild copy only `mta-server64` and `x64/*.so` back over.
 ## 2. Resources
 
 1. Start with an empty `mods/deathmatch/resources/` folder. Don't install the stock resources.
-2. Put this `[vana]` folder inside it.
+2. Put this `[dimmskii]` folder inside it.
 3. Copy the game files listed below.
 
 On Windows, a clone shows no changes it didn't make: `.gitattributes` keeps text LF and the mod
@@ -44,10 +44,26 @@ git config core.fileMode false
 A clone from before `.gitattributes` (files that stay "modified" and can't be stashed or
 discarded): commit or copy away your own work, then `git rm -r --cached -q . && git reset --hard`.
 
+### Updating from Project Vana
+
+Dimmskii Mode was Project Vana until 2026-12-13, its resources `vana-*` and this folder `[vana]`. A
+server from before keeps its players, vehicles, game files, permissions and settings under those names.
+With the server stopped, in the `[vana]` folder:
+
+```sh
+git remote set-url origin https://github.com/dimmskii/dimmskii-mode.git
+git pull
+python3 tools/migrate_from_vana.py        # Windows: py tools\migrate_from_vana.py
+```
+
+It moves all of that to the new names, keeps the old configs in `backups/before-dimmskii/`, and says what
+it did. Not carried over: players' own key binds and preferences (MTA keeps those on their machines by
+resource name), and their downloads, which they fetch again.
+
 ## 3. Game files you must copy
 
 Rockstar's files are not in this repository and must never be committed. They all go in one place,
-**`[vana]/vana-retaildata/data/`** (git ignores everything in it but its own note). One command copies
+**`[dimmskii]/dimmskii-retaildata/data/`** (git ignores everything in it but its own note). One command copies
 them from your own retail GTA:SA install (PC v1.0; Python 3, Windows or Linux; names are matched
 whatever their case, and it says what it didn't find):
 
@@ -56,16 +72,15 @@ python3 tools/setup_gamefiles.py "/path/to/GTA San Andreas"
 py tools\setup_gamefiles.py "C:\Program Files (x86)\Rockstar Games\GTA San Andreas"   # Windows
 ```
 
-**Updating from an older copy:** the files used to be spread over vana-gametextures, vana-map,
-vana-activities, vana-text, vana-shops, vana-population and others. The same command with no folder
-moves them (with a folder it does that first). Then name `vana-retaildata` in `mtaserver.conf` instead of
-`vana-gametextures`. Another machine needs no GTA:SA either: copy `vana-retaildata/data/` over.
+**Already have them in an older copy?** The same command with no folder moves them here from wherever
+they used to be (with a folder it does that first); `migrate_from_vana.py` above does it too. Another
+machine needs no GTA:SA either: copy `dimmskii-retaildata/data/` over.
 
 ```sh
 py tools\setup_gamefiles.py
 ```
 
-| From your GTA:SA folder | In `vana-retaildata/data/` | Without it |
+| From your GTA:SA folder | In `dimmskii-retaildata/data/` | Without it |
 | --- | --- | --- |
 | `models/hud.txd` | the same name | no map and radar icons (plain squares), none in the garage markers |
 | the 144 radar tiles in `models/gta3.img` | `radar/radar00.txd` … `radar143.txd` | no map imagery, tile by tile |
@@ -78,74 +93,74 @@ py tools\setup_gamefiles.py
 Each missing file costs only what its row says, never the others, and the server runs anyway: its
 meta lists the files players get by pattern (`data/*.txd`), and MTA doesn't mind a pattern with
 nothing to match. The `.txd` and `.png` files are sent to players; the rest is read by the server.
-Everything goes through vana-lib (`parseGameFile`, `loadGameTxd`: [libraries.md](libraries.md)), which
+Everything goes through dimmskii-lib (`parseGameFile`, `loadGameTxd`: [libraries.md](libraries.md)), which
 needs its ACL request allowed (step 5): until then the log calls every file missing.
 
 A resource missing what it can't work without goes **dormant**: it keeps running, does nothing, says
-why once (`[vana-core] vana-traffic is dormant: needs vana-paths (no path graph)`), and comes back
+why once (`[dimmskii-core] dimmskii-traffic is dormant: needs dimmskii-paths (no path graph)`), and comes back
 after a restart with its data. Those that depend on another check it each tick, so they come back by
-themselves. `/vanastatus` (console, or admins) lists every resource that isn't plainly running and
-why. A resource marks itself with `exports["vana-core"]:setDormant(reason)` and checks another with
+themselves. `/dimmskiistatus` (console, or admins) lists every resource that isn't plainly running and
+why. A resource marks itself with `exports["dimmskii-core"]:setDormant(reason)` and checks another with
 `isActive(name)` ([libraries.md](libraries.md)).
 
 **Bodies** stay until whatever made them clears them up, and some never are. `/cleanpeds` (admins,
 or the console) removes every dead ped, `/cleanpeds <metres>` those within that range of you. Every
-30 minutes vana-core does it by itself for the dead with no player within 100 m, so nobody sees a
-body vanish: its settings `autoCleanMinutes` (0: off) and `autoCleanRange` (`/vanaset core`).
+30 minutes dimmskii-core does it by itself for the dead with no player within 100 m, so nobody sees a
+body vanish: its settings `autoCleanMinutes` (0: off) and `autoCleanRange` (`/dimmskiiset core`).
 
 The path graph (roads, footpaths, traffic lights) ships converted, as map data in
 `[data]/[paths]` ([paths-and-lights.md](paths-and-lights.md)); nothing to copy. Only to convert it
 again (`tools/convert/paths_to_maps.lua`) run the command above with `--converters`: it also copies the
 converters' inputs (`data/Paths/NODES0.DAT` … `NODES63.DAT`, `tracks*.dat`, `carrec.img`) into
-`vana-retaildata/data/Paths/`, where they read them. `pathstest` (step 6) checks the graph; it must print `PASS`.
+`dimmskii-retaildata/data/Paths/`, where they read them. `pathstest` (step 6) checks the graph; it must print `PASS`.
 
-The railway tracks ship converted the same way, as map data in `[data]/vana-data-trains`
+The railway tracks ship converted the same way, as map data in `[data]/dimmskii-data-trains`
 ([trains.md](trains.md)); nothing to copy (to convert them again: `tools/convert/tracks_to_maps.lua`,
 after `--converters`). Their crossings and platform spots come from our own
 map data (`tools/convert/track_places.lua`).
 
-Vanilla's flight recordings ship converted too, in `[data]/vana-data-air` ([air.md](air.md);
+Vanilla's flight recordings ship converted too, in `[data]/dimmskii-data-air` ([air.md](air.md);
 `tools/convert/flights_to_maps.lua`, the same way).
 
 ## 4. mtaserver.conf
 
 Inside `<config>`, replace the stock `<resource>` lines with these, and only these: the Map Editor
 runs as a server of its own with `editor.conf`, never from this list ([editor.md](editor.md)). The other
-`vana-data-*` resources (player, parked, interiors, encounters, wildlife, radio, trains, air, scenes) aren't started at
-all: vana-lib reads their files; they only have to be in `resources/`.
+`dimmskii-data-*` resources (player, parked, interiors, encounters, wildlife, radio, trains, air, scenes) aren't started at
+all: dimmskii-lib reads their files; they only have to be in `resources/`.
 
 ```xml
-<resource src="vana-lib" startup="1" protected="0" />
-<resource src="vana-retaildata" startup="1" protected="0" />
-<resource src="vana-core" startup="1" protected="0" />
-<resource src="vana-text" startup="1" protected="0" />
-<resource src="vana-controls" startup="1" protected="0" />
-<resource src="vana-data-shops" startup="1" protected="0" />
-<resource src="vana-data-gym" startup="1" protected="0" />
-<resource src="vana-data-activities" startup="1" protected="0" />
-<resource src="vana-map" startup="1" protected="0" />
-<resource src="vana-paths" startup="1" protected="0" />
-<resource src="vana-lights" startup="1" protected="0" />
-<resource src="vana-cars" startup="1" protected="0" />
-<resource src="vana-population" startup="1" protected="0" />
-<resource src="vana-vehicles" startup="1" protected="0" />
-<resource src="vana-radio" startup="1" protected="0" />
-<resource src="vana-help" startup="1" protected="0" />
-<resource src="vana-traffic" startup="1" protected="0" />
-<resource src="vana-peds" startup="1" protected="0" />
-<resource src="vana-trains" startup="1" protected="0" />
-<resource src="vana-air" startup="1" protected="0" />
-<resource src="vana-parked" startup="1" protected="0" />
-<resource src="vana-services" startup="1" protected="0" />
-<resource src="vana-interiors" startup="1" protected="0" />
-<resource src="vana-shops" startup="1" protected="0" />
-<resource src="vana-gym" startup="1" protected="0" />
-<resource src="vana-activities" startup="1" protected="0" />
-<resource src="vana-wildlife" startup="1" protected="0" />
-<resource src="vana-encounters" startup="1" protected="0" />
-<resource src="vana-scenes" startup="1" protected="0" />
-<resource src="vana-appearance" startup="1" protected="0" />
-<resource src="vana-player" startup="1" protected="0" />
+<resource src="dimmskii-lib" startup="1" protected="0" />
+<resource src="dimmskii-retaildata" startup="1" protected="0" />
+<resource src="dimmskii-core" startup="1" protected="0" />
+<resource src="dimmskii-text" startup="1" protected="0" />
+<resource src="dimmskii-controls" startup="1" protected="0" />
+<resource src="dimmskii-data-shops" startup="1" protected="0" />
+<resource src="dimmskii-data-gym" startup="1" protected="0" />
+<resource src="dimmskii-data-activities" startup="1" protected="0" />
+<resource src="dimmskii-map" startup="1" protected="0" />
+<resource src="dimmskii-paths" startup="1" protected="0" />
+<resource src="dimmskii-lights" startup="1" protected="0" />
+<resource src="dimmskii-cars" startup="1" protected="0" />
+<resource src="dimmskii-population" startup="1" protected="0" />
+<resource src="dimmskii-vehicles" startup="1" protected="0" />
+<resource src="dimmskii-radio" startup="1" protected="0" />
+<resource src="dimmskii-help" startup="1" protected="0" />
+<resource src="dimmskii-traffic" startup="1" protected="0" />
+<resource src="dimmskii-peds" startup="1" protected="0" />
+<resource src="dimmskii-trains" startup="1" protected="0" />
+<resource src="dimmskii-air" startup="1" protected="0" />
+<resource src="dimmskii-parked" startup="1" protected="0" />
+<resource src="dimmskii-services" startup="1" protected="0" />
+<resource src="dimmskii-interiors" startup="1" protected="0" />
+<resource src="dimmskii-shops" startup="1" protected="0" />
+<resource src="dimmskii-gym" startup="1" protected="0" />
+<resource src="dimmskii-activities" startup="1" protected="0" />
+<resource src="dimmskii-wildlife" startup="1" protected="0" />
+<resource src="dimmskii-encounters" startup="1" protected="0" />
+<resource src="dimmskii-scenes" startup="1" protected="0" />
+<resource src="dimmskii-appearance" startup="1" protected="0" />
+<resource src="dimmskii-player" startup="1" protected="0" />
 ```
 
 For a private development server, keep it out of the public server lists:
@@ -157,8 +172,8 @@ For a private development server, keep it out of the public server lists:
 
 ## 5. acl.xml
 
-Our admin commands are restricted. `vana-player` grants their rights to the `Admin` ACL itself
-on every start (`adminRights` in `vana-player/config/player.lua`; the `Console` group inherits
+Our admin commands are restricted. `dimmskii-player` grants their rights to the `Admin` ACL itself
+on every start (`adminRights` in `dimmskii-player/config/player.lua`; the `Console` group inherits
 `Admin`). For reference, they are:
 
 ```xml
@@ -175,9 +190,9 @@ on every start (`adminRights` in `vana-player/config/player.lua`; the `Console` 
 <right name="command.warphere" access="true"></right>
 <right name="command.warps" access="true"></right>
 <right name="command.cleanvehicles" access="true"></right>
-<right name="command.vanadebug" access="true"></right>
-<right name="command.vanaset" access="true"></right>
-<right name="command.vanastatus" access="true"></right>
+<right name="command.dimmskiidebug" access="true"></right>
+<right name="command.dimmskiiset" access="true"></right>
+<right name="command.dimmskiistatus" access="true"></right>
 <right name="command.cleanpeds" access="true"></right>
 <right name="command.animal" access="true"></right>
 <right name="command.pos" access="true"></right>
@@ -191,20 +206,20 @@ on every start (`adminRights` in `vana-player/config/player.lua`; the `Console` 
 After editing `acl.xml` on a running server, run `reloadacl` in the console.
 
 Three of our resources ask for ACL rights through `<aclrequest>`; approve them once from the console
-(the server saves it). `vana-lib` reads the data resources' `.map` files and the game files for
-everyone (`general.ModifyOtherObjects`: reading another resource's files), `vana-controls` runs other
+(the server saves it). `dimmskii-lib` reads the data resources' `.map` files and the game files for
+everyone (`general.ModifyOtherObjects`: reading another resource's files), `dimmskii-controls` runs other
 commands typed in `/interact`'s box (`executeCommandHandler`, which still checks the player's own
-rights), and `vana-player` creates an account per player (named after their serial) and gives the
+rights), and `dimmskii-player` creates an account per player (named after their serial) and gives the
 admins their rights:
 
 ```text
-aclrequest allow vana-lib all
-aclrequest allow vana-controls all
-aclrequest allow vana-player all
+aclrequest allow dimmskii-lib all
+aclrequest allow dimmskii-controls all
+aclrequest allow dimmskii-player all
 ```
 
 Then restart the server. Until then they run without those rights (no data read, no typed
-commands from the box, no admin accounts), and vana-core's start lines say which request is waiting
+commands from the box, no admin accounts), and dimmskii-core's start lines say which request is waiting
 and the command to allow it. Nothing else asks for anything: shared code is other resources'
 exports ([libraries.md](libraries.md)). Requests from an older version (`loadstring`) can stay or go.
 
@@ -213,27 +228,27 @@ exports ([libraries.md](libraries.md)). Requests from an older version (`loadstr
 A resource's levers (densities, caps, aggression) are MTA's own resource settings: the `<settings>` in
 its `meta.xml` hold the defaults, each public (`@name`), and a changed value is kept in the server's
 `settings.xml` (`mods/deathmatch/settings.xml`), so it survives restarts and updates. Change them in
-game or at the console with `/vanaset` (vana-core, restricted: `command.vanaset`), or in the admin
+game or at the console with `/dimmskiiset` (dimmskii-core, restricted: `command.dimmskiiset`), or in the admin
 panel's resource settings:
 
 ```text
-/vanaset                         the resources with settings
-/vanaset wildlife                its settings and values ("vana-" can be left out)
-/vanaset peds density 0.6        change one, at once
+/dimmskiiset                         the resources with settings
+/dimmskiiset wildlife                its settings and values ("dimmskii-" can be left out)
+/dimmskiiset peds density 0.6        change one, at once
 ```
 
-So far: vana-wildlife ([wildlife.md](wildlife.md)), vana-peds and vana-traffic (`density`, which
+So far: dimmskii-wildlife ([wildlife.md](wildlife.md)), dimmskii-peds and dimmskii-traffic (`density`, which
 `/peds density` and `/traffic density` also set, and `maxPerPlayer`). A script binds its own with
-`exports["vana-core"]:bindSettings({ name = "number", ... })` (server) and keeps them current from
-the `onVanaSettingChange` event on its resource root ([libraries.md](libraries.md)); it changes one
+`exports["dimmskii-core"]:bindSettings({ name = "number", ... })` (server) and keeps them current from
+the `onDimmskiiSettingChange` event on its resource root ([libraries.md](libraries.md)); it changes one
 itself with MTA's `set("@name", value)`.
 
-Admins are listed by serial in `vana-player/config/player.lua` (`groups.Admin`), not in
+Admins are listed by serial in `dimmskii-player/config/player.lua` (`groups.Admin`), not in
 `acl.xml`. Find a player's serial in the server log's CONNECT line.
 
 ## 6. Running and testing headless
 
-From this repo's root (the `[vana]` folder). `tools/srv.sh` finds the server from its own location:
+From this repo's root (the `[dimmskii]` folder). `tools/srv.sh` finds the server from its own location:
 
 ```sh
 tools/srv.sh start
@@ -265,7 +280,7 @@ Console self-test commands only run from the server console.
 `sudo apt install lua5.1 lua-check`). It knows MTA's client and server functions
 (`tools/luacheck/mta-*.txt`: the pinned SA:O API stubs plus the functions SA:O's luadefs register)
 and each resource's own globals, so it reports typos, stray globals and dead code.
-It also fails when a copy of the Map Editor line script (copied from `vana-lib` by
+It also fails when a copy of the Map Editor line script (copied from `dimmskii-lib` by
 `tools/sync-libs.sh`) differs from its source, and on any `loadstring` (shared code is exports).
 
 ## Re-seeding config (optional)
@@ -276,7 +291,7 @@ ones can be regenerated from your game files, which overwrites hand edits. The d
 isn't needed for setup: it's reading material for porting more of vanilla.
 
 Placement data (car generators, entrances, shop points, vendors, gym equipment, minigame spots,
-burglary doors) lives in the `[data]/vana-data-*` map resources and is edited in the Map Editor. Its
+burglary doors) lives in the `[data]/dimmskii-data-*` map resources and is edited in the Map Editor. Its
 seed scripts (`seed_cargens`, `seed_interiors`, `seed_vendors`, `seed_gym`, `seed_minigames`,
 `seed_burglary`, `seed_scenes`, `seed_wildlife`) write Lua tables in a temporary folder and print the
 `tools/convert/to_maps.lua` command that puts them in the maps: see [editor.md](editor.md).
@@ -284,34 +299,34 @@ seed scripts (`seed_cargens`, `seed_interiors`, `seed_vendors`, `seed_gym`, `see
 The others write straight into the config they're for. All of them know where that is
 (`tools/seed/places.py`) and only need the game's folder:
 
-The popcycle group table (`vana-population/config/groups.lua`) comes from the US 1.0 `gta_sa.exe`:
+The popcycle group table (`dimmskii-population/config/groups.lua`) comes from the US 1.0 `gta_sa.exe`:
 
 ```sh
 python3 tools/seed/seed_population.py "/path/to/GTA San Andreas"
 ```
 
-The radio's track data (`vana-radio/config/radio_data.lua`: track IDs, durations, beats; see
+The radio's track data (`dimmskii-radio/config/radio_data.lua`: track IDs, durations, beats; see
 [radio.md](radio.md)) comes from the US 1.0 `gta_sa.exe` and `audio/`:
 
 ```sh
 python3 tools/seed/seed_radio.py "/path/to/GTA San Andreas"
 ```
 
-The mod garages' part IDs and colour palette (`vana-shops/config/carmods_data.lua`; see
+The mod garages' part IDs and colour palette (`dimmskii-shops/config/carmods_data.lua`; see
 [shops.md](shops.md)) come from `veh_mods.ide` and `carcols.dat`:
 
 ```sh
 python3 tools/seed/seed_carmods.py "/path/to/GTA San Andreas"
 ```
 
-Each model's spoilers (`vana-shops/config/spoilers_data.lua`) come from the San Andreas Online branch's source:
+Each model's spoilers (`dimmskii-shops/config/spoilers_data.lua`) come from the San Andreas Online branch's source:
 
 ```sh
 python3 tools/seed/seed_spoilers.py "/path/to/san-andreas-online/Server/mods/deathmatch/logic/CVehicleUpgrades.cpp"
 ```
 
-Which paint colours each model shows (`vana-shops/config/paint_data.lua`) comes from the models; without
-the GTA folder, only vana-cars' are read:
+Which paint colours each model shows (`dimmskii-shops/config/paint_data.lua`) comes from the models; without
+the GTA folder, only dimmskii-cars' are read:
 
 ```sh
 python3 tools/seed/seed_paint.py "/path/to/GTA San Andreas"

@@ -1,0 +1,79 @@
+<meta>
+    <info author="Dimmskii Mode" name="Dimmskii appearance" description="Players' faces, skin colours, haircuts and facial hair (an in-game test so far)" version="0.1.0" type="script" />
+    <include resource="dimmskii-controls" />
+    <include resource="dimmskii-lib" />
+    <script src="config/appearance.lua" type="shared" />
+    <script src="server.lua" type="server" />
+    <script src="client.lua" type="client" />
+    <script src="help.lua" type="server" />
+    <export function="getHelpPages" type="server" />
+    <file src="head.fx" />
+    <file src="body.fx" />
+    <file src="beard.fx" />
+    <file src="mods/cuts/b_full.dff" />
+    <file src="mods/cuts/b_long.dff" />
+    <file src="mods/cuts/c_afro.dff" />
+    <file src="mods/cuts/c_caine.dff" />
+    <file src="mods/cuts/c_cornrows.dff" />
+    <file src="mods/cuts/c_dreads.dff" />
+    <file src="mods/cuts/c_elvishair.dff" />
+    <file src="mods/cuts/c_emo.dff" />
+    <file src="mods/cuts/c_flattop.dff" />
+    <file src="mods/cuts/c_groovecut.dff" />
+    <file src="mods/cuts/c_head.dff" />
+    <file src="mods/cuts/c_highafro.dff" />
+    <file src="mods/cuts/c_irokese.dff" />
+    <file src="mods/cuts/c_jhericurl.dff" />
+    <file src="mods/cuts/c_juice.dff" />
+    <file src="mods/cuts/c_locdog.dff" />
+    <file src="mods/cuts/c_longcornrows.dff" />
+    <file src="mods/cuts/c_longhair.dff" />
+    <file src="mods/cuts/c_mohawk.dff" />
+    <file src="mods/cuts/c_newwedge.dff" />
+    <file src="mods/cuts/c_rugged.dff" />
+    <file src="mods/cuts/c_slope.dff" />
+    <file src="mods/cuts/c_tramline.dff" />
+    <file src="mods/cuts/c_wedge.dff" />
+    <file src="mods/cuts/va_head.txd" />
+    <file src="mods/hair/afro.png" />
+    <file src="mods/hair/braids.png" />
+    <file src="mods/hair/caine.png" />
+    <file src="mods/hair/combed.png" />
+    <file src="mods/hair/cornrows.png" />
+    <file src="mods/hair/dreads.png" />
+    <file src="mods/hair/elvishair.png" />
+    <file src="mods/hair/emo.png" />
+    <file src="mods/hair/flattop.png" />
+    <file src="mods/hair/groovecut.png" />
+    <file src="mods/hair/highafro.png" />
+    <file src="mods/hair/highfade.png" />
+    <file src="mods/hair/irokese.png" />
+    <file src="mods/hair/jhericurl.png" />
+    <file src="mods/hair/locdog.png" />
+    <file src="mods/hair/locdog_own.png" />
+    <file src="mods/hair/longcornrows.png" />
+    <file src="mods/hair/longhair.png" />
+    <file src="mods/hair/mohawk.png" />
+    <file src="mods/hair/newwedge.png" />
+    <file src="mods/hair/player_face.png" />
+    <file src="mods/hair/rugged.png" />
+    <file src="mods/hair/slickback.png" />
+    <file src="mods/hair/slope.png" />
+    <file src="mods/hair/striped.png" />
+    <file src="mods/hair/tramline.png" />
+    <file src="mods/hair/wedge.png" />
+    <file src="mods/facial/beard.png" />
+    <file src="mods/facial/chin.png" />
+    <file src="mods/facial/chops.png" />
+    <file src="mods/facial/full.png" />
+    <file src="mods/facial/goatee.png" />
+    <file src="mods/facial/long.png" />
+    <file src="mods/facial/smallgoatee.png" />
+    <file src="mods/facial/soft.png" />
+    <file src="mods/facial/strap.png" />
+    <file src="mods/facial/tash.png" />
+    <file src="mods/body/player_torso.txd" />
+    <file src="mods/faces_cjhd.png" />
+    <file src="mods/faces_emo.png" />
+    <file src="mods/faces_white.png" />
+</meta>

@@ -1,4 +1,0 @@
-<meta>
-    <info type="map" name="vana-data-encounters" author="Dimmskii Mode" description="Placement data for vana-encounters: open it in the Map Editor (definitions: vana-encounters)" version="1.0.0" edf:definitions="vana-encounters" />
-    <map src="encounters.map" dimension="0" />
-</meta>

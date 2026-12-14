@@ -1,0 +1,26 @@
+<meta>
+    <info author="Dimmskii Mode" name="Dimmskii player" description="Server-side player persistence, spawning, wasted and busted" version="0.1.0" type="script" edf:definition="edf/dimmskii-player.edf" />
+    <include resource="dimmskii-lib" />
+    <!-- Accounts named after each player's serial, for per-player ACL rights (docs/player.md). -->
+    <aclrequest>
+        <right name="function.addAccount" access="true" />
+        <right name="function.aclGroupAddObject" access="true" />
+        <right name="function.aclSave" access="true" />
+        <right name="function.aclSetRight" access="true" />
+    </aclrequest>
+    <script src="config/maps.lua" type="server" />
+    <script src="config/player.lua" type="server" />
+    <script src="server.lua" type="server" />
+    <script src="warp.lua" type="server" />
+    <script src="client.lua" type="client" />
+    <export function="savePlayer" type="server" />
+    <export function="settle" type="server" />
+    <export function="bustPlayer" type="server" />
+    <export function="isOwned" type="server" />
+    <export function="grantOwned" type="server" />
+    <export function="getOwned" type="server" />
+    <export function="getProgress" type="server" />
+    <export function="setProgress" type="server" />
+    <script src="help.lua" type="server" />
+    <export function="getHelpPages" type="server" />
+</meta>

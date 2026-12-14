@@ -1,0 +1,4 @@
+<meta>
+    <info type="map" name="dimmskii-data-scenes" author="Dimmskii Mode" description="Placement data for dimmskii-scenes: open it in the Map Editor (definitions: dimmskii-scenes)" version="1.0.0" edf:definitions="dimmskii-scenes" />
+    <map src="scenes.map" dimension="0" />
+</meta>

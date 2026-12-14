@@ -13,7 +13,7 @@ Rules that keep the gamemode feeling like one product instead of a pile of scrip
     `command.<name>` in the ACL automatically.
   - Feature rights that aren't commands use custom rights named
     `resource.<resource>.<right>`, checked with
-    `hasObjectPermissionTo(player, "resource.vana-admin.vehicles", false)`.
+    `hasObjectPermissionTo(player, "resource.dimmskii-admin.vehicles", false)`.
   - Resources that need privileged MTA functions declare them with `<aclrequest>` in
     `meta.xml`, not by editing `acl.xml` by hand.
 - **Groups:** the stock ACL groups (`Everyone`, `Moderator`, `SuperModerator`, `Admin`,
@@ -28,21 +28,21 @@ Rules that keep the gamemode feeling like one product instead of a pile of scrip
 - **Everything a player does is a command.** Keys are binds to commands (`bindKey(key, state,
   command)`), never `onClientKey` hooks on a game control, so every one shows in MTA's binds menu and
   can be rebound. What a player does *to* something (a car, a player, a shopkeeper) is an action
-  (vana-controls' actions, see [controls.md](controls.md)): typed, bound, or picked in `/interact`, with
+  (dimmskii-controls' actions, see [controls.md](controls.md)): typed, bound, or picked in `/interact`, with
   the target named, clicked or looked at, through one gate (dimension, interior, reach, sight).
   Only things that make no sense as a command (a held minigame key) stay key handlers.
 - **Consistent naming:** lowercase full names (`/vehicle`, `/weapon`). Short aliases are
   optional and must be registered through the same handler.
 - **One help registry.** Each resource describes its commands and topics in its `help.lua`
   (`HelpPages`: name, aliases, usage, required right, summary, page text, see also) and exports
-  `getHelpPages`. `vana-help` collects them from every running resource and prints the manual to the
+  `getHelpPages`. `dimmskii-help` collects them from every running resource and prints the manual to the
   chat (and the console): `/?` or `/man <name>` in game (MTA's client keeps `/help` for its own console list, so it never reaches
   scripts), `?`, `man` or `helptest` at the server console. A player only sees the pages they may
   use (the page's `right` in the ACL); self-tests show at the console only. A new command gets its
   page in the same change.
 - **Feedback:** one shared helper for success and error messages, so wording and colours match
-  everywhere: vana-controls' status text (top middle, in the game's own font, copied to the console), from the
-  server `exports["vana-controls"]:status(player, text)` (or `Actions.status`).
+  everywhere: dimmskii-controls' status text (top middle, in the game's own font, copied to the console), from the
+  server `exports["dimmskii-controls"]:status(player, text)` (or `Actions.status`).
 
 ## Freeroam tools are admin tools
 
@@ -67,17 +67,17 @@ Each layer has one home; don't scatter windows.
 
 - **Leave MTA and player-expected keys alone:** F8 (console), F12 (screenshot), T and Y (chat), Tab
   (scoreboard). F9 is ours: `/preferences` (MTA itself binds nothing there; its F9 help comes from the
-  `helpmanager` resource, which we don't run). F11 stays the map, but it's ours (vana-map, [map.md](map.md)): MTA's map
+  `helpmanager` resource, which we don't run). F11 stays the map, but it's ours (dimmskii-map, [map.md](map.md)): MTA's map
   commands are taken over, so the player's binds for them still work.
 - **One visual style.** Shared colours, fonts and window chrome come from one place. Prefer
   diegetic, vanilla-style presentation (HUD-style text, the phone, in-world markers) over
   generic windows for gameplay. Messages and help use the status text, top middle with no box, in the game's own font (SA:O's native text); subtitles the game's own subtitle line.
-- **Menus take every input:** arrows, the pad and the mouse (vana-controls' menus); picking
+- **Menus take every input:** arrows, the pad and the mouse (dimmskii-controls' menus); picking
   something in the world with `/interact` is the one thing that needs the mouse.
 - **Screen edges stay clear** for a possible column of desktop icons (help and the like) later.
 - **Walk-in where vanilla is.** Shop counters (food, Ammu-Nation, 24/7, clothes, barbers, tattoos,
   gym trainers) open as you walk onto them, running the shop's action, and `/use` reopens them there.
-  Machines, tables and activity markers show "Press F to ..." and wait for `/use` (vana-controls'
+  Machines, tables and activity markers show "Press F to ..." and wait for `/use` (dimmskii-controls'
   prompts), as vanilla's do; while one is offered, GTA's enter/exit is off, so the press never also
   sends you to the nearest car. Driving activities (mod garages, the lowrider contest, courier,
   stunts, Chiliad) stay drive-in, entrances (doors) walk-through, as vanilla's.

@@ -1,14 +1,14 @@
-# Encounters (`vana-encounters`)
+# Encounters (`dimmskii-encounters`)
 
 Creatures and NPCs that appear at their places each day, one of each: Bigfoot so far, from a
-community mod (credits in [credits.md](credits.md)); its assets are in `vana-encounters/mods/`. The
+community mod (credits in [credits.md](credits.md)); its assets are in `dimmskii-encounters/mods/`. The
 shape is meant for more of them later (slashers, aliens...). (The animals, simple spawners at their
-places, are [vana-wildlife](wildlife.md).)
+places, are [dimmskii-wildlife](wildlife.md).)
 
 ## Encounters
 
-One `encounter` element per encounter (Map Editor, `vana-encounters` definitions, in
-`[data]/vana-data-encounters`). Each is a single instance: place several elements for several of a
+One `encounter` element per encounter (Map Editor, `dimmskii-encounters` definitions, in
+`[data]/dimmskii-data-encounters`). Each is a single instance: place several elements for several of a
 kind.
 
 | Attribute | Meaning |
@@ -18,7 +18,7 @@ kind.
 | `kind` | What it is: a key in `config/encounters.lua` (`EncounterKinds`: `bigfoot`), as shop points name their kind. The kind gives the defaults below and its script |
 | `name` | Shown on the map and in messages ("Bigfoot"; none: the kind's) |
 | `startHour`, `endHour` | It appears at `startHour` every game day and is cleaned up at `endHour` (across midnight allowed; equal: a whole day from that hour) |
-| `blip` | The vana-map category of its icon while it's out (`bigfoot`: `icons/radar_bigfoot.png`); `none`: no icon |
+| `blip` | The dimmskii-map category of its icon while it's out (`bigfoot`: `icons/radar_bigfoot.png`); `none`: no icon |
 | `health` | In GTA's units (Bigfoot 1000); our clients scale damage to MTA's 100-health peds |
 | `reward` | Cash for killing it, shared by the damage each player did |
 | `model`, `walkingStyle`, `fightingStyle`, `weapon` | The ped (a kind with its own DFF and TXD shows that on its model) |
@@ -46,10 +46,10 @@ Every attribute but `id`, `kind` and the hours falls back to the kind's value.
   ("Bigfoot is down. Your share: $3200 (64% of the damage)"). Players who left get nothing.
 - **On the map:** while it's out (and alive), its `blip` category's icon follows it, on the map and on
   the radar.
-- Killing one is no crime and calls no ambulance (`vana:fairGame`).
+- Killing one is no crime and calls no ambulance (`dimmskii:fairGame`).
 
 `encountertest` (console) checks every encounter's kind, id and model files and lists their hours
-and state (out, waiting, killed today). `/vanadebug encounters encounters` logs each one appearing,
+and state (out, waiting, killed today). `/dimmskiidebug encounters encounters` logs each one appearing,
 being cleaned up, going for someone, giving up and being killed.
 
 ## Bigfoot
@@ -60,7 +60,7 @@ The rest is ours: a $5000 reward, the map icon, and where and when he is (the mo
 at one of its 38 spots, out of sight, in fog or not).
 
 - **Model on clients:** each client requests a ped model of its own (`engineRequestModel`), loads
-  the mod's DFF and TXD onto it and shows it on the server's ped (`vana:creature` = `bigfoot`).
+  the mod's DFF and TXD onto it and shows it on the server's ped (`dimmskii:creature` = `bigfoot`).
 - **Placed:** one, `bigfoot.whetstone` in Shady Creeks (Whetstone), all day from midnight (the first
   test). The mod's own 38 spots are there too, switched off (`bigfoot.mod1`-`38`, `enabled="false"`;
   its fog-only ones say `weather=9` in `params`, its walk targets kept): switch one on to use it.

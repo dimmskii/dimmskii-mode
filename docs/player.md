@@ -1,4 +1,4 @@
-# Players (`vana-player`)
+# Players (`dimmskii-player`)
 
 ## Persistence
 
@@ -15,7 +15,7 @@ and applied on the server; clients never report their own values.
 | Position | where the player left, if `spawnAtLastPosition` is on |
 | Owned items | by kind, e.g. every clothing item ever bought (`isOwned`, `grantOwned`, `getOwned` exports) |
 
-Records live in `vana-player/players.db` (SQLite, one JSON record per serial, gitignored). They
+Records live in `dimmskii-player/players.db` (SQLite, one JSON record per serial, gitignored). They
 are saved every 60 s, when the player leaves, when the resource stops, and on request from other
 resources through the `savePlayer(player)` export (for example after a purchase).
 
@@ -28,12 +28,12 @@ Every player is logged in automatically to an MTA account named after their seri
 is derived from a random secret kept in `players.db`, so there's nothing to remember.
 
 ACL groups are assigned by serial in `config/player.lua` (`groups`, e.g. `Admin = { "<serial>" }`).
-`vana-player` adds those accounts to their groups whenever it starts and saves the ACL. Don't add
+`dimmskii-player` adds those accounts to their groups whenever it starts and saves the ACL. Don't add
 them to `acl.xml` by hand: the server rewrites that file from memory and hand edits made while it
 runs get lost.
 
-`vana-player` requests the rights it needs (`addAccount`, `aclGroupAddObject`, `aclSave`) through
-`<aclrequest>`. Approve them once in the server console with `aclrequest allow vana-player all`.
+`dimmskii-player` requests the rights it needs (`addAccount`, `aclGroupAddObject`, `aclSave`) through
+`<aclrequest>`. Approve them once in the server console with `aclrequest allow dimmskii-player all`.
 The Admin group has MTA's authorized-serial protection, which matches here since the account is
 the serial. If a login is refused, the server log says so.
 
@@ -63,7 +63,7 @@ player name. The places:
 
 | Names | Where |
 | --- | --- |
-| spot ids, e.g. `playerconfig.start.spawn`, `games.dance.floors.1`, `jobs.trucking.start` | every `spot` in the `vana-data-*` maps (the ids are their config paths) |
+| spot ids, e.g. `playerconfig.start.spawn`, `games.dance.floors.1`, `jobs.trucking.start` | every `spot` in the `dimmskii-data-*` maps (the ids are their config paths) |
 | `hospital.1`-`8`, `police.1`-`7`; by zone, e.g. `hospital.jefferson`, `police.pershingsquare` | the restart points; `hospital` or `police` alone: the nearest one |
 | `ls`, `sf`, `lv` | that city's police station |
 | map points by category: `gas.1`-`17`, `gas.idlewood` (a second in a zone: `gas.lasventuras.2`), `spray.3`, `school.1`, `modgarage.2`, `burger.4` ...; the category alone (`gas`, `spray`): the nearest one | every point a resource publishes on the map ([map.md](map.md)), so a new kind of place (an activity, a pump) is a warp as soon as it's on the map; numbered in id order. Categories by their map name, `gasstation` as `gas`. The pumps land you (and the car you drive) at the pump |
@@ -87,10 +87,10 @@ settled.
 
 As in vanilla, both cost the player's weapons and $100. The player comes back at the nearest
 restart point, seeded from `main.scm`'s `add_hospital_restart` / `add_police_restart` (8 hospitals,
-7 police stations) into `[data]/vana-data-player/player.map`, without the story's city gating.
+7 police stations) into `[data]/dimmskii-data-player/player.map`, without the story's city gating.
 
 - **Wasted:** "wasted" on screen, then respawn at the nearest hospital at full health.
-- **Busted (`bustPlayer` export, called by `vana-services`):** the player is frozen, "busted"
+- **Busted (`bustPlayer` export, called by `dimmskii-services`):** the player is frozen, "busted"
   appears on screen, and they respawn at the nearest police station with their wanted level
   cleared.
 - **When a player gets busted:** see `services.md` (arrest mode, nobody knocked down).

@@ -1,4 +1,0 @@
-<meta>
-    <info type="map" name="vana-data-activities" author="Dimmskii Mode" description="Placement data for vana-activities: open it in the Map Editor (definitions: vana-activities)" version="1.0.0" edf:definitions="vana-activities" />
-    <map src="activities.map" dimension="0" />
-</meta>

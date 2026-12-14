@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seeds vana-parked's editable car generator list from retail game data.
+"""Seeds dimmskii-parked's editable car generator list from retail game data.
 
 Reads (never executes) models/gta3.img: the binary streaming IPLs' parked car sections
 (CFileCarGenerator, 48 bytes). The script generators (main.scm's create_car_generator calls) were

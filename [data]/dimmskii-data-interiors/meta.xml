@@ -1,0 +1,4 @@
+<meta>
+    <info type="map" name="dimmskii-data-interiors" author="Dimmskii Mode" description="Placement data for dimmskii-interiors: open it in the Map Editor (definitions: dimmskii-interiors)" version="1.0.0" edf:definitions="dimmskii-interiors" />
+    <map src="entrances.map" dimension="0" />
+</meta>

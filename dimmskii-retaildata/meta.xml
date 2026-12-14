@@ -1,0 +1,10 @@
+<meta>
+    <info author="Dimmskii Mode" name="Dimmskii retail data" description="The files from your own GTA:SA install, all in one place (data/, filled by tools/setup_gamefiles.py)" version="1.0.0" type="script" />
+    <!-- No scripts: the server's files and the players' are both read through dimmskii-lib (parseGameFile,
+         loadGameTxd). Only what's listed here is sent to players. With patterns, MTA lists the files
+         that are there and doesn't mind the ones that aren't: each missing one only costs what it
+         holds, never this whole resource. Restart it after adding files. -->
+    <file src="data/*.txd" />
+    <file src="data/radar/*.txd" />
+    <file src="data/*.png" />
+</meta>

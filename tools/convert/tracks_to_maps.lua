@@ -1,12 +1,12 @@
 -- One-time conversion of GTA:SA's railway tracks (data/Paths/tracks.dat, tracks2-4.dat) into map data:
--- [data]/vana-data-trains (vana-trains/tracks_data.lua says what's in it). Then reads it back the way the
+-- [data]/dimmskii-data-trains (dimmskii-trains/tracks_data.lua says what's in it). Then reads it back the way the
 -- game does and checks every node against the DAT files.
 -- usage (from the repo root): lua5.1 tools/convert/tracks_to_maps.lua [folder with tracks*.dat]
-dofile("vana-lib/lib/map_data.lua")
-dofile("vana-trains/tracks_format.lua")
-dofile("vana-trains/tracks_data.lua")
+dofile("dimmskii-lib/lib/map_data.lua")
+dofile("dimmskii-trains/tracks_format.lua")
+dofile("dimmskii-trains/tracks_data.lua")
 
-local from = arg[1] or "vana-retaildata/data/Paths"
+local from = arg[1] or "dimmskii-retaildata/data/Paths"
 local OUT = "[data]/" .. TracksData.resource
 
 local function xml(s)
@@ -33,7 +33,7 @@ end
 
 local schema = TracksData.schemas[1]
 local records = TracksData.toRecords(tracks).tracknode
-local out = { '<map edf:definitions="vana-trains">', ("    <!-- %s -->"):format(schema.friendly) }
+local out = { '<map edf:definitions="dimmskii-trains">', ("    <!-- %s -->"):format(schema.friendly) }
 for _, rec in ipairs(records) do
     local attrs = {}
     for _, at in ipairs(MapData.toAttributes(schema, rec)) do
@@ -45,7 +45,7 @@ out[#out + 1] = "</map>\n"
 writeFile(OUT .. "/tracks.map", table.concat(out, "\n"))
 writeFile(OUT .. "/meta.xml", ([[
 <meta>
-    <info type="map" name="%s" author="Dimmskii Mode" description="Railway tracks (GTA:SA's tracks*.dat), their crossings and platforms: open it in the Map Editor (definitions: vana-trains)" version="1.0.0" edf:definitions="vana-trains" />
+    <info type="map" name="%s" author="Dimmskii Mode" description="Railway tracks (GTA:SA's tracks*.dat), their crossings and platforms: open it in the Map Editor (definitions: dimmskii-trains)" version="1.0.0" edf:definitions="dimmskii-trains" />
     <map src="tracks.map" dimension="0" />
     <map src="crossings.map" dimension="0" />
     <map src="platforms.map" dimension="0" />

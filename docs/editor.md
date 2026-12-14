@@ -8,26 +8,26 @@ MTA's Map Editor like any map.
 
 | Map resource (`[data]/`) | Element types | Owner (EDF) | Used as |
 | --- | --- | --- | --- |
-| `vana-data-player` | `restart`, `spot` | `vana-player` | `Restarts`; spots for `config/player.lua` |
-| `vana-data-parked` | `cargen` | `vana-parked` | `CarGenerators` |
-| `vana-data-interiors` | `entrance` | `vana-interiors` | `Entrances` |
-| `vana-data-shops` | `shoppoint`, `vendor` | `vana-shops` | `ShopPoints`, `Vendors` |
-| `vana-data-gym` | `gymequipment` | `vana-gym` | `GymEquipment` |
-| `vana-data-encounters` | `encounter` | `vana-encounters` | `Encounters` (one per encounter, by `kind`: Bigfoot) |
-| `vana-data-wildlife` | `wildlifespawner` | `vana-wildlife` | `WildlifeSpawners` (the animals' spots) |
-| `vana-data-radio` | `speaker` | `vana-radio` | `Speakers` (placed by hand: no seed) |
-| `vana-data-air` | `flightpath`, `flightframe`, `airport`, `airspot`, `taxiroute`, `taxipoint`, `circuit`, `circuitpoint`, `helispot` | `vana-air` | Vanilla's flight recordings (converted), airports, taxi routes, circuits, news heli spots ([air.md](air.md)) |
-| `vana-data-trains` | `tracknode`, `trackcrossing`, `platformspot` | `vana-trains` | The railway tracks (converted from the game's), their level crossings and platform spots ([trains.md](trains.md)) |
-| `[paths]/vana-data-paths-00` … `-63` | `pathnode`, `pathlink`, `patharea` | `vana-paths` | The path graph, one resource per area ([paths-and-lights.md](paths-and-lights.md)) |
-| `vana-data-activities` | `minigamespot`, `burglaryhouse`, `burglarydoor`, `race`, `racecheckpoint`, `chiliadroute`, `routepoint`, `spot` | `vana-activities` | `MinigameSpots`, `BurglaryHouses`, `BurglaryDoors`, `RaceTable`, `ChiliadRoutes`; spots for the rule configs |
+| `dimmskii-data-player` | `restart`, `spot` | `dimmskii-player` | `Restarts`; spots for `config/player.lua` |
+| `dimmskii-data-parked` | `cargen` | `dimmskii-parked` | `CarGenerators` |
+| `dimmskii-data-interiors` | `entrance` | `dimmskii-interiors` | `Entrances` |
+| `dimmskii-data-shops` | `shoppoint`, `vendor` | `dimmskii-shops` | `ShopPoints`, `Vendors` |
+| `dimmskii-data-gym` | `gymequipment` | `dimmskii-gym` | `GymEquipment` |
+| `dimmskii-data-encounters` | `encounter` | `dimmskii-encounters` | `Encounters` (one per encounter, by `kind`: Bigfoot) |
+| `dimmskii-data-wildlife` | `wildlifespawner` | `dimmskii-wildlife` | `WildlifeSpawners` (the animals' spots) |
+| `dimmskii-data-radio` | `speaker` | `dimmskii-radio` | `Speakers` (placed by hand: no seed) |
+| `dimmskii-data-air` | `flightpath`, `flightframe`, `airport`, `airspot`, `taxiroute`, `taxipoint`, `circuit`, `circuitpoint`, `helispot` | `dimmskii-air` | Vanilla's flight recordings (converted), airports, taxi routes, circuits, news heli spots ([air.md](air.md)) |
+| `dimmskii-data-trains` | `tracknode`, `trackcrossing`, `platformspot` | `dimmskii-trains` | The railway tracks (converted from the game's), their level crossings and platform spots ([trains.md](trains.md)) |
+| `[paths]/dimmskii-data-paths-00` … `-63` | `pathnode`, `pathlink`, `patharea` | `dimmskii-paths` | The path graph, one resource per area ([paths-and-lights.md](paths-and-lights.md)) |
+| `dimmskii-data-activities` | `minigamespot`, `burglaryhouse`, `burglarydoor`, `race`, `racecheckpoint`, `chiliadroute`, `routepoint`, `spot` | `dimmskii-activities` | `MinigameSpots`, `BurglaryHouses`, `BurglaryDoors`, `RaceTable`, `ChiliadRoutes`; spots for the rule configs |
 
 - **Schemas:** each owner's `config/maps.lua` describes its element types (fields, types, defaults,
   descriptions, editor look) and converts between elements and the Lua tables the code uses.
-- **Loading:** `MapData` (`vana-lib`'s `map_data`, imported by each owner) reads them when the owner
-  starts. Most data resources are never started: vana-lib reads their `.map` files for the server
+- **Loading:** `MapData` (`dimmskii-lib`'s `map_data`, imported by each owner) reads them when the owner
+  starts. Most data resources are never started: dimmskii-lib reads their `.map` files for the server
   (`mapFileElements`; reading another resource's files takes `general.ModifyOtherObjects`, which
-  only vana-lib asks for), so none of it goes to players. The few whose data client scripts read
-  too (`clients = true` in the dataset: `vana-data-activities`, `-gym`, `-shops`) run as map
+  only dimmskii-lib asks for), so none of it goes to players. The few whose data client scripts read
+  too (`clients = true` in the dataset: `dimmskii-data-activities`, `-gym`, `-shops`) run as map
   resources at the top of the startup list ([setup.md](setup.md)). A missing data resource or file
   is a `[MapData] WARNING` in the server log. After editing a map, restart its owner (and the map
   itself, for the three that run).
@@ -55,7 +55,7 @@ MTA's Map Editor like any map.
 ## Running the editor
 
 The Map Editor runs as a server of its own, never inside the game server: on start it (through
-`mapmanager`) stops every running map, and our `vana-data-*` resources are maps, so the game loses
+`mapmanager`) stops every running map, and our `dimmskii-data-*` resources are maps, so the game loses
 its data; it also stops the resources whose definitions it loaded when it closes. The game's
 `mtaserver.conf` lists no editor resources (`edf`, `editor*`, `freecam`, `move_*`, `msgbox`,
 `tooltip`, `mapmanager`).
@@ -67,28 +67,28 @@ Use them as they are, in the same `mods/deathmatch` as the game:
 1. The editor's resources (from MTA's resource pack: `[editor]` with `edf`, `editor`,
    `editor_gui`, `editor_main`, `freecam`, `move_cursor`, `move_freecam`, `move_keyboard`, `msgbox`,
    `tooltip`; `[managers]/mapmanager`; and `freeroam`, which the editor checks for) are in
-   `resources/`, next to `[vana]`.
+   `resources/`, next to `[dimmskii]`.
 2. Stop the game server (they share `settings.xml` and the databases), then start the editor one:
    `"MTA Server64.exe" --config editor.conf` on Windows, `./mta-server64 --config editor.conf` on
    Linux.
 3. Connect to `127.0.0.1:22010` (or the client's own *Map Editor* button, if your client's server
-   folder has `[vana]` too).
+   folder has `[dimmskii]` too).
 
-None of the game's resources run in the editor: opening a `vana-data-*` map loads its owners'
+None of the game's resources run in the editor: opening a `dimmskii-data-*` map loads its owners'
 definitions (`edf:definitions`), and the editor starts those resources with their files only, no
 scripts, so our controls, HUD and spawning stay out of its way. Our line script comes with the
 definitions.
 
 ## Editing
 
-1. In the editor server, open one of the `vana-data-*` maps.
-2. Its definitions (e.g. `vana-activities`) load with it; if not, add them under *Definitions*.
+1. In the editor server, open one of the `dimmskii-data-*` maps.
+2. Its definitions (e.g. `dimmskii-activities`) load with it; if not, add them under *Definitions*.
 3. Move, add or delete elements; their fields show in the properties panel with descriptions.
 4. **Lines:** our EDF script draws paths as arrows, door-to-house links and exit points near the
    camera, and the path graph as roads and footpaths ([paths-and-lights.md](paths-and-lights.md)).
-   `/vanalines` toggles them.
-5. Save, then on the game server restart the owner (and the map too, if it's one of the three that run: e.g. `restart vana-data-activities`,
-   `restart vana-activities`) to use the changes; commit the `.map`.
+   `/dimmskiilines` toggles them.
+5. Save, then on the game server restart the owner (and the map too, if it's one of the three that run: e.g. `restart dimmskii-data-activities`,
+   `restart dimmskii-activities`) to use the changes; commit the `.map`.
 
 **No comments in data.** Saving rewrites the whole `.map` from its elements, so anything kept for
 later is an element switched off, `enabled="false"` (the Flint County 24/7 door in
@@ -101,12 +101,12 @@ Admin helpers that move a spot in game print the element to paste instead (e.g. 
 ## Re-seeding
 
 The placement seed scripts (`tools/seed/`) still read the retail game files. Each writes its Lua table
-into a temporary folder (`vana-seed`, or one you name last) and prints the command that puts it in the
+into a temporary folder (`dimmskii-seed`, or one you name last) and prints the command that puts it in the
 `.map`, replacing the elements it seeds (hand edits included) and regenerating the owner's EDF:
 
 ```sh
 python3 tools/seed/seed_cargens.py "/path/to/GTA San Andreas"
-lua5.1 tools/convert/to_maps.lua --from /tmp/vana-seed cargens
+lua5.1 tools/convert/to_maps.lua --from /tmp/dimmskii-seed cargens
 ```
 
 What no seed wrote a table for stays as the map has it (shop points when only the vendors were seeded;

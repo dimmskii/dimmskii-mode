@@ -1,0 +1,22 @@
+<meta>
+    <info author="Dimmskii Mode" name="Dimmskii peds" description="Server-planned ambient pedestrians walking with native follow-route tasks" version="0.1.0" type="script" />
+    <include resource="dimmskii-core" />
+    <include resource="dimmskii-paths" />
+    <include resource="dimmskii-lights" />
+    <include resource="dimmskii-population" />
+    <!-- The levers: /dimmskiiset peds <name> <value> (or /peds density), or the admin panel. -->
+    <settings>
+        <setting name="@density" value="1" desc="Multiplies vanilla's popcycle targets (1 = vanilla)" accept="0-3" />
+        <setting name="@maxPerPlayer" value="40" desc="Hard cap on pedestrians around one player" accept="0-200" />
+    </settings>
+    <script src="planner.lua" type="server" />
+    <script src="server.lua" type="server" />
+    <script src="test.lua" type="server" />
+    <script src="client.lua" type="client" />
+    <export function="adoptPed" type="server" />
+    <export function="engagePed" type="server" />
+    <export function="findPeds" type="server" />
+    <script src="help.lua" type="server" />
+    <export function="getHelpPages" type="server" />
+    <export function="describePed" type="server" />
+</meta>

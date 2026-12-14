@@ -5,7 +5,7 @@ in **one resource that owns it**, and everyone else calls that resource's **expo
 another resource's source (no `loadstring`, no copies of library files; `tools/lint.sh` fails on
 `loadstring`). What can't cross an export, functions, goes the MTA way instead:
 
-- **Queries and work:** an export call, e.g. `exports["vana-lib"]:loadMapData(...)`. Arguments and
+- **Queries and work:** an export call, e.g. `exports["dimmskii-lib"]:loadMapData(...)`. Arguments and
   results are copied between Lua states, so tables arrive as copies, functions don't arrive at all,
   and each call has a cost: fine at start and per player action, not inside per-frame loops.
 - **Callbacks:** the service raises an **event** on an element the caller owns or was handed (a
@@ -16,7 +16,7 @@ another resource's source (no `loadstring`, no copies of library files; `tools/l
   marker, a map point on its resource root): it lasts as long as the element, whatever restarts, and
   needs no start order.
 
-A resource that needs a service names it in its meta.xml: `<include resource="vana-lib" />`. MTA
+A resource that needs a service names it in its meta.xml: `<include resource="dimmskii-lib" />`. MTA
 then starts the service first (on the server, and so on every client) and won't start the resource
 without it. The custom events a service raises are added by the service, so its includers can
 handle them from their first line.
@@ -34,17 +34,17 @@ their exports, never from their own timers or handlers.
 
 | Service | What | Exports / how |
 | --- | --- | --- |
-| `vana-lib` | Map data and the game's data files (server), the game's textures (client) | below |
-| `vana-text` | The game's text (`american.gxt`) | `rawText(key [, table])`, `plainText(key [, table])` (nil when missing), `formatText(text, ...)` (`~1~` filled in), `isReady()`. Server |
-| `vana-core` | Debug switches ([debug.md](debug.md)), settings (`/vanaset`, [setup.md](setup.md)), dormant resources (`/vanastatus`) | `debugOn(topic)`, `debugLog(topic, text)` (either side); `bindSettings(fields)` and the `onVanaSettingChange` event; `setDormant(reason)`, `isActive(name)`, `dormantReason(name)` (server) |
-| `vana-controls` | Actions, prompts, menus, the status line ([controls.md](controls.md)) | `getActions` (yours, collected), `addPrompt` + `onVanaPromptUse`, `createMenu` + its events, `status(player, text)` |
-| `vana-map` | Map points ([map.md](map.md)) | element data `vana:map:<id>` on your resource root |
-| `vana-trains` | Level crossings ([trains.md](trains.md)) | `getCrossingIndex(kind)`, `getClosedCrossings()` (vana-traffic and vana-peds; optional) |
-| `vana-retaildata` | The files from your GTA:SA install, all of them (no scripts; [setup.md](setup.md), step 3) | read through vana-lib's `parseGameFile` and `loadGameTxd` |
+| `dimmskii-lib` | Map data and the game's data files (server), the game's textures (client) | below |
+| `dimmskii-text` | The game's text (`american.gxt`) | `rawText(key [, table])`, `plainText(key [, table])` (nil when missing), `formatText(text, ...)` (`~1~` filled in), `isReady()`. Server |
+| `dimmskii-core` | Debug switches ([debug.md](debug.md)), settings (`/dimmskiiset`, [setup.md](setup.md)), dormant resources (`/dimmskiistatus`) | `debugOn(topic)`, `debugLog(topic, text)` (either side); `bindSettings(fields)` and the `onDimmskiiSettingChange` event; `setDormant(reason)`, `isActive(name)`, `dormantReason(name)` (server) |
+| `dimmskii-controls` | Actions, prompts, menus, the status line ([controls.md](controls.md)) | `getActions` (yours, collected), `addPrompt` + `onDimmskiiPromptUse`, `createMenu` + its events, `status(player, text)` |
+| `dimmskii-map` | Map points ([map.md](map.md)) | element data `dimmskii:map:<id>` on your resource root |
+| `dimmskii-trains` | Level crossings ([trains.md](trains.md)) | `getCrossingIndex(kind)`, `getClosedCrossings()` (dimmskii-traffic and dimmskii-peds; optional) |
+| `dimmskii-retaildata` | The files from your GTA:SA install, all of them (no scripts; [setup.md](setup.md), step 3) | read through dimmskii-lib's `parseGameFile` and `loadGameTxd` |
 
-### `vana-lib`
+### `dimmskii-lib`
 
-The modules in `vana-lib/lib/` are its own scripts (and the offline tools', which load them with
+The modules in `dimmskii-lib/lib/` are its own scripts (and the offline tools', which load them with
 `dofile`); `mapdata.lua`, `server.lua` and `client.lua` are the exports.
 
 | Export | Side | What |
@@ -55,22 +55,22 @@ The modules in `vana-lib/lib/` are its own scripts (and the offline tools', whic
 | `spotAt(dataResource, id [, extras])`, `spotSet(dataResource, set)` | both | A config's `At(id)` / `Spots(set)` over that data resource's spots. A missing spot is logged and comes back empty |
 | `mapFileElements(dataResource)` | server | A data resource's `.map` elements as their attributes (strings, as written) |
 | `recordFromAttributes(schema, attrs)`, `recordToAttributes(schema, rec)` | server | One element's attributes to a record and back |
-| `parseGameFile(name, kind [, arg])` | server | One of vana-retaildata's files (`"peds.ide"`) parsed: `"ide"` (arg: sections), `"rows"`, `"popcycle"` (arg: section names), `"zones"`, `"sections"` (shopping.dat), `"text"`. nil and why when missing, said once in the log |
+| `parseGameFile(name, kind [, arg])` | server | One of dimmskii-retaildata's files (`"peds.ide"`) parsed: `"ide"` (arg: sections), `"rows"`, `"popcycle"` (arg: section names), `"zones"`, `"sections"` (shopping.dat), `"text"`. nil and why when missing, said once in the log |
 | `indexIdeRows(rows)` | server | `.ide` rows by id, ids by lowercase name, count |
-| `loadTxd(path)` | client | A `.txd` any resource serves (`":vana-vehicles/mods/gasoline/gasoline.txd"`) as dx textures, `{ [lowercase name] = texture }`; freed when the resource asking stops |
-| `loadGameTxd(file)` | client | The same for one of vana-retaildata's (`"hud.txd"`, `"LD_BEAT.txd"`, `"radar/radar00.txd"`); nil while that isn't running here (ask again later), false when it doesn't have the file (go without) |
+| `loadTxd(path)` | client | A `.txd` any resource serves (`":dimmskii-vehicles/mods/gasoline/gasoline.txd"`) as dx textures, `{ [lowercase name] = texture }`; freed when the resource asking stops |
+| `loadGameTxd(file)` | client | The same for one of dimmskii-retaildata's (`"hud.txd"`, `"LD_BEAT.txd"`, `"radar/radar00.txd"`); nil while that isn't running here (ask again later), false when it doesn't have the file (go without) |
 
-Reading other resources' files takes `general.ModifyOtherObjects`, which only vana-lib asks for.
-Until its ACL request is allowed it reads nothing and says so once (and vana-core says how to allow
+Reading other resources' files takes `general.ModifyOtherObjects`, which only dimmskii-lib asks for.
+Until its ACL request is allowed it reads nothing and says so once (and dimmskii-core says how to allow
 it): every resource then goes without its data, nothing breaks.
 
 A dataset config (`<owner>/config/maps.lua`) is shared by the game and the converters
 (`tools/convert`): it declares `MapDatasets.<name> = { resource, file, types, clients, toRecords,
 fromRecords }` and, in the game only (`if getElementsByType then`), turns
-`exports["vana-lib"]:loadMapData(...)` through its own `fromRecords`. The converters load
-`lib/map_data.lua`, which answers the same `exports["vana-lib"]:...` calls there.
+`exports["dimmskii-lib"]:loadMapData(...)` through its own `fromRecords`. The converters load
+`lib/map_data.lua`, which answers the same `exports["dimmskii-lib"]:...` calls there.
 
-### Modules (vana-lib's own)
+### Modules (dimmskii-lib's own)
 
 | Module | What |
 | --- | --- |
@@ -80,14 +80,14 @@ fromRecords }` and, in the game only (`if getElementsByType then`), turns
 | `sa_txd` (`SATxd`) | RenderWare `.txd` (PC, D3D8/D3D9) to DDS data for `dxCreateTexture`: DXT1/3/5 copied, 32/16-bit with their masks, paletted expanded |
 | `map_data` (`MapData`) | Placement data in map resources: element schemas, records, `At` / `Spots` |
 
-`american.gxt`'s reader is vana-text's own (`vana-text/gxt.lua`): nobody else reads that file.
+`american.gxt`'s reader is dimmskii-text's own (`dimmskii-text/gxt.lua`): nobody else reads that file.
 
 ### Still copied
 
 `edf_lines_client.lua` (Map Editor lines for paths, links and exit points): the editor runs EDF
 scripts from the defining resource's own folder, so `tools/sync-libs.sh` copies it into
-`vana-interiors`, `vana-activities`, `vana-encounters` and `vana-paths`; the lint fails if a copy
+`dimmskii-interiors`, `dimmskii-activities`, `dimmskii-encounters` and `dimmskii-paths`; the lint fails if a copy
 differs.
 
-The path graph is map data now (`[data]/[paths]`, vana-paths' `paths_data.lua`); its `NODES*.DAT`
+The path graph is map data now (`[data]/[paths]`, dimmskii-paths' `paths_data.lua`); its `NODES*.DAT`
 reader (`paths_format.lua`) is the converter's. Map placements (IPL) aren't read at runtime at all.

@@ -1,10 +1,10 @@
-# Player appearance (`vana-appearance`)
+# Player appearance (`dimmskii-appearance`)
 
 Every player is CJ with a face, a skin colour, a haircut and facial hair of their own, over any clothes.
 **An in-game test so far** (2026-12-13): admins change theirs with `/appearance`
 (`command.appearance`); it isn't saved or sold yet, and is in `mtaserver.conf` with the rest. What comes next: [todo.md](todo.md).
 
-A look is element data `vana:appearance` on the player: `{ face, skin, cut, cutColour, beard,
+A look is element data `dimmskii:appearance` on the player: `{ face, skin, cut, cutColour, beard,
 beardColour }`, ids from `config/appearance.lua`, checked by the server, drawn by every client.
 
 - **The head** (`head.fx`, on `cj_ped_head`): the bald face in the skin colour, the hair picture over it
@@ -19,7 +19,7 @@ beardColour }`, ids from `config/appearance.lua`, checked by the server, drawn b
   fat and muscular heads (`mesh.py`): their authors made one shape.
 - **The haircut's shape** is a model in the hair clothes slot. The server only knows the game's
   clothes, so each client puts ours on itself (`engineAddClothingModel`, `addClothingModel`) and
-  gives the old hair back after. vana-player still saves the game's hair.
+  gives the old hair back after. dimmskii-player still saves the game's hair.
 - **The body** (`body.fx`, on `cj_ped_torso`): the game builds this picture from the bare body with
   the shirt pasted over it. Our bare body (`mods/body/player_torso.txd`, the same size as the game's:
   it doesn't check) is grey and its alpha is a marker; where that's still there, it's skin, and takes the colour.
@@ -28,6 +28,6 @@ beardColour }`, ids from `config/appearance.lua`, checked by the server, drawn b
   and some shirts and jackets have CJ's dark neck painted in (seen in game 2026-12-13, left for now).
   Hats don't trim our haircuts.
 - **Files:** `mods/` (credits.md). CJ's own face comes from the game's picture, so it's not in the
-  repository: it's `face_cj.png` in vana-retaildata; without it that face isn't
+  repository: it's `face_cj.png` in dimmskii-retaildata; without it that face isn't
   offered. All are made by `assets.py` and `assets2.py` in `~/ProjectVana/notes/appearance` on the dev machine.
 - `appearancetest` (console): the files are there and looks are checked.
