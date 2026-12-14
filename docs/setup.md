@@ -223,6 +223,24 @@ commands from the box, no admin accounts), and dimmskii-core's start lines say w
 and the command to allow it. Nothing else asks for anything: shared code is other resources'
 exports ([libraries.md](libraries.md)). Requests from an older version (`loadstring`) can stay or go.
 
+### Admins
+
+Nobody is one to begin with. In the server's console, with the player on the server, or by their serial (in the
+server log's CONNECT line):
+
+```text
+addadmin <player or serial>
+removeadmin <player or serial>
+addadmin                        the serials that are admins
+```
+
+It works at once and is kept in this server's `acl.xml`. By hand it's the same line in that file, **with the server
+stopped** (a running one writes its own copy over it), in `<group name="Admin">`; every player's account is named after their serial:
+
+```xml
+<object name="user.THEIR_SERIAL"></object>
+```
+
 ### Resource settings
 
 A resource's levers (densities, caps, aggression) are MTA's own resource settings: the `<settings>` in
@@ -242,9 +260,6 @@ So far: dimmskii-wildlife ([wildlife.md](wildlife.md)), dimmskii-peds and dimmsk
 `exports["dimmskii-core"]:bindSettings({ name = "number", ... })` (server) and keeps them current from
 the `onDimmskiiSettingChange` event on its resource root ([libraries.md](libraries.md)); it changes one
 itself with MTA's `set("*resource.name", value)`: without the resource's name the change is saved but not applied.
-
-Admins are listed by serial in `dimmskii-player/config/player.lua` (`groups.Admin`), not in
-`acl.xml`. Find a player's serial in the server log's CONNECT line.
 
 ## 6. Running and testing headless
 

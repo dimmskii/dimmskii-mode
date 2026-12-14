@@ -5,6 +5,7 @@
     <aclrequest>
         <right name="function.addAccount" access="true" />
         <right name="function.aclGroupAddObject" access="true" />
+        <right name="function.aclGroupRemoveObject" access="true" /> <!-- removeadmin -->
         <right name="function.aclSave" access="true" />
         <right name="function.aclSetRight" access="true" />
     </aclrequest>

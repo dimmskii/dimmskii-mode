@@ -28,12 +28,11 @@ Street.
 Every player is logged in automatically to an MTA account named after their serial. Its password
 is derived from a random secret kept in `players.db`, so there's nothing to remember.
 
-ACL groups are assigned by serial in `config/player.lua` (`groups`, e.g. `Admin = { "<serial>" }`).
-`dimmskii-player` adds those accounts to their groups whenever it starts and saves the ACL. Don't add
-them to `acl.xml` by hand: the server rewrites that file from memory and hand edits made while it
-runs get lost.
+Admins are the accounts in the ACL's `Admin` group: `addadmin` and `removeadmin` in the server's console
+([setup.md](setup.md), Admins). No serials are kept in this repository. `dimmskii-player` gives that group our commands' rights
+(`adminRights` in `config/player.lua`) whenever it starts.
 
-`dimmskii-player` requests the rights it needs (`addAccount`, `aclGroupAddObject`, `aclSave`) through
+`dimmskii-player` requests the rights it needs (`addAccount`, `aclGroupAddObject`, `aclGroupRemoveObject`, `aclSave`, `aclSetRight`) through
 `<aclrequest>`. Approve them once in the server console with `aclrequest allow dimmskii-player all`.
 The Admin group has MTA's authorized-serial protection, which matches here since the account is
 the serial. If a login is refused, the server log says so.

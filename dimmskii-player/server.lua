@@ -209,22 +209,10 @@ local function autoLogin(player)
     end
 end
 
--- Puts the configured serials' accounts into their ACL groups.
-local function applyGroups()
+-- Admins get our restricted commands' rights, whenever we start.
+local function grantRights()
     local changed = false
-    for groupName, serials in pairs(PlayerConfig.groups) do
-        local group = aclGetGroup(groupName)
-        if group then
-            for _, serial in ipairs(serials) do
-                if not isObjectInACLGroup("user." .. serial, group) then
-                    changed = aclGroupAddObject(group, "user." .. serial) or changed
-                end
-            end
-        else
-            outputServerLog("[dimmskii-player] ACL group " .. groupName .. " does not exist")
-        end
-    end
-    -- Our restricted commands, on the Admin ACL (the Console group inherits it).
+    -- On the Admin ACL (the Console group inherits it).
     local acl = aclGet("Admin")
     for _, right in ipairs(PlayerConfig.adminRights or {}) do
         if acl and not aclGetRight(acl, right) then
@@ -315,7 +303,7 @@ addEventHandler("onResourceStart", resourceRoot, function()
     db = dbConnect("sqlite", "players.db")
     dbExec(db, "CREATE TABLE IF NOT EXISTS players (serial TEXT PRIMARY KEY, name TEXT, data TEXT, updated INTEGER)")
     dbExec(db, "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
-    applyGroups()
+    grantRights()
     -- Players already on the server (resource restart) carry on from their current state.
     for _, player in ipairs(getElementsByType("player")) do
         autoLogin(player)
@@ -333,6 +321,37 @@ setTimer(function()
         if isElement(player) then savePlayer(player) end
     end
 end, PlayerConfig.saveIntervalMs, 0)
+
+-- Who's an admin: their account (their serial, see autoLogin) in the ACL's Admin group, kept by the server in
+-- acl.xml. Console only, by the name of someone here or by serial. No name: the list.
+local function adminSerial(who)
+    if who:match("^%x+$") and #who == 32 then return who:upper() end
+    local player = getPlayerFromName(who)
+    return player and getPlayerSerial(player)
+end
+
+local function adminList(source, command, who)
+    if getElementType(source) ~= "console" then return outputChatBox("Type it in the server's console.", source, 255, 200, 120) end
+    local function say(text) outputServerLog("[" .. command .. "] " .. text) end
+    local group = aclGetGroup("Admin")
+    if not group then return say("the ACL has no Admin group") end
+    if not who then
+        local list = {}
+        for _, object in ipairs(aclGroupListObjects(group)) do list[#list + 1] = object:match("^user%.(.+)$") end
+        return say(("%d: %s. Usage: %s <player or serial>"):format(#list, #list > 0 and table.concat(list, ", ") or "none", command))
+    end
+    local serial = adminSerial(who)
+    if not serial then return say("no player here called " .. who .. ", and not a serial (32 of 0-9, A-F)") end
+    local object, add = "user." .. serial, command == "addadmin"
+    if isObjectInACLGroup(object, group) == add then return say(serial .. (add and " is an admin already" or " isn't an admin")) end
+    if not (add and aclGroupAddObject or aclGroupRemoveObject)(group, object) then
+        return say("refused: type \"aclrequest allow dimmskii-player all\" here first")
+    end
+    aclSave()
+    say(serial .. (add and " is an admin now" or " isn't an admin any more"))
+end
+addCommandHandler("addadmin", adminList)
+addCommandHandler("removeadmin", adminList)
 
 -- Admin: money and body stats. Restricted: command.setmoney / addmoney / setstat in the ACL.
 -- The target is you, or a named player (from the console, a name is required).

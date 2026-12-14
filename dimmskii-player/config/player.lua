@@ -44,12 +44,4 @@ PlayerConfig = {
         ["spray.redsandseast"] = { 1975.78, 2162.45, 9.60 }, ["spray.elquebrados"] = { -1420.48, 2583.72, 54.82 },
         ["spray.fortcarson"] = { -100.00, 1119.11, 18.70 }, ["spray.dillimore"] = { 720.05, -454.84, 14.96 },
     },
-
-    -- ACL groups players belong to, by MTA serial (their auto-login account is named after it). Applied
-    -- to the ACL whenever dimmskii-player starts, so it survives the server rewriting acl.xml.
-    groups = {
-        Admin = {
-            "AD1362C8433B585B0BDF129135370642", -- Dimmskii
-        },
-    },
 }
