@@ -79,10 +79,51 @@ CROWDS = {
         (46, 372.939, -125.716, CHAIR_Z, 270, "eat"), (91, 374.967, -125.643, CHAIR_Z, 90, "eat"), # a table for two
         (20, 377.206, -119.303, PIZZA_Z, 0, "chat"), # waiting at the till
     ],
+    # The casinos' gamblers (PEDSLOT, PEDROUL, PEDCARD) and the strip clubs' dancers and audience (STRIPW, STRIPM), on their floors
+    # (the interiors' collision). Well under half of the spots: players want a machine or a table to themselves.
+    "mafcas": [
+        (20, 2218.41, 1603.93, 1005.18, 90, "slot"), (91, 2218.64, 1593.77, 1005.18, 180, "slot"), (46, 2218.66, 1587.21, 1005.18, 0, "slot"), (12, 2218.66, 1613.36, 1005.18, 0, "slot"),
+        (55, 2255.16, 1610.99, 1005.18, 180, "slot"), (240, 2255.18, 1608.73, 1005.18, 0, "slot"), (40, 2268.38, 1606.65, 1005.18, 270, "slot"), (59, 2272.43, 1606.65, 1005.18, 270, "slot"),
+        (98, 2229.42, 1587.94, 1005.18, 360, "roulette"), (57, 2230.07, 1590.68, 1005.18, 180, "roulette"), (141, 2231.14, 1590.68, 1005.18, 180, "roulette"), (150, 2240.88, 1618.11, 1005.18, 360, "roulette"),
+        (186, 2241.21, 1593.52, 1005.18, 360, "roulette"), (147, 2242.93, 1590.68, 1005.18, 180, "roulette"),
+        (185, 2226.97, 1603.4, 1005.18, 305, "cards"), (148, 2229.32, 1607.79, 1005.18, 215, "cards"), (20, 2233.14, 1602.93, 1005.18, 30, "cards"), (91, 2238.48, 1605.96, 1005.18, 210, "cards"),
+        (46, 2244.64, 1605.49, 1005.18, 125, "cards"),
+        (12, 2187.99, 1600.3, 1004.06, 290, "served"), (55, 2199.69, 1605.57, 1004.06, 110, "served"),
+    ],
+    "tricas": [
+        (240, 1956.85, 1047.25, 991.47, 325.2, "slot"), (40, 1958.22, 986.49, 991.47, 33.8, "slot"), (59, 1961.23, 992.675, 991.47, 235.2, "slot"), (98, 1963.7, 1037.08, 991.47, 281.7, "slot"),
+        (57, 1965.96, 998.167, 991.47, 79.1, "slot"),
+        (141, 1957.9, 1009.62, 991.47, 270, "roulette"), (150, 1957.9, 1026.26, 991.47, 270, "roulette"), (186, 1962.21, 1010.68, 991.47, 270, "roulette"), (147, 1964.95, 1008.96, 991.47, 90, "roulette"),
+        (185, 1958.85, 1019.12, 991.47, 305, "cards"), (148, 1963.3, 1014.16, 991.47, 30, "cards"), (20, 1963.86, 1021.24, 991.47, 125, "cards"),
+        (91, 1945.57, 1017.29, 991.47, 270, "served"), (46, 1954.44, 1026.9, 991.47, 125, "served"), (12, 1955.74, 1022.03, 991.47, 100, "served"),
+    ],
+    "casino2": [
+        (55, 1125.88, 2.855, 999.68, 359.3, "slot"), (240, 1132.75, -1.636, 999.68, 269.3, "slot"), (40, 1135.06, -4.02, 999.68, 359.3, "slot"),
+        (59, 1123.63, -4.368, 999.68, 300, "cards"), (98, 1126.65, 0.923, 999.68, 120, "cards"),
+    ],
+    "lastrip": [
+        (87, 1216.94, -6.378, 1000.33, 102.4, "show"), (244, 1221.44, 8.376, 1000.33, 131, "show"),
+        (57, 1210.89, -2.998, 999.92, 256.3, "watch"), (141, 1212.08, -6.325, 999.92, 306.1, "watch"), (150, 1218.79, 6.31, 999.92, 316.7, "watch"),
+        (186, 1214.57, -13.144, 999.92, 182, "served"),
+    ],
+    "strip2": [
+        (246, 1209.44, -36.783, 1000.48, 16.6, "show"), (256, 1215.77, -33.576, 1000.38, 74.5, "show"),
+        (147, 1209.33, -33.722, 999.95, 190.8, "watch"), (185, 1212.62, -33.187, 999.95, 260.7, "watch"),
+        (148, 1207.65, -30.853, 999.95, 59.5, "served"),
+    ],
 }
 # Scenes with no staff of their own here (dimmskii-shops has the counter): name, interior, middle, radius.
 OWN_PLACES = {"fdpiza": (5, 373.5, -122.0, PIZZA_Z, 40, "the Well Stacked Pizza places' customers")}
-FEMALE = {12, 13, 40, 41, 91, 93, 151, 157}
+FEMALE = {12, 13, 40, 41, 55, 91, 93, 141, 148, 150, 151, 157}
+# What they go through where they are (the attractors' scripts of those names): each step's animations once, the last over and
+# over until the step's time (ms) is up. One starts with another step than the next, so they aren't in step with each other.
+ROUTINES = {
+    "slot": [("slot_bet_01,slot_wait", 9000), ("slot_bet_02,slot_wait", 6500)],
+    "roulette": [("roulette_bet,roulette_loop", 13000), ("roulette_win,roulette_loop", 7000), ("roulette_bet,roulette_loop", 10000), ("roulette_lose,roulette_loop", 8000)],
+    "cards": [("cards_pick_01,cards_loop", 14000), ("cards_raise,cards_loop", 5000), ("cards_win,cards_loop", 6000), ("cards_pick_02,cards_loop", 12000), ("cards_lose,cards_loop", 7000)],
+    "show": [("STR_Loop_A", 8000), ("STR_A2B,STR_Loop_B", 12000), ("STR_B2C,STR_Loop_C", 11000), ("STR_C1,STR_Loop_C", 12000), ("STR_C2B,STR_B2A,STR_Loop_A", 6000)],
+    "watch": [("PUN_LOOP", 6000), ("PUN_HOLLER,PUN_LOOP", 9000), ("PUN_LOOP", 5000), ("PUN_CASH,PUN_LOOP", 8000)],
+}
 
 
 def dance(model):
@@ -250,9 +291,13 @@ def party_scene(root):
 
 def crowd_peds(crowd):
     peds = []
-    for model, x, y, z, heading, what in crowd:
+    for i, (model, x, y, z, heading, what) in enumerate(crowd):
         ped = {"at": (x, y, z, heading), "model": model, "note": "ours: " + what}
-        if what == "dance":
+        if what in ROUTINES:
+            block = "STRIP/" if what in ("show", "watch") else "CASINO/"
+            steps = ROUTINES[what][i % len(ROUTINES[what]):] + ROUTINES[what][:i % len(ROUTINES[what])]
+            ped["stops"] = [(ped["at"], ",".join(block + a for a in names.split(",")), ms) for names, ms in steps]
+        elif what == "dance":
             ped["anims"], ped["animMs"] = dance(model)
         elif what in ("drink", "served"):
             ped["anims"] = "BAR/Barcustom_loop,BAR/dnk_stnd%s_loop" % ("F" if model in FEMALE else "M")

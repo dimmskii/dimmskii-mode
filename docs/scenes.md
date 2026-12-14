@@ -52,16 +52,21 @@ both strip clubs (`lastrip`, `strip2`: `Strip_ambience.sc`) and the casinos (`tr
 round is `People/Bar_Staff.sc`'s: idle at the middle and ends of the bar, take an order, fetch the
 drink, bring it. They're `important`, and put their hands up when attacked, as vanilla's do.
 
-**Ours:** the crowds of the three bars and the Well Stacked Pizza (`fdpiza`). Vanilla's dancers and
+**Ours:** the crowds of the three bars, the casinos, the strip clubs and the Well Stacked Pizza (`fdpiza`). Vanilla's dancers and
 customers stand at ped attractors, 2d effects inside the interiors' models, which no script names and
 SA:O's 2DFX functions don't return. `tools/seed/seed_attractors.py "<GTA folder>"` lists them all
 (`DANCER`, `BARGUY`, the pizza places' `FBOOTHL` / `FBOOTHR` / `PCHAIR` / `PCUSTOM` ...) with world
-positions, 286 of them in interiors (run 2026-12-14): the Alhambra's dancers and drinkers, the other bars' drinkers and the
+positions, 286 of them in interiors (run 2026-12-14): the Alhambra's dancers and drinkers, the casinos' gamblers, the strip clubs' dancers and audience, the other bars' drinkers and the
 pizza places' customers are on theirs. Ten Green Bottles' dancers and the Probe Inn's platform have none: those stand on floor the
 scripts show is open. Which spots are taken, and by whom, is ours. Their animations are
-vanilla's: `DANCER.sc`'s three moves by model, `BARGUY.sc`'s wait and drink, `FBOOTHL.sc`'s eating. Seated ones are put where
+vanilla's: `DANCER.sc`'s three moves by model, `BARGUY.sc`'s wait and drink, `FBOOTHL.sc`'s eating, and the steps of `PEDSLOT.sc`, `PEDROUL.sc`, `PEDCARD.sc`, `STRIPW.sc` and `STRIPM.sc` as rounds on the
+spot (`scenestop`s all in one place). Seated ones are put where
 sitting down would leave them (worked out from the animation's own movement, on top of the seat's collision). A bar's interior is one
 room shared by every bar with that door name, so each has the same regulars.
+
+The casinos have 21 gamblers at Caligula's, 15 at the Four Dragons and 5 at the small ones, on 36 of the
+107 spots at their machines and tables, so there's always one free to play at. Each strip club has two dancers on their stages
+and three or four customers.
 
 ## Behaviour
 
@@ -92,4 +97,5 @@ stands on something (or the floor there is higher). Dormant without
   that AI drivers' do too is untested.
 - Fighting and fleeing, getting up, walking back, hands up.
 - The pizza places' seated customers: that they sit in the seats, not over or in them (`scenetest live` tells how far off they are).
+- The gamblers and the strip clubs: how they stand at the machines, tables and stages.
 - The made-up spots of `bar2` (`ufobar`'s were checked with `scenetest live`).
