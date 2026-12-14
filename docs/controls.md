@@ -150,7 +150,7 @@ takes the keys, with binds off while it has them; we draw it).
   that isn't an action runs as the command it is: client handlers here, server handlers through
   `executeCommandHandler` (a right dimmskii-controls asks for in its meta), which checks the player's ACL
   rights as typing it would.
-- Escape closes the menu, then the box; the `/interact` key closes it too. Running anything closes it.
+- Escape closes the menu, then the box; F1 again closes it too (a key that types, like X, only opens it: after that it types). Running anything closes it.
 - Picking needs the mouse; the menus themselves don't.
 
 ## Preferences (`/preferences`, `/prefs`, F9)

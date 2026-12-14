@@ -19,7 +19,7 @@ Bound to F and Enter; a third or a pad button can be added in Settings > Binds (
   Point at a car, a person, a player or yourself: it glows. Click it for its menu (the arrow keys and Enter work too).
   An entry that needs more (an amount) puts its command in the box: type the rest, Enter.
   Typing offers matching commands: Enter takes the highlighted one, Tab completes it.
-  Escape closes the menu, then the box; F1 again closes it.]],
+  Escape closes the menu, then the box; F1 again closes it, X types an x.]],
       see = { "controls", "use" } },
     { name = "preferences", aliases = { "prefs" }, usage = "/preferences", summary = "Your own settings (F9)",
       text = [[Opens or closes the preferences panel: Up/Down to choose, Left/Right (or Enter, or a click) to change, Backspace to close. Changes apply at once and stay on your computer.

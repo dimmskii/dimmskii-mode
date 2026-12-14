@@ -3,7 +3,7 @@
 -- the actions it takes now, from the server. An action that needs more (an amount) fills the box
 -- with its command instead, so typing the rest and Enter runs it on that target. Typing anything
 -- else offers matching commands (actions, and every documented command the player may use): Enter
--- takes the highlighted one, Tab completes it. Escape (or the key again) closes; so does running.
+-- takes the highlighted one, Tab completes it. Escape (or F1 again; X types an x) closes; so does running.
 local open
 local edit
 local hover        -- element under the cursor
@@ -13,6 +13,8 @@ local documented = {} -- { name, usage, summary } from dimmskii-help
 local shader, arrow, shaded
 local previousMode
 local hadControls = true -- the controls were on when it opened (dancing has them off: left so on closing)
+
+local opener       -- the letter key that opened the box, while it's still held: it would type itself
 
 local TARGETS = { vehicle = true, ped = true, player = true }
 local GLOW = { 60, 255, 120 }
@@ -64,10 +66,14 @@ local function setText(t)
     guiEditSetCaretIndex(edit, #t)
 end
 
+-- A key that types something: a letter, a digit, a sign, the number pad's.
+local function types(key) return #key == 1 or key == "space" or key:find("^num_") ~= nil end
+
 local function needsInputDoc(c) return (c.usage or ""):find("<") ~= nil end
 
 local function rebuildSuggestions()
     local t = text()
+    if opener and t ~= "" then return setText("") end
     local first = (t:match("^%s*/?(%S*)") or ""):lower()
     local typedArgs = t:match("^%s*/?%S+%s") ~= nil
     local list, seen = {}, {}
@@ -105,7 +111,7 @@ end
 
 local function close()
     if not open then return end
-    open, menu, hover = false, nil, nil
+    open, menu, hover, opener = false, nil, nil, nil
     highlight(nil)
     if edit then destroyElement(edit) edit = nil end
     guiSetInputMode(previousMode or "allow_binds")
@@ -117,6 +123,10 @@ local function openMode()
     if open or isPedDead(localPlayer) or isMainMenuActive() then return end
     open = true
     suggest = { list = {}, selected = 1, rows = {} }
+    opener = nil
+    for key in pairs(getBoundKeys("interact") or {}) do
+        if types(key) and getKeyState(key) then opener = key end
+    end
     local sw, sh = guiGetScreenSize()
     edit = guiCreateEdit(sw / 2 - sx(260), sh - sx(90), sx(520), sx(30), "", false)
     guiSetAlpha(edit, 0)
@@ -212,8 +222,8 @@ end
 
 addEventHandler("onClientKey", root, function(key, pressed)
     if not open or not pressed then return end
-    local bound = getKeyBoundToCommand("interact")
-    if key == "escape" or (bound and key == bound) then
+    -- The key again closes it too, unless it types something: then it's part of what's typed.
+    if key == "escape" or (not types(key) and (getBoundKeys("interact") or {})[key]) then
         if menu and key == "escape" then menu = nil rebuildSuggestions() else close() end
         cancelEvent()
         return
@@ -296,6 +306,8 @@ end
 
 addEventHandler("onClientRender", root, function()
     if not open then return end
+    -- Let go: the next letters are the player's.
+    if opener and not getKeyState(opener) then opener = nil end
     local sw, sh = guiGetScreenSize()
     local cx, cy = getCursorPosition()
     local ax, ay = (cx or 0) * sw, (cy or 0) * sh
