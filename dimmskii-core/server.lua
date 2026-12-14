@@ -87,10 +87,10 @@ addEventHandler("onResourceStart", root, function(res)
     end
 end)
 
--- /dimmskiidebug [resource|all] [on|off|topic,topic]. Restricted: command.dimmskiidebug.
-addCommandHandler("dimmskiidebug", function(source, _, target, value)
+-- /debug [resource|all] [on|off|topic,topic]. Restricted: command.debug.
+addCommandHandler("debug", function(source, _, target, value)
     local function reply(msg)
-        if getElementType(source) == "console" then outputServerLog("[dimmskiidebug] " .. msg) else outputChatBox(msg, source, 200, 200, 255) end
+        if getElementType(source) == "console" then outputServerLog("[debug] " .. msg) else outputChatBox(msg, source, 200, 200, 255) end
     end
     if not target then
         local names = {}
@@ -101,7 +101,7 @@ addCommandHandler("dimmskiidebug", function(source, _, target, value)
             for topic, what in pairs(TOPICS[name]) do topics[#topics + 1] = topic .. " (" .. what .. ")" end
             reply(("%s: %s  -  %s"):format(name, switches[name] or "off", table.concat(topics, "; ")))
         end
-        return reply("Usage: /dimmskiidebug <resource|all> on|off|<topic,topic>")
+        return reply("Usage: /debug <resource|all> on|off|<topic,topic>")
     end
     if not target:find("^dimmskii%-") and target ~= "all" then target = "dimmskii-" .. target end
     if not value then return reply(("%s: %s"):format(target, switches[target] or "off")) end
@@ -127,7 +127,7 @@ end, true)
 --       CONFIG[name] = value end            -- the settings it has, typed (missing ones left out)
 --   addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value) CONFIG[name] = value end)
 -- and changes one itself with MTA's set("*resource.name", value) (the resource named, or the change isn't
--- announced as its), as /dimmskiiset does: either way the change
+-- announced as its), as /gamesettings does: either way the change
 -- arrives as onDimmskiiSettingChange on its resource root.
 addEvent("onDimmskiiSettingChange", false)
 local bound = {} -- resource name -> { name -> kind }
@@ -192,17 +192,17 @@ end)
 
 addEventHandler("onResourceStop", root, function(res) bound[getResourceName(res)] = nil end)
 
--- /dimmskiiset [resource] [name value]: the bound settings of our resources. Restricted: command.dimmskiiset.
-addCommandHandler("dimmskiiset", function(source, _, target, name, value)
+-- /gamesettings [resource] [name value]: the bound settings of our resources. Restricted: command.gamesettings.
+addCommandHandler("gamesettings", function(source, _, target, name, value)
     local function reply(msg)
-        if getElementType(source) == "console" then outputServerLog("[dimmskiiset] " .. msg) else outputChatBox(msg, source, 200, 200, 255) end
+        if getElementType(source) == "console" then outputServerLog("[gamesettings] " .. msg) else outputChatBox(msg, source, 200, 200, 255) end
     end
     if not target then
         local names = {}
         for resName in pairs(bound) do names[#names + 1] = resName end
         table.sort(names)
         reply("With settings: " .. (#names > 0 and table.concat(names, ", ") or "none running"))
-        return reply("Usage: /dimmskiiset <resource> [<name> <value>]")
+        return reply("Usage: /gamesettings <resource> [<name> <value>]")
     end
     if not target:find("^dimmskii%-") then target = "dimmskii-" .. target end
     local list = getSettings(target)
@@ -339,11 +339,11 @@ function isActive(name)
     return rootEl ~= nil and rootEl ~= false and not getElementData(rootEl, "dimmskii:dormant")
 end
 
--- /dimmskiistatus: every resource of ours, running, dormant (and why), stopped or failed to load.
--- Restricted: command.dimmskiistatus (dimmskii-player grants it to Admin); works at the console.
-addCommandHandler("dimmskiistatus", function(source)
+-- /status: every resource of ours, running, dormant (and why), stopped or failed to load.
+-- Restricted: command.status (dimmskii-player grants it to Admin); works at the console.
+addCommandHandler("status", function(source)
     local function reply(msg)
-        if getElementType(source) == "console" then outputServerLog("[dimmskiistatus] " .. msg) else outputChatBox(msg, source, 200, 200, 255) end
+        if getElementType(source) == "console" then outputServerLog("[status] " .. msg) else outputChatBox(msg, source, 200, 200, 255) end
     end
     local list = {}
     for _, res in ipairs(getResources()) do
@@ -373,7 +373,7 @@ end, true)
 -- command.cleanpeds (dimmskii-player grants it to Admin); works at the console.
 --   /cleanpeds          every dead ped
 --   /cleanpeds <metres> the dead within that range of you
--- And on its own every autoCleanMinutes (settings, /dimmskiiset dimmskii-core; 0: off), the dead with no player
+-- And on its own every autoCleanMinutes (settings, /gamesettings dimmskii-core; 0: off), the dead with no player
 -- within autoCleanRange m, so nobody sees a body vanish.
 local function cleanDead(keepNear, around, within)
     local players = getElementsByType("player")
@@ -412,7 +412,7 @@ addCommandHandler("cleanpeds", function(source, _, range)
 end, true)
 
 local cleanSettings = { autoCleanMinutes = "number", autoCleanRange = "number" }
-bound["dimmskii-core"] = cleanSettings -- listed and set by /dimmskiiset like everyone's
+bound["dimmskii-core"] = cleanSettings -- listed and set by /gamesettings like everyone's
 local autoTimer
 local function scheduleClean()
     if isTimer(autoTimer) then killTimer(autoTimer) end

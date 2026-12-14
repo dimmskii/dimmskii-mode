@@ -89,11 +89,11 @@ would stand on GTA's human animations.
   first time one shows.
 
 `/animal <species>` (restricted, `command.animal`): one 8 m ahead of you, for testing.
-`/dimmskiidebug wildlife brains`: chases and their ends, and orders a client couldn't give.
+`/debug wildlife brains`: chases and their ends, and orders a client couldn't give.
 
 ## Settings
 
-Through `/dimmskiiset wildlife <name> <value>` (or the admin panel's resource settings; kept in the
+Through `/gamesettings wildlife <name> <value>` (or the admin panel's resource settings; kept in the
 server's `settings.xml`, see [setup.md](setup.md)):
 
 | Setting | Default | |

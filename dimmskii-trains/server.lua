@@ -8,7 +8,7 @@ local population = exports["dimmskii-population"]
 local rules = population:getPersonalityRules()
 local CONFIG = TrainConfig
 
-local counts = {} -- the services' train counts, from the meta.xml settings (/dimmskiiset trains freight 3)
+local counts = {} -- the services' train counts, from the meta.xml settings (/gamesettings trains freight 3)
 for _, service in pairs(CONFIG.services) do counts[service.setting] = service.count end
 
 local trains, lastId = {}, 0  -- id -> train (schedule.lua)
@@ -388,7 +388,7 @@ local function rebuild()
     trains, lastId = Schedule.build(serviceCounts())
 end
 
--- meta.xml settings (/dimmskiiset, dimmskii-core's bindSettings)
+-- meta.xml settings (/gamesettings, dimmskii-core's bindSettings)
 for name, value in pairs(exports["dimmskii-core"]:bindSettings({ freight = "number", passenger = "number", trams = "number" })) do counts[name] = value end
 addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value)
     if value ~= nil then counts[name] = value end
@@ -459,9 +459,9 @@ addCommandHandler("trains", function(source, _, action, value)
         reply("Trains reset: every train back at its start.")
     elseif action == "debug" then
         local core = getResourceFromName("dimmskii-core")
-        if not core or getResourceState(core) ~= "running" then return reply("Train debug needs dimmskii-core (its /dimmskiidebug switches).") end
+        if not core or getResourceState(core) ~= "running" then return reply("Train debug needs dimmskii-core (its /debug switches).") end
         exports["dimmskii-core"]:setDebug("dimmskii-trains", value == "on" and "sync" or nil)
-        reply("Train debug " .. (value == "on" and "on: train lines in the server log." or "off.") .. " (as /dimmskiidebug trains sync)")
+        reply("Train debug " .. (value == "on" and "on: train lines in the server log." or "off.") .. " (as /debug trains sync)")
     elseif CONFIG.services[action] and tonumber(value) then
         local service = CONFIG.services[action]
         set("*dimmskii-trains." .. service.setting, tostring(math.max(0, math.min(8, math.floor(tonumber(value)))))) -- kept across restarts

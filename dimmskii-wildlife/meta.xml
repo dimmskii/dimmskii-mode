@@ -2,7 +2,7 @@
     <info author="Dimmskii Mode" name="Dimmskii wildlife" description="Animals at their places in the countryside (Myths Maker 2.7's animal pack)" version="0.2.0" type="script" edf:definition="edf/dimmskii-wildlife.edf" />
     <include resource="dimmskii-lib" />
     <include resource="dimmskii-core" />
-    <!-- The levers (docs/wildlife.md): change them with /dimmskiiset wildlife <name> <value> or the admin panel. -->
+    <!-- The levers (docs/wildlife.md): change them with /gamesettings wildlife <name> <value> or the admin panel. -->
     <settings>
         <setting name="*enabled" value="true" desc="Animals spawn at all" accept="true,false" />
         <setting name="*species" value="hare,deer,boar,cat,dog,wolf,brownbear,blackbear,puma,leopard" desc="Species that spawn (of those config/wildlife.lua knows), comma-separated" />

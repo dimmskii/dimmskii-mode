@@ -99,14 +99,14 @@ needs its ACL request allowed (step 5): until then the log calls every file miss
 A resource missing what it can't work without goes **dormant**: it keeps running, does nothing, says
 why once (`[dimmskii-core] dimmskii-traffic is dormant: needs dimmskii-paths (no path graph)`), and comes back
 after a restart with its data. Those that depend on another check it each tick, so they come back by
-themselves. `/dimmskiistatus` (console, or admins) lists every resource that isn't plainly running and
+themselves. `/status` (console, or admins) lists every resource that isn't plainly running and
 why. A resource marks itself with `exports["dimmskii-core"]:setDormant(reason)` and checks another with
 `isActive(name)` ([libraries.md](libraries.md)).
 
 **Bodies** stay until whatever made them clears them up, and some never are. `/cleanpeds` (admins,
 or the console) removes every dead ped, `/cleanpeds <metres>` those within that range of you. Every
 30 minutes dimmskii-core does it by itself for the dead with no player within 100 m, so nobody sees a
-body vanish: its settings `autoCleanMinutes` (0: off) and `autoCleanRange` (`/dimmskiiset core`).
+body vanish: its settings `autoCleanMinutes` (0: off) and `autoCleanRange` (`/gamesettings core`).
 
 The path graph (roads, footpaths, traffic lights) ships converted, as map data in
 `[data]/[paths]` ([paths-and-lights.md](paths-and-lights.md)); nothing to copy. Only to convert it
@@ -190,9 +190,9 @@ on every start (`adminRights` in `dimmskii-player/config/player.lua`; the `Conso
 <right name="command.warphere" access="true"></right>
 <right name="command.warps" access="true"></right>
 <right name="command.cleanvehicles" access="true"></right>
-<right name="command.dimmskiidebug" access="true"></right>
-<right name="command.dimmskiiset" access="true"></right>
-<right name="command.dimmskiistatus" access="true"></right>
+<right name="command.debug" access="true"></right>
+<right name="command.gamesettings" access="true"></right>
+<right name="command.status" access="true"></right>
 <right name="command.cleanpeds" access="true"></right>
 <right name="command.animal" access="true"></right>
 <right name="command.pos" access="true"></right>
@@ -228,13 +228,13 @@ exports ([libraries.md](libraries.md)). Requests from an older version (`loadstr
 A resource's levers (densities, caps, aggression) are MTA's own resource settings: the `<settings>` in
 its `meta.xml` hold the defaults, each public (`*name`; MTA's `@` is private: no other resource could read it), and a changed value is kept in the server's
 `settings.xml` (`mods/deathmatch/settings.xml`), so it survives restarts and updates. Change them in
-game or at the console with `/dimmskiiset` (dimmskii-core, restricted: `command.dimmskiiset`), or in the admin
+game or at the console with `/gamesettings` (dimmskii-core, restricted: `command.gamesettings`), or in the admin
 panel's resource settings:
 
 ```text
-/dimmskiiset                         the resources with settings
-/dimmskiiset wildlife                its settings and values ("dimmskii-" can be left out)
-/dimmskiiset peds density 0.6        change one, at once
+/gamesettings                         the resources with settings
+/gamesettings wildlife                its settings and values ("dimmskii-" can be left out)
+/gamesettings peds density 0.6        change one, at once
 ```
 
 So far: dimmskii-wildlife ([wildlife.md](wildlife.md)), dimmskii-peds and dimmskii-traffic (`density`, which

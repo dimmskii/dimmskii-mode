@@ -9,7 +9,7 @@ local ready = Gxt.load(exports["dimmskii-lib"]:parseGameFile("american.gxt", "te
 if not ready then
     outputServerLog("[dimmskii-text] WARNING: american.gxt is missing or not a GXT file: no game text (docs/setup.md, step 3)")
 end
--- Still answers (nil for every key, and callers fall back), but says it's dormant (/dimmskiistatus).
+-- Still answers (nil for every key, and callers fall back), but says it's dormant (/status).
 addEventHandler("onResourceStart", resourceRoot, function()
     if not ready then exports["dimmskii-core"]:setDormant("no american.gxt: every resource falls back to internal names") end
 end)

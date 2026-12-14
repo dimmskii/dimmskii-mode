@@ -86,7 +86,7 @@ definitions.
 3. Move, add or delete elements; their fields show in the properties panel with descriptions.
 4. **Lines:** our EDF script draws paths as arrows, door-to-house links and exit points near the
    camera, and the path graph as roads and footpaths ([paths-and-lights.md](paths-and-lights.md)).
-   `/dimmskiilines` toggles them.
+   `/maplines` toggles them.
 5. Save, then on the game server restart the owner (and the map too, if it's one of the three that run: e.g. `restart dimmskii-data-activities`,
    `restart dimmskii-activities`) to use the changes; commit the `.map`.
 

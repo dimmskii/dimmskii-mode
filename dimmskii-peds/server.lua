@@ -20,7 +20,7 @@ local CONFIG = {
     maxHoldMs = 60000,  -- the longest a ped waits at a kerb before walking somewhere else
     followLost = 25,    -- a follower this far (m) from its slot leaves the group and walks on alone
 }
--- meta.xml settings (/dimmskiiset, dimmskii-core's bindSettings)
+-- meta.xml settings (/gamesettings, dimmskii-core's bindSettings)
 for name, value in pairs(exports["dimmskii-core"]:bindSettings({ density = "number", maxPerPlayer = "number" })) do CONFIG[name] = value end
 addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value) if value ~= nil then CONFIG[name] = value end end)
 

@@ -8,21 +8,21 @@ most 20 per 10 s from a client (repeats within 5 s dropped) and 30 a minute per 
 starts second (after dimmskii-lib), so a joining player's errors while the other resources load are
 caught too.
 
-## Debug switches: `/dimmskiidebug`
+## Debug switches: `/debug`
 
 MTA's own tools only filter what's shown (`debugscript 0-3`, the levels of `outputDebugString`);
 they can't turn a check off. So resources keep their debug checks behind switches, by topic, and
 leave them off unless asked:
 
 ```text
-/dimmskiidebug                          every resource with checks: on or off, and its topics
-/dimmskiidebug peds                     one resource's state ("dimmskii-" can be left out)
-/dimmskiidebug peds on | off            all its topics, or none
-/dimmskiidebug core stuck               just these topics (comma-separated)
-/dimmskiidebug all on | off             every resource at once
+/debug                          every resource with checks: on or off, and its topics
+/debug peds                     one resource's state ("dimmskii-" can be left out)
+/debug peds on | off            all its topics, or none
+/debug core stuck               just these topics (comma-separated)
+/debug all on | off             every resource at once
 ```
 
-Restricted (`command.dimmskiidebug`; dimmskii-player grants it to `Admin`). Works at the server console.
+Restricted (`command.debug`; dimmskii-player grants it to `Admin`). Works at the server console.
 
 - **Where they live:** dimmskii-core's `debug` setting (`settings.xml`, e.g. `dimmskii-core:stuck dimmskii-peds`),
   so they survive restarts. dimmskii-core puts each resource's switch on its root element as element data

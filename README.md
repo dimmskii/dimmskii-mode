@@ -63,7 +63,7 @@ Start here:
 | [docs/libraries.md](docs/libraries.md) | Shared code as services and their exports: `dimmskii-lib` (map data, game files, textures), `dimmskii-text`, `dimmskii-core`, `dimmskii-controls` |
 | [docs/scenes.md](docs/scenes.md) | Static NPCs and parked cars in set places (the lowrider meet) |
 | [docs/todo.md](docs/todo.md) | Dev notes: decided directions not built yet |
-| [docs/debug.md](docs/debug.md) | Debug switches (`/dimmskiidebug`): per-resource checks by topic, the stuck-ped detector, players' errors in the server log |
+| [docs/debug.md](docs/debug.md) | Debug switches (`/debug`): per-resource checks by topic, the stuck-ped detector, players' errors in the server log |
 | [docs/credits.md](docs/credits.md) | Third-party mods we use (authors, sources, terms) and how mod content is handled |
 
 ## Resources
@@ -75,7 +75,7 @@ Start here:
 | `dimmskii-retaildata` | The files from your own GTA:SA install, all in one place, copied at setup (docs/setup.md) |
 | `dimmskii-text` | The game's text (`american.gxt`) for every resource |
 | `dimmskii-controls` | `/use` and `/interact`, every resource's actions as commands, the status line (the game's help box) |
-| `dimmskii-core` | Players' script errors in the server log; debug switches (`/dimmskiidebug`) and the stuck-ped detector |
+| `dimmskii-core` | Players' script errors in the server log; debug switches (`/debug`) and the stuck-ped detector |
 | `dimmskii-player` | Player persistence, spawning, wasted/busted restarts |
 | `dimmskii-paths` | The path graph (GTA:SA's, converted to map data in `[data]/[paths]`); nearest-node, link and navi queries; traffic light stop rule |
 | `dimmskii-lights` | Runs the traffic lights on the vanilla single-player cycle |

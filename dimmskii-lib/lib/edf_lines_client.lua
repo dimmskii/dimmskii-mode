@@ -2,7 +2,7 @@
 -- point's nextid, and spot sets marked as routes) as arrows; links to another element (a burglary
 -- door's house) and exit points (ex, ey, ez: where an entrance or door puts you) as lines; the
 -- path graph (dimmskii-paths: pathnode, pathlink) as roads and footpaths. Only near the camera.
--- /dimmskiilines toggles it. Copied into each resource whose EDF links elements (tools/sync-libs.sh).
+-- /maplines toggles it. Copied into each resource whose EDF links elements (tools/sync-libs.sh).
 local LINKS = { -- element type -> { property, colour, arrow }
     racecheckpoint = { { "nextid", tocolor(255, 210, 0, 230), true } },
     routepoint = { { "nextid", tocolor(128, 255, 0, 230), true } },
@@ -14,7 +14,7 @@ local EXITS = { entrance = tocolor(255, 220, 0, 200), burglarydoor = tocolor(255
 local RANGE = 300
 local shown = true
 
-addCommandHandler("dimmskiilines", function()
+addCommandHandler("maplines", function()
     shown = not shown
     outputChatBox("Dimmskii editor lines " .. (shown and "on" or "off"))
 end)

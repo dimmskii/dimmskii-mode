@@ -49,7 +49,7 @@ Every attribute but `id`, `kind` and the hours falls back to the kind's value.
 - Killing one is no crime and calls no ambulance (`dimmskii:fairGame`).
 
 `encountertest` (console) checks every encounter's kind, id and model files and lists their hours
-and state (out, waiting, killed today). `/dimmskiidebug encounters encounters` logs each one appearing,
+and state (out, waiting, killed today). `/debug encounters encounters` logs each one appearing,
 being cleaned up, going for someone, giving up and being killed.
 
 ## Bigfoot

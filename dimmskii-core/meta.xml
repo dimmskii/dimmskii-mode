@@ -1,7 +1,7 @@
 <meta>
-    <info author="Dimmskii Mode" name="Dimmskii core" description="Server start line; players' script errors in the server log; debug switches (/dimmskiidebug); settings (/dimmskiiset)" version="0.1.0" type="script" />
+    <info author="Dimmskii Mode" name="Dimmskii core" description="Server start line; players' script errors in the server log; debug switches (/debug); settings (/gamesettings)" version="0.1.0" type="script" />
     <settings>
-        <setting name="@debug" value="" friendlyname="Debug switches" desc="Resources with debug checks on: name, or name:topic,topic; space-separated (/dimmskiidebug sets it)" />
+        <setting name="@debug" value="" friendlyname="Debug switches" desc="Resources with debug checks on: name, or name:topic,topic; space-separated (/debug sets it)" />
         <setting name="*autoCleanMinutes" value="30" friendlyname="Auto clean-up (min)" desc="Every this many minutes the dead with no player near are removed (0: off; /cleanpeds does it at once)" />
         <setting name="*autoCleanRange" value="100" friendlyname="Auto clean-up range (m)" desc="A body this near a player stays (nobody sees it vanish)" />
     </settings>

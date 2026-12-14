@@ -422,7 +422,7 @@ end)
 
 addEventHandler("onPlayerQuit", root, function() menus[source] = nil end)
 
--- No data at all: nothing to place, so dormant (docs/setup.md; /dimmskiistatus says why).
+-- No data at all: nothing to place, so dormant (docs/setup.md; /status says why).
 addEventHandler("onResourceStart", resourceRoot, function()
     if not next(MinigameSpots or {}) and not next(RaceTable or {}) then exports["dimmskii-core"]:setDormant("no activity data (dimmskii-data-activities missing or not running)") end
 end)

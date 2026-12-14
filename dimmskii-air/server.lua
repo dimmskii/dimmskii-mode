@@ -7,7 +7,7 @@ local population = exports["dimmskii-population"]
 local rules = population:getPersonalityRules()
 local C = AirConfig
 
-local counts = {} -- fleet counts, from the meta.xml settings (/dimmskiiset air at400 2)
+local counts = {} -- fleet counts, from the meta.xml settings (/gamesettings air at400 2)
 for _, f in ipairs(C.fleet) do counts[f.setting] = f.count end
 
 local crafts = {}   -- id -> craft: { id, kind, model, crew = { model, ... }, heli, current = fn(now) -> leg }
@@ -476,7 +476,7 @@ local function rebuild()
     circuitCrafts(now)
 end
 
--- meta.xml settings (/dimmskiiset, dimmskii-core's bindSettings)
+-- meta.xml settings (/gamesettings, dimmskii-core's bindSettings)
 for name, value in pairs(exports["dimmskii-core"]:bindSettings({ at400 = "number", andromada = "number", shamal = "number", nevada = "number" })) do counts[name] = value end
 addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value)
     if value ~= nil then counts[name] = value end
@@ -545,9 +545,9 @@ addCommandHandler("air", function(source, _, action, value)
         reply("Aircraft reset.")
     elseif action == "debug" then
         local core = getResourceFromName("dimmskii-core")
-        if not core or getResourceState(core) ~= "running" then return reply("Aircraft debug needs dimmskii-core (its /dimmskiidebug switches).") end
+        if not core or getResourceState(core) ~= "running" then return reply("Aircraft debug needs dimmskii-core (its /debug switches).") end
         exports["dimmskii-core"]:setDebug("dimmskii-air", value == "on" and "sync" or nil)
-        reply("Aircraft debug " .. (value == "on" and "on: aircraft lines in the server log." or "off.") .. " (as /dimmskiidebug air sync)")
+        reply("Aircraft debug " .. (value == "on" and "on: aircraft lines in the server log." or "off.") .. " (as /debug air sync)")
     elseif fleetSetting[action] and tonumber(value) then
         set("*dimmskii-air." .. action, tostring(math.max(0, math.min(6, math.floor(tonumber(value))))))
         reply(("%d %s (aircraft reset)."):format(counts[action], action))

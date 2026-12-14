@@ -49,7 +49,7 @@ says what's in it and builds each track's tables from it.
 
 ## The timetable (`schedule.lua`, `config/trains.lua`)
 
-Each service runs a number of trains (settings `freight`, `passenger`, `trams`, 2 each; `/dimmskiiset trains`
+Each service runs a number of trains (settings `freight`, `passenger`, `trams`, 2 each; `/gamesettings trains`
 or `/trains <service> <count>`), spread evenly along its track. All trains of a track run the same
 way, so none meets another head on. Every 500 ms each train:
 

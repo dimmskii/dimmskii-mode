@@ -16,7 +16,7 @@ local CONFIG = {
     cruise = 15, cruiseHighway = 22, -- native autopilot cruise speeds
     panicCruise = 30,
 }
--- meta.xml settings (/dimmskiiset, dimmskii-core's bindSettings)
+-- meta.xml settings (/gamesettings, dimmskii-core's bindSettings)
 for name, value in pairs(exports["dimmskii-core"]:bindSettings({ density = "number", maxPerPlayer = "number" })) do CONFIG[name] = value end
 addEventHandler("onDimmskiiSettingChange", resourceRoot, function(name, value) if value ~= nil then CONFIG[name] = value end end)
 
@@ -557,9 +557,9 @@ addCommandHandler("traffic", function(source, _, action, value)
         reply(("Removed %d traffic vehicles."):format(count))
     elseif action == "debug" then
         local core = getResourceFromName("dimmskii-core")
-        if not core or getResourceState(core) ~= "running" then return reply("Traffic debug needs dimmskii-core (its /dimmskiidebug switches).") end
+        if not core or getResourceState(core) ~= "running" then return reply("Traffic debug needs dimmskii-core (its /debug switches).") end
         exports["dimmskii-core"]:setDebug("dimmskii-traffic", value == "on" and "telemetry" or nil)
-        reply("Traffic debug telemetry " .. (value == "on" and "on: slow units are logged to the server log." or "off.") .. " (as /dimmskiidebug traffic)")
+        reply("Traffic debug telemetry " .. (value == "on" and "on: slow units are logged to the server log." or "off.") .. " (as /debug traffic)")
     elseif action == "density" and tonumber(value) then
         set("*dimmskii-traffic.density", tostring(math.max(0, math.min(300, tonumber(value))) / 100)) -- kept across restarts (onDimmskiiSettingChange applies it)
         reply(("Traffic density set to %d%% of vanilla."):format(CONFIG.density * 100))

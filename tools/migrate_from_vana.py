@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from setup_gamefiles import GROUP, move_old  # noqa: E402
 
 DATABASES = [("vana-player/players.db", "dimmskii-player/players.db"), ("vana-vehicles/vehicles.db", "dimmskii-vehicles/vehicles.db")]
+COMMANDS = (("set", "gamesettings"), ("debug", "debug"), ("status", "status"))  # /vanaset is /gamesettings ...
 CONFIGS = ("mtaserver.conf", "acl.xml", "settings.xml", "editor.conf", "editor_acl.xml")
 
 
@@ -58,7 +59,9 @@ def check_stopped(server):
 
 def rename(text):
     """The old names in a config: vana-lib, resource.vana-lib, command.vanaset ..."""
-    return re.sub(r"(?<![A-Za-z])vana(?=[-:]|(?:set|debug|status)\b)", "dimmskii", text)
+    for old, new in COMMANDS:
+        text = re.sub(r"\bcommand\.(?:vana|dimmskii)%s\b" % old, "command." + new, text)
+    return re.sub(r"(?<![A-Za-z])vana(?=[-:])", "dimmskii", text)
 
 
 def new_conf(text):
@@ -85,9 +88,9 @@ def new_acl(text):
     for name in re.findall(r'<group name="autoGroup_vana-([^"]+)"', text):
         for kind, prefix in (("group", "autoGroup"), ("acl", "autoACL")):
             text = re.sub(r'[ \t]*<%s name="%s_dimmskii-%s">.*?</%s>\r?\n' % (kind, prefix, re.escape(name), kind), "", text, flags=re.S)
-    for command in ("set", "debug", "status"):
-        if "command.vana%s\"" % command in text:
-            text = re.sub(r'[ \t]*<right name="command\.dimmskii%s"[^>]*?(/>|></right>)\r?\n' % command, "", text)
+    for old, new in COMMANDS:
+        if re.search(r'"command\.(?:vana|dimmskii)%s"' % old, text):
+            text = re.sub(r'[ \t]*<right name="command\.%s"[^>]*?(/>|></right>)\r?\n' % new, "", text)
     return rename(text)
 
 
@@ -185,7 +188,7 @@ def main():
         print("Moved %d game files to dimmskii-retaildata" % moved)
     clean_up(server)
     rename_group()
-    print("Done. Start the server; /dimmskiistatus (it was /vanastatus) lists anything that isn't running.")
+    print("Done. Start the server; /status (it was /vanastatus) lists anything that isn't running.")
 
 
 if __name__ == "__main__":

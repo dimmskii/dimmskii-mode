@@ -12,7 +12,7 @@ local CONFIG = {
     density = 1, maxPerPlayer = 12, maxTotal = 60, minSpawnDistance = 30, despawnMargin = 60,
     aggroChance = 0.5, aggroCheckMs = 5000, aggroRange = 25, fleeRange = 14, leash = 60, damageScale = 0.5, tick = 1000,
 }
--- meta.xml settings (/dimmskiiset, dimmskii-core's bindSettings)
+-- meta.xml settings (/gamesettings, dimmskii-core's bindSettings)
 for name, value in pairs(exports["dimmskii-core"]:bindSettings({ enabled = "bool", species = "string", density = "number", maxPerPlayer = "number", maxTotal = "number",
     minSpawnDistance = "number", despawnMargin = "number", aggroChance = "number", aggroCheckMs = "number", aggroRange = "number",
     fleeRange = "number", leash = "number", damageScale = "number" })) do CONFIG[name] = value end

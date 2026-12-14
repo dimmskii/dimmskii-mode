@@ -20,8 +20,8 @@ PlayerConfig = {
     -- Rights our admin commands need, granted to the Admin ACL on start (restricted commands).
     adminRights = { "command.traffic", "command.peds", "command.wanted", "command.shoppoint",
                     "command.setmoney", "command.addmoney", "command.setstat", "command.event",
-                    "command.warp", "command.warphere", "command.warps", "command.cleanvehicles", "command.dimmskiidebug",
-                    "command.dimmskiiset", "command.dimmskiistatus", "command.cleanpeds", "command.animal", "command.pos",
+                    "command.warp", "command.warphere", "command.warps", "command.cleanvehicles", "command.debug",
+                    "command.gamesettings", "command.status", "command.cleanpeds", "command.animal", "command.pos",
                     "command.car", "command.spawncar", "command.trains", "command.air", "command.appearance" },
 
     -- Admin warps (/warp, /warphere, /warps; docs/player.md). Places come from the map data (spots by

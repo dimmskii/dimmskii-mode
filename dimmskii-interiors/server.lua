@@ -170,7 +170,7 @@ addCommandHandler("interiortest", function(source)
     outputServerLog("[interiortest] " .. (ok and "PASS" or "FAIL"))
 end)
 
--- No data at all: nothing to place, so dormant (docs/setup.md; /dimmskiistatus says why).
+-- No data at all: nothing to place, so dormant (docs/setup.md; /status says why).
 addEventHandler("onResourceStart", resourceRoot, function()
     if not next(Entrances or {}) then exports["dimmskii-core"]:setDormant("no entrances (dimmskii-data-interiors missing)") end
 end)

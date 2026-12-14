@@ -36,7 +36,7 @@ their exports, never from their own timers or handlers.
 | --- | --- | --- |
 | `dimmskii-lib` | Map data and the game's data files (server), the game's textures (client) | below |
 | `dimmskii-text` | The game's text (`american.gxt`) | `rawText(key [, table])`, `plainText(key [, table])` (nil when missing), `formatText(text, ...)` (`~1~` filled in), `isReady()`. Server |
-| `dimmskii-core` | Debug switches ([debug.md](debug.md)), settings (`/dimmskiiset`, [setup.md](setup.md)), dormant resources (`/dimmskiistatus`) | `debugOn(topic)`, `debugLog(topic, text)` (either side); `bindSettings(fields)` and the `onDimmskiiSettingChange` event; `setDormant(reason)`, `isActive(name)`, `dormantReason(name)` (server) |
+| `dimmskii-core` | Debug switches ([debug.md](debug.md)), settings (`/gamesettings`, [setup.md](setup.md)), dormant resources (`/status`) | `debugOn(topic)`, `debugLog(topic, text)` (either side); `bindSettings(fields)` and the `onDimmskiiSettingChange` event; `setDormant(reason)`, `isActive(name)`, `dormantReason(name)` (server) |
 | `dimmskii-controls` | Actions, prompts, menus, the status line ([controls.md](controls.md)) | `getActions` (yours, collected), `addPrompt` + `onDimmskiiPromptUse`, `createMenu` + its events, `status(player, text)` |
 | `dimmskii-map` | Map points ([map.md](map.md)) | element data `dimmskii:map:<id>` on your resource root |
 | `dimmskii-trains` | Level crossings ([trains.md](trains.md)) | `getCrossingIndex(kind)`, `getClosedCrossings()` (dimmskii-traffic and dimmskii-peds; optional) |
