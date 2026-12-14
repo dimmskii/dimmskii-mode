@@ -33,6 +33,9 @@ Wanted = {
     heliFromStars = 3, heliWeapon = 29, heliHeight = 22, heliOrbit = 28, -- its circle: up, and out
     -- The gunner's bursts and the pauses between (ms), by stars (ours).
     heliBursts = { [3] = { 1000, 3500 }, [4] = { 1500, 3000 }, [5] = { 2000, 2500 }, [6] = { 2500, 2000 } },
+    -- Each bullet's damage (ten a second), and how far off it can go per metre: at 35 m, about one in six hits someone
+    -- standing still, fewer someone moving.
+    heliDamage = 10, heliSpread = 0.032,
     -- From 4 stars a second helicopter: SAN News' Maverick (488), unless one of the player's was shot
     -- down since their level was last below 3; then another police one (vanilla: CWanted::
     -- NumOfHelisRequired, UseNewsHeliInAdditionToPolice). Its crew of two (pilot, camera) is ours.

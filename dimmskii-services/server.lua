@@ -556,6 +556,23 @@ local function updateHeli(r, players, now)
     if level ~= r.level then orderHeli(r) end
 end
 
+-- The flying client's gunner opens fire: every client near shows it, and judges its own player's hits.
+addEvent("dimmskii-services:heliBurst", true)
+addEventHandler("dimmskii-services:heliBurst", resourceRoot, function(vehicle)
+    local r, now = isElement(vehicle) and responders[vehicle], getTickCount()
+    local gunner = r and r.crew[2]
+    if not r or r.kind ~= "heli" or r.news or r.owner ~= client or r.state == "leaving" or not isElement(gunner) or isPedDead(gunner)
+        or not isElement(r.target) or now - (r.lastBurst or 0) < 1000 then return end
+    r.lastBurst = now
+    local burst = Wanted.heliBursts[math.max(Wanted.heliFromStars, getPlayerWantedLevel(r.target))] or Wanted.heliBursts[Wanted.heliFromStars]
+    local x, y, z = getElementPosition(vehicle)
+    for _, player in ipairs(eligiblePlayers()) do
+        if distanceTo(player, x, y, z) < 300 then
+            triggerClientEvent(player, "dimmskii-services:heliFire", resourceRoot, vehicle, gunner, r.target, burst[1], Wanted.heliDamage, Wanted.heliSpread)
+        end
+    end
+end)
+
 -- With its target indoors and nobody else about, a helicopter hangs where it was until they're out again, or
 -- for INDOORS_MS.
 local INDOORS_MS = 180000
