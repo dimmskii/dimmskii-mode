@@ -1,50 +1,128 @@
--- Players' looks (an in-game test so far: docs/appearance.md): element data `dimmskii:appearance` on the player,
--- { face, skin, cut, cutColour, beard, beardColour }, ids from config/appearance.lua; clients draw it
--- (client.lua). Kept only while this resource runs.
+-- Players' looks (docs/appearance.md): { face, skin, cut, cutColour, beard, beardColour }, ids from
+-- config/appearance.lua. The face and the skin colour are rolled at random the first time a player is seen,
+-- and stay until their save is wiped; the barber (dimmskii-shops) changes the rest. Saved in the player's
+-- record (dimmskii-player). What's drawn is element data `dimmskii:appearance` (client.lua): the saved look, or
+-- what's being tried on.
 local C = AppearanceConfig
-local kept = {} -- serial -> look
+local PARTS = { face = "faces", skin = "skins", cut = "cuts", cutColour = "colours", beard = "beards", beardColour = "colours" }
+local NONE = { skin = "own", beard = "none" } -- a part's value that isn't in its list
+local looks = {} -- player -> saved look
+
+math.randomseed(getRealTime().timestamp + getTickCount())
 
 -- A look with only things there are; anything else is the default's.
 local function clean(look)
     look = type(look) == "table" and look or {}
-    local function pick(list, value, default, none)
-        return (value == none and none) or (type(value) == "string" and appearanceEntry(list, value) and value) or default
+    local out = {}
+    for part, list in pairs(PARTS) do
+        local v = look[part]
+        out[part] = type(v) == "string" and (v == NONE[part] or appearanceEntry(list, v)) and v or C.default[part]
     end
-    local d = C.default
-    return { face = pick("faces", look.face, d.face), skin = pick("skins", look.skin, d.skin, "own"), cut = pick("cuts", look.cut, d.cut),
-        cutColour = pick("colours", look.cutColour, d.cutColour), beard = pick("beards", look.beard, d.beard, "none"),
-        beardColour = pick("colours", look.beardColour, d.beardColour) }
+    return out
 end
 
-local function allowed(player) return hasObjectPermissionTo(player, "command.appearance", false) end
+local function with(look, changes)
+    local out = {}
+    for k, v in pairs(look) do out[k] = v end
+    for k, v in pairs(changes or {}) do out[k] = v end
+    return clean(out)
+end
 
--- Restricted: an admin's test for now.
-addCommandHandler("appearance", function(player)
-    if getElementType(player) ~= "player" then return end
-    if getElementModel(player) ~= 0 then return outputChatBox("Only CJ has an appearance to change.", player, 255, 200, 120) end
-    triggerClientEvent(player, "dimmskii-appearance:menu", resourceRoot)
-end, true)
+-- A face and a skin colour, each from everything there is here (CJ's own face: if its file is).
+local function roll()
+    local faces, skins = {}, { "own" }
+    for _, f in ipairs(C.faces) do
+        if not f.retail or exports["dimmskii-lib"]:gameFileExists(f.file) then faces[#faces + 1] = f.id end
+    end
+    for _, s in ipairs(C.skins) do skins[#skins + 1] = s.id end
+    return { face = faces[math.random(#faces)], skin = skins[math.random(#skins)] }
+end
 
-addEvent("dimmskii-appearance:set", true)
-addEventHandler("dimmskii-appearance:set", resourceRoot, function(look)
-    if not allowed(client) then return end
-    look = look and clean(look) or nil
-    kept[getPlayerSerial(client)] = look
-    if look then setElementData(client, "dimmskii:appearance", look) else removeElementData(client, "dimmskii:appearance") end
-end)
+-- What a part can be, in order: { id, name }.
+function getChoices(part)
+    local out = {}
+    for _, e in ipairs(C[PARTS[part] or ""] or {}) do out[#out + 1] = { id = e.id, name = e.name } end
+    return out
+end
 
--- A client is ready: the look it had.
+function getLook(player) return looks[player] end
+
+-- Changes parts of a player's look (a table of part -> id), for good.
+function setLook(player, changes)
+    if not looks[player] then return false end
+    looks[player] = with(looks[player], changes)
+    setElementData(player, "dimmskii:appearance", looks[player])
+    return exports["dimmskii-player"]:setAppearance(player, looks[player])
+end
+
+-- Shows the player's look with parts changed, without keeping it; no changes: as it's saved.
+function showLook(player, changes)
+    if not looks[player] then return false end
+    return setElementData(player, "dimmskii:appearance", with(looks[player], changes))
+end
+
+-- Whether a part would show on the player as they are; false and why not.
+function canWear(player, part, id)
+    local look = looks[player]
+    if not look then return false, "Not now." end
+    local cut, beard = appearanceEntry("cuts", look.cut), part == "beard" and appearanceEntry("beards", id)
+    if part == "cutColour" and cut.bald and not cut.mesh then return false, "You have no hair to color." end
+    if part == "beardColour" and look.beard == "none" then return false, "You have no facial hair to color." end
+    if beard and beard.model and getPedClothes(player, 17) then return false, "That doesn't fit with your suit." end
+    if beard and not beard.model and cut.face then return false, "That doesn't go with your haircut." end
+    return true
+end
+
+-- The player's look from their record, or a new one for a player who has none.
+local function load(player)
+    if not isElement(player) then return end
+    if not looks[player] then
+        local loaded, saved = exports["dimmskii-player"]:getAppearance(player)
+        if not loaded then return setTimer(load, 1000, 1, player) end
+        if saved then
+            looks[player] = clean(saved)
+        else
+            looks[player] = clean(roll())
+            -- A haircut of the game's they already had.
+            local worn = getPedClothes(player, 1)
+            if worn and appearanceEntry("cuts", worn:lower()) then looks[player].cut = worn:lower() end
+            exports["dimmskii-player"]:setAppearance(player, looks[player])
+        end
+    end
+    setElementData(player, "dimmskii:appearance", looks[player])
+end
+
+-- A client is ready to draw.
 addEvent("dimmskii-appearance:hello", true)
-addEventHandler("dimmskii-appearance:hello", resourceRoot, function()
-    local look = kept[getPlayerSerial(client)]
-    if look then setElementData(client, "dimmskii:appearance", look) end
-end)
+addEventHandler("dimmskii-appearance:hello", resourceRoot, function() load(client) end)
+
+addEventHandler("onPlayerQuit", root, function() looks[source] = nil end)
 
 addEventHandler("onResourceStop", resourceRoot, function()
     for _, player in ipairs(getElementsByType("player")) do removeElementData(player, "dimmskii:appearance") end
 end)
 
--- Console-only: every file named in the config is there, and looks are checked.
+-- The admins' menu (client.lua): changes anything, the face and skin too.
+local function allowed(player) return hasObjectPermissionTo(player, "command.appearance", false) end
+
+addCommandHandler("appearance", function(player)
+    if getElementType(player) ~= "player" then return end
+    if getElementModel(player) ~= 0 then return outputChatBox("Only CJ has an appearance to change.", player, 255, 200, 120) end
+    if looks[player] then triggerClientEvent(player, "dimmskii-appearance:menu", resourceRoot, looks[player]) end
+end, true)
+
+addEvent("dimmskii-appearance:set", true)
+addEventHandler("dimmskii-appearance:set", resourceRoot, function(look)
+    if allowed(client) and type(look) == "table" then setLook(client, look) end
+end)
+
+addEvent("dimmskii-appearance:roll", true)
+addEventHandler("dimmskii-appearance:roll", resourceRoot, function()
+    if not allowed(client) or not setLook(client, roll()) then return end
+    triggerClientEvent(client, "dimmskii-appearance:menu", resourceRoot, looks[client])
+end)
+
+-- Console-only: every file named in the config is there, and looks are checked and rolled right.
 addCommandHandler("appearancetest", function(source)
     if getElementType(source) ~= "console" then return end
     local missing = {}
@@ -62,8 +140,20 @@ addCommandHandler("appearancetest", function(source)
     for _, f in ipairs(C.faces) do if not f.retail then need(f.file) end end
     need("mods/body/player_torso.txd")
     local d = clean({ face = "nobody", skin = 5, cut = "mohawk", beard = "none", beardColour = "pink" })
-    local looks = d.face == C.default.face and d.skin == "own" and d.cut == "mohawk" and d.beard == "none" and d.beardColour == "pink"
-    outputServerLog(("[appearancetest] %d cuts, %d faces, %d beards, files missing: %s; looks checked: %s; CJ's own face here: %s"):format(#C.cuts, #C.faces, #C.beards,
-        #missing == 0 and "none" or table.concat(missing, ", "), tostring(looks), tostring(exports["dimmskii-lib"]:gameFileExists("face_cj.png"))))
-    outputServerLog("[appearancetest] " .. (#missing == 0 and looks and "PASS" or "FAIL"))
+    local checked = d.face == C.default.face and d.skin == "own" and d.cut == "mohawk" and d.beard == "none" and d.beardColour == "pink"
+    -- Rolls: always something there is, and everything there is comes up.
+    local ownFace = exports["dimmskii-lib"]:gameFileExists("face_cj.png")
+    local pairsSeen, count = {}, 0
+    for _ = 1, 2000 do
+        local r = roll()
+        local whole = clean(r)
+        checked = checked and whole.face == r.face and whole.skin == r.skin and (ownFace or r.face ~= "cj")
+        local key = r.face .. "/" .. r.skin
+        if not pairsSeen[key] then pairsSeen[key], count = true, count + 1 end
+    end
+    local all = (ownFace and #C.faces or #C.faces - 1) * (#C.skins + 1)
+    checked = checked and count == all
+    outputServerLog(("[appearancetest] %d cuts, %d faces, %d beards, files missing: %s; looks checked: %s; rolls: %d of %d faces and skins; CJ's own face here: %s")
+        :format(#C.cuts, #C.faces, #C.beards, #missing == 0 and "none" or table.concat(missing, ", "), tostring(checked), count, all, tostring(ownFace)))
+    outputServerLog("[appearancetest] " .. (#missing == 0 and checked and "PASS" or "FAIL"))
 end)

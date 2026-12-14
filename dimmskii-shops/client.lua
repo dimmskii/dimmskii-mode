@@ -26,15 +26,21 @@ local function categoryName(type)
 end
 
 -- What the menu shows right now: categories, or the items (of the chosen category).
-local rebuild
-local function rows()
+local rebuild, rows
+function rows()
     local out = {}
     if menu.categories and not menu.category then
         for _, c in ipairs(menu.categories) do
             for _, item in ipairs(menu.items) do
                 if item.category == c.type then
                     out[#out + 1] = { label = c.name, right = ">", rightColour = ARROW, category = c.type,
-                        run = function() menu.category = c.type rebuild(1) end }
+                        run = function()
+                            menu.category = c.type
+                            -- On what you have now, if it's one to have (the barber's).
+                            local index = 1
+                            for i, r in ipairs(rows()) do if r.entry.current then index = i end end
+                            rebuild(index)
+                        end }
                     break
                 end
             end
@@ -44,6 +50,7 @@ local function rows()
             if not menu.category or item.category == menu.category then
                 local right, colour
                 if item.takeOff then right = nil
+                elseif item.current then right, colour = "CURRENT", OWNED
                 elseif item.owned then right, colour = "OWNED", OWNED
                 else right, colour = "$" .. item.price, PRICE end
                 out[#out + 1] = { label = item.label, entry = item, right = right, rightColour = colour,
@@ -88,16 +95,22 @@ end, false)
 
 addEvent("dimmskii-shops:open", true)
 addEventHandler("dimmskii-shops:open", resourceRoot, function(shopName, kind, items, categories, title)
-    local grouped = kind == "clothes" or kind == "closet" or kind == "tattoo"
+    local grouped = kind == "clothes" or kind == "closet" or kind == "tattoo" or kind == "hair"
     menu = { title = title or TITLES[kind] or shopName, items = items, categories = grouped and categories or nil }
     rebuild(1)
     exports["dimmskii-controls"]:openMenu(list)
 end)
 
 addEvent("dimmskii-shops:result", true)
-addEventHandler("dimmskii-shops:result", resourceRoot, function(ok, text, key, owns)
+addEventHandler("dimmskii-shops:result", resourceRoot, function(ok, text, key, owns, items)
     if not menu then return end
     exports["dimmskii-controls"]:menuMessage(list, text, ok)
+    -- What's on offer changed with it (the barber's: what you have now).
+    if ok and items then
+        menu.items = items
+        menu.previewed = key
+        return rebuild((exports["dimmskii-controls"]:getMenuSelected(list)))
+    end
     if ok and owns then
         for _, item in ipairs(menu.items) do
             if item.key == key then item.owned = true end
@@ -120,4 +133,25 @@ addEventHandler("dimmskii-shops:closeMenu", resourceRoot, close)
 addEvent("dimmskii-shops:camera", true)
 addEventHandler("dimmskii-shops:camera", resourceRoot, function(cam)
     if cam then setCameraMatrix(unpack(cam)) else setCameraTarget(localPlayer) end
+end)
+
+-- Seated at the barber's: in front of the face, wherever the chair's animation put it (the shoulders
+-- say which way it looks), a little to the side the barber isn't on, and clear of the menu.
+local FACE = { distance = 0.95, up = 0.06, side = 0.4, aside = 0.1, fov = 60 }
+addEvent("dimmskii-shops:faceCamera", true)
+addEventHandler("dimmskii-shops:faceCamera", resourceRoot, function(barber)
+    local x, y, z = getPedBonePosition(localPlayer, 8)
+    local rx, ry = getPedBonePosition(localPlayer, 22)
+    local lx, ly = getPedBonePosition(localPlayer, 32)
+    if not menu or not x or not rx or not lx then return end
+    local facing = math.atan2(rx - lx, ly - ry) -- a quarter turn left of left-to-right
+    local bx, by = x, y
+    if isElement(barber) then bx, by = getElementPosition(barber) end
+    local a, b = facing + FACE.side, facing - FACE.side
+    if math.cos(a) * (bx - x) + math.sin(a) * (by - y) > math.cos(b) * (bx - x) + math.sin(b) * (by - y) then a = b end
+    local dx, dy, distance = math.cos(a), math.sin(a), FACE.distance
+    local hit, hx, hy = processLineOfSight(x, y, z, x + dx * (distance + 0.1), y + dy * (distance + 0.1), z + FACE.up, true, false, false, true)
+    if hit then distance = math.max(0.5, getDistanceBetweenPoints2D(x, y, hx, hy) - 0.1) end
+    -- Looking a little to the camera's left puts the face right of the middle.
+    setCameraMatrix(x + dx * distance, y + dy * distance, z + FACE.up, x + dy * FACE.aside, y - dx * FACE.aside, z + 0.02, 0, FACE.fov)
 end)

@@ -194,10 +194,10 @@ addEventHandler("onClientElementDestroy", root, function() if dressed[source] th
 
 addEventHandler("onClientResourceStart", resourceRoot, function() triggerServerEvent("dimmskii-appearance:hello", resourceRoot) end)
 
--- The test menu (/appearance): every choice changes in place and shows at once.
+-- The admins' menu (/appearance): every choice changes in place, shows at once and is kept.
 local MC = exports["dimmskii-controls"]
-local menu = MC:createMenu{ title = "Appearance (test)", x = 40, y = 120, width = 420, rows = 14 }
-local look, view, shirt, ownShirt = nil, "face", "own", nil
+local menu = MC:createMenu{ title = "Appearance", x = 40, y = 120, width = 420, rows = 14 }
+local look, before, view, shirt, ownShirt = nil, nil, "face", "own", nil
 local SHIRTS = { none = { "player_torso", "torso" }, vest = { "vest", "vest" }, tshirt = { "tshirtwhite", "tshirt" }, jacket = { "hoodyAblack", "hoodyA" } }
 
 local function choicesOf(list, first)
@@ -217,12 +217,13 @@ local function rows()
         { id = "cutColour", label = "Hair color", choices = colours, value = look.cutColour },
         { id = "beard", label = "Facial hair", choices = choicesOf("beards", { "None", "none" }), value = look.beard },
         { id = "beardColour", label = "Facial hair color", choices = colours, value = look.beardColour },
-        { heading = "For the test" },
+        { id = "roll", label = "Roll a new face and skin" },
+        { id = "off", label = "Back to how I was" },
+        { heading = "To look at it" },
         { id = "view", label = "Camera", choices = { { "Face", "face" }, { "Back of the head", "back" }, { "Body", "body" } }, value = view },
         { id = "shirt", label = "Shirt (only you see it)", choices = { { "Your own", "own" }, { "None", "none" }, { "Vest", "vest" },
             { "T-shirt", "tshirt" }, { "Hoody", "jacket" } }, value = shirt },
         { id = "show", label = "Show skin in green", choices = { { "No", false }, { "Yes", true } }, value = showSkin },
-        { id = "off", label = "Back to how I was" },
     }
 end
 
@@ -233,14 +234,14 @@ local function wearShirt()
 end
 
 addEvent("dimmskii-appearance:menu", true)
-addEventHandler("dimmskii-appearance:menu", resourceRoot, function()
-    if MC:isMenuOpen(menu) then return end
-    local now = getElementData(localPlayer, "dimmskii:appearance")
-    look = {}
-    for k, v in pairs(type(now) == "table" and now or C.default) do look[k] = v end
+addEventHandler("dimmskii-appearance:menu", resourceRoot, function(now)
+    look = now
+    -- Already open: it was changed for us (rolled).
+    if MC:isMenuOpen(menu) then return MC:setMenuItems(menu, rows(), (MC:getMenuSelected(menu))) end
+    before = {}
+    for k, v in pairs(now) do before[k] = v end
     local texture0, model0 = getPedClothes(localPlayer, 0)
     ownShirt, shirt = { texture0 or "player_torso", model0 or "torso" }, "own"
-    triggerServerEvent("dimmskii-appearance:set", resourceRoot, look)
     MC:setMenuHint(menu, "Left/Right: change   Backspace: done")
     MC:setMenuItems(menu, rows(), 1)
     MC:openMenu(menu)
@@ -257,8 +258,9 @@ addEventHandler("onClientDimmskiiMenuChange", menu, function(_, value, id)
 end, false)
 
 addEventHandler("onClientDimmskiiMenuRun", menu, function(_, id)
+    if id == "roll" then return triggerServerEvent("dimmskii-appearance:roll", resourceRoot) end
     if id ~= "off" then return end
-    triggerServerEvent("dimmskii-appearance:set", resourceRoot, nil)
+    triggerServerEvent("dimmskii-appearance:set", resourceRoot, before)
     MC:closeMenu(menu)
 end, false)
 

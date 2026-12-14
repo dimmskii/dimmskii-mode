@@ -71,25 +71,59 @@ local Flows = {}
 
 Flows.hair = {
     idle = function(ped) play(ped, "HAIRCUTS", "BRB_Loop", true) end,
-    sit = function(player, ped)
+    sit = function(player, ped, c)
         play(player, "HAIRCUTS", "BRB_Sit_In")
-        later(player, 2070, function() play(player, "HAIRCUTS", "BRB_Sit_Loop", true) end)
+        -- Whatever's highlighted meanwhile, so not `later`.
+        setTimer(function()
+            if customers[player] ~= c then return end
+            play(player, "HAIRCUTS", "BRB_Sit_Loop", true)
+            setTimer(function()
+                if customers[player] == c then triggerClientEvent(player, "dimmskii-shops:faceCamera", resourceRoot, ped) end
+            end, 300, 1)
+        end, 2070, 1)
     end,
-    browse = function(player, ped, entry)
-        step(player)
-        if not entry then return end
+    -- As vanilla: the barber steps in, the cut changes as he starts on it, he steps away. A colour
+    -- comes out when he's done. `show` changes what's seen; without it there's nothing to do.
+    browse = function(player, ped, entry, show)
+        local c = step(player)
+        if not show then
+            if c.busy then Flows.hair.idle(ped) end
+            c.busy = nil
+            return
+        end
+        c.busy = true
+        local colour = entry.category == "cutColour" or entry.category == "beardColour"
         play(ped, "HAIRCUTS", "BRB_Cut_In")
-        later(player, 830, function() play(ped, "HAIRCUTS", "BRB_Cut") end)
-        later(player, 830 + 1700, function() play(ped, "HAIRCUTS", "BRB_Cut_Out") end)
-        later(player, 830 + 1700 + 1330, function() Flows.hair.idle(ped) end)
+        later(player, 830, function()
+            play(ped, "HAIRCUTS", "BRB_Cut")
+            if not colour then show() end
+        end)
+        later(player, 830 + 1700, function()
+            play(ped, "HAIRCUTS", "BRB_Cut_Out")
+            if colour then show() end
+        end)
+        later(player, 830 + 1700 + 1330, function(now)
+            now.busy = nil
+            Flows.hair.idle(ped)
+        end)
     end,
     buy = function(player, ped, entry)
-        step(player)
-        local mirror = KeeperLayouts.hair.beards[entry.key] and "BRB_Beard_01" or (math.random(2) == 1 and "BRB_Hair_01" or "BRB_Hair_02")
+        local c = step(player)
+        c.busy = true
+        local beard = entry.category == "beard" or entry.category == "beardColour"
+        local mirror = beard and "BRB_Beard_01" or (math.random(2) == 1 and "BRB_Hair_01" or "BRB_Hair_02")
         play(ped, "HAIRCUTS", "BRB_Buy")
         play(player, "HAIRCUTS", mirror)
-        later(player, 4170, function() Flows.hair.idle(ped) end)
-        later(player, mirror == "BRB_Hair_01" and 3830 or 4500, function() play(player, "HAIRCUTS", "BRB_Sit_Loop", true) end)
+        -- Seen through even if another is highlighted meanwhile, unless one more is bought.
+        c.bought = (c.bought or 0) + 1
+        local nth = c.bought
+        setTimer(function()
+            if customers[player] == c and c.bought == nth then play(player, "HAIRCUTS", "BRB_Sit_Loop", true) end
+        end, mirror == "BRB_Hair_01" and 3830 or 4500, 1)
+        later(player, 4170, function(now)
+            now.busy = nil
+            Flows.hair.idle(ped)
+        end)
     end,
     leave = function(player, ped, done)
         play(player, "HAIRCUTS", "BRB_Sit_Out")
@@ -398,9 +432,10 @@ function keeperSeat(player, shopName)
     return true
 end
 
-function keeperBrowse(player, entry)
+-- `show` (barbers): puts the entry on the customer, called when the keeper gets to it.
+function keeperBrowse(player, entry, show)
     local c = customers[player]
-    if c then Flows[c.layout].browse(player, staff[c.shop], entry) end
+    if c then Flows[c.layout].browse(player, staff[c.shop], entry, show) end
 end
 
 function keeperBought(player, entry)

@@ -58,7 +58,7 @@ its orange marker opens the menu, as vanilla's counters do, and `/use` (F) there
 | Cluckin' Bell, Well Stacked Pizza, Burger Shot | the three meal sizes and a salad | `calories N`: +N health (up to max) and fat; `health N`: +N health |
 | Binco, Pro-Laps, SubUrban, ZIP, Victim, Didier Sachs | shopping.dat's clothes per shop | `addPedClothes` (CJ only) |
 | 24/7 counters | ours: camera, flowers, cane, brass knuckles, spraycan, extinguisher, parachute | Weapon item |
-| Barbers (`BARBERS`, `BARBER2`, `BARBER3`) | shopping.dat's haircuts per shop | `addPedClothes` on the head (CJ only), paid each time |
+| Barbers (`BARBERS`, `BARBER2`, `BARBER3`) | every haircut, facial hair and colour of [appearance.md](appearance.md), at every barber | The player's saved look (CJ only), paid each time |
 | Tattoo parlours (`TATTOO`, `TATTO2`, `TATTO3`) | shopping.dat's tattoos per shop | By body part (`tattooCategories`), paid each time; "Remove tattoo" per body part |
 
 The 24/7 stock is not vanilla; edit it in `config/shops.lua`, along with the weapon ID mapping,
@@ -86,8 +86,17 @@ Each shop type has one layout in interior coordinates (keeper, customer seat, ca
 an offset from it, in `config/keepers.lua`; the keeper models are vanilla's.
 
 - **Barbers:** the barber idles beside the chair. The marker is the chair: sitting down
-  (`BRB_Sit_In`) opens the menu under vanilla's camera; browsing has the barber cut, buying has CJ
-  check the result in the mirror (a beard animation for beard styles), leaving gets CJ up.
+  (`BRB_Sit_In`) takes your hat off and opens the menu: Hair, Hair Color, Facial Hair, Facial Hair Color.
+  - As in vanilla, highlighting one has the barber step in (`BRB_Cut_In`); the cut changes as he starts on it
+    (`BRB_Cut`) and he steps away (`BRB_Cut_Out`). A colour comes out when he's done. Scrolling on
+    starts him over, with what was showing left on until then.
+  - Each thing bought is paid once, every time it's bought; what you have says CURRENT. CJ checks it in the
+    mirror (`BRB_Hair_01/02`, or `BRB_Beard_01` for facial hair). Leaving puts back what you didn't buy, and your hat.
+  - Prices: `barber` in `config/shops.lua`, else shopping.dat's for the game's own cuts.
+  - The camera (ours, once seated) is in front of the face, found from the head and shoulders, on the side away
+    from the barber (`FACE` in `client.lua`).
+  - What wouldn't show isn't done or charged: a colour for hair you don't have, painted facial hair on the emo cut
+    (its own face), a 3D beard with a full suit on.
 - **Tattoo parlours:** the artist sits at the kit. Choosing a body part has CJ and the artist take
   that part's pose (`TAT_<part>_In/Pose/Out`); leaving gets CJ up. Vanilla also animates the kit
   object, which MTA can't do yet, so the kit stays still.

@@ -114,6 +114,20 @@ function setProgress(player, key, value)
     return true
 end
 
+-- The player's look (dimmskii-appearance rolls it once and checks it; only kept here). Two results:
+-- whether the player's record is loaded, and the look in it (nil: none yet).
+function getAppearance(player)
+    local d = data[player]
+    return d ~= nil, d and d.appearance or nil
+end
+
+function setAppearance(player, look)
+    local d = data[player]
+    if not d or type(look) ~= "table" then return false end
+    d.appearance = look
+    return savePlayer(player)
+end
+
 local function maxHealth(player)
     return 100 + (getPedStat(player, 24) - 569) * 76 / 431
 end
@@ -371,12 +385,14 @@ addCommandHandler("playertest", function(source)
     local ok = true
     local record = fresh()
     record.money, record.weapons[2], record.clothes[0] = 1234, { id = 22, total = 68, clip = 17 }, { texture = "vest", model = "vest" }
+    record.appearance = { face = "white", skin = "tan" }
     local json = toJSON(record, true)
     dbExec(db, "INSERT OR REPLACE INTO players (serial, name, data, updated) VALUES (?, ?, ?, ?)", "TEST", "test", json, 0)
     local rows = dbPoll(dbQuery(db, "SELECT data FROM players WHERE serial = ?", "TEST"), -1)
     local back = rows and rows[1] and fromJSON(rows[1].data)
     local weapons = back and numericKeys(back.weapons)
     ok = back and back.money == 1234 and weapons[2] and weapons[2].clip == 17 and numericKeys(back.clothes)[0].texture == "vest"
+        and type(back.appearance) == "table" and back.appearance.skin == "tan"
     dbExec(db, "DELETE FROM players WHERE serial = ?", "TEST")
     ok = ok and #Restarts.hospital > 0 and #Restarts.police > 0
     local h = nearest(Restarts.hospital, 2495, -1687, 13)

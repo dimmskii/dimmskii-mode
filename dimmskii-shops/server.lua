@@ -46,12 +46,32 @@ local function miscStock(shopName)
     return own and own.items or ShopConfig.misc
 end
 
+-- Everything a barber does, from dimmskii-appearance: the key is "<part>:<id>", the category the part; what the
+-- player has now is `current`.
+local function barberCatalogue(player)
+    local A = exports["dimmskii-appearance"]
+    local look = player and A:getLook(player) or {}
+    local items = {}
+    for _, c in ipairs(ShopConfig.barber.categories) do
+        local part, own = c.type, ShopConfig.barber.prices[c.type]
+        local function add(id, name)
+            local vanilla = part == "cut" and prices.haircuts and prices.haircuts[id]
+            items[#items + 1] = { key = part .. ":" .. id, label = name, category = part, current = look[part] == id,
+                price = own[id] or vanilla and tonumber(vanilla[#vanilla]) or own.default }
+        end
+        if part == "beard" then add("none", "Shave") end
+        for _, choice in ipairs(A:getChoices(part) or {}) do add(choice.id, choice.name) end
+    end
+    return items
+end
+
 -- The menu for one shop and player: { key, label, price, category, owned } per item. Clothes carry
 -- their apparel category (shopping.dat's clothes type) and whether the player already owns them,
 -- plus a "take off" entry per category.
 local function catalogue(shopName, player)
     local point = ShopPoints[shopName]
     local items = {}
+    if point.kind == "hair" then return barberCatalogue(player) end
     if point.kind == "closet" then
         -- Every clothing item the player owns, all chains combined, by category.
         for _, name in ipairs(player and playerCall("getOwned", player, "clothes") or {}) do
@@ -94,7 +114,6 @@ local function catalogue(shopName, player)
         local f
         if point.kind == "weapons" then f = prices.weapons[name]
         elseif point.kind == "food" then f = prices.food[name]
-        elseif point.kind == "hair" then f = prices.haircuts[name]
         elseif point.kind == "tattoo" then f = prices.tattoos[name]
         else f = prices.clothes[name] end
         if f then
@@ -165,8 +184,11 @@ local function deliver(player, kind, key, shopName)
         end
     elseif kind == "hair" then
         if getElementModel(player) ~= 0 then return false, "Only CJ can get a haircut here." end
-        local f = prices.haircuts[key]
-        addPedClothes(player, f[1], f[3], tonumber(f[4]))
+        local A = exports["dimmskii-appearance"]
+        local part, id = key:match("^(%a+):(.+)$")
+        local ok, reason = A:canWear(player, part, id)
+        if not ok then return false, reason end
+        if not A:setLook(player, { [part] = id }) then return false, "Not now." end
     elseif kind == "tattoo" then
         if getElementModel(player) ~= 0 then return false, "Only CJ can get a tattoo here." end
         local part = tonumber(key:match("^takeoff:(%d+)$"))
@@ -223,15 +245,16 @@ end
 
 function getSexAppeal(player)
     if not isElement(player) or getElementModel(player) ~= 0 then return 0 end
-    local points = 0
+    -- The haircut is dimmskii-appearance's; one that isn't the game's counts as the plain one.
+    local look = exports["dimmskii-appearance"]:getLook(player)
+    local cuts = prices.haircuts or {}
+    local points = sexyOf(look and cuts[look.cut] or cuts.player_face)
     for slot = 0, 17 do
         local texture = getPedClothes(player, slot)
-        if texture then
+        if texture and slot ~= 1 then
             texture = texture:lower()
             local f = prices.clothes and prices.clothes[texture]
-            if slot == 1 then
-                for _, h in pairs(prices.haircuts or {}) do if h[1]:lower() == texture then f = h break end end
-            elseif slot >= 4 and slot <= 12 then
+            if slot >= 4 and slot <= 12 then
                 f = prices.tattoos and prices.tattoos[texture] or f
             end
             points = points + sexyOf(f)
@@ -278,6 +301,8 @@ local function openMenu(player, shopName, kind, categories)
     if not seated then return false, why end
     open[player] = shopName
     if WEARABLE[kind] and getElementModel(player) == 0 then snapshotClothes(player) else outfits[player] = nil end
+    -- Hats come off in the barber's chair; the snapshot gives it back.
+    if kind == "hair" and outfits[player] then removePedClothes(player, 16) end
     local own = ShopConfig.stocks[shopName]
     triggerClientEvent(player, "dimmskii-shops:open", resourceRoot, shopName, kind, catalogue(shopName, player), categories, own and own.title)
     return true
@@ -285,6 +310,8 @@ end
 
 local function closeMenu(player, instant)
     restoreClothes(player)
+    local point = ShopPoints[open[player]]
+    if point and point.kind == "hair" then exports["dimmskii-appearance"]:showLook(player) end
     open[player], outfits[player] = nil, nil
     keeperLeave(player, instant)
 end
@@ -297,6 +324,26 @@ function interruptCustomer(player)
     end
 end
 
+-- The barber shows what's highlighted: he gets to work on it, and then it's seen (keepers.lua).
+local function previewHair(player, item)
+    local A = exports["dimmskii-appearance"]
+    if not item or getElementModel(player) ~= 0 then
+        A:showLook(player)
+        return keeperBrowse(player)
+    end
+    local part, id = item.category, item.key:match(":(.+)$")
+    local ok, reason = A:canWear(player, part, id)
+    if not ok then
+        A:showLook(player)
+        keeperBrowse(player)
+        return triggerClientEvent(player, "dimmskii-shops:result", resourceRoot, false, reason)
+    end
+    -- On already (what you have, when the list opens): nothing to cut.
+    local seen = getElementData(player, "dimmskii:appearance")
+    if type(seen) == "table" and seen[part] == id then return keeperBrowse(player) end
+    keeperBrowse(player, item, function() A:showLook(player, { [part] = id }) end)
+end
+
 addEvent("dimmskii-shops:preview", true)
 addEventHandler("dimmskii-shops:preview", resourceRoot, function(key)
     local shopName = open[client]
@@ -306,6 +353,7 @@ addEventHandler("dimmskii-shops:preview", resourceRoot, function(key)
     for _, entry in ipairs(type(key) == "string" and catalogue(shopName, client) or {}) do
         if entry.key == key then item = entry break end
     end
+    if point.kind == "hair" then return previewHair(client, item) end
     keeperBrowse(client, item)
     if not outfits[client] then return end
     restoreClothes(client)
@@ -323,6 +371,7 @@ addEventHandler("dimmskii-shops:buy", resourceRoot, function(key)
         if entry.key == key then item = entry break end
     end
     if not item then return end
+    if item.current then return triggerClientEvent(client, "dimmskii-shops:result", resourceRoot, false, "You have that already.") end
     -- Owned clothes (and taking things off) are free: you're just putting them on.
     local price = item.owned and 0 or item.price
     if getPlayerMoney(client) < price then
@@ -332,11 +381,12 @@ addEventHandler("dimmskii-shops:buy", resourceRoot, function(key)
     if not ok then return triggerClientEvent(client, "dimmskii-shops:result", resourceRoot, false, reason) end
     if price > 0 then takePlayerMoney(client, price) end
     if point.kind == "clothes" and not item.owned then playerCall("grantOwned", client, "clothes", key) end
-    if outfits[client] then snapshotClothes(client) end
+    if outfits[client] and point.kind ~= "hair" then snapshotClothes(client) end
     keeperBought(client, item)
     savePlayer(client)
     local verb = item.takeOff and point.kind == "tattoo" and "Removed" or point.kind == "fighting" and (item.owned and "Fighting style" or "Learned") or item.takeOff and "Took off" or item.owned and "Wearing" or "Bought"
-    triggerClientEvent(client, "dimmskii-shops:result", resourceRoot, true, verb .. ": " .. item.label, key, point.kind == "clothes" or point.kind == "fighting")
+    triggerClientEvent(client, "dimmskii-shops:result", resourceRoot, true, verb .. ": " .. item.label, key, point.kind == "clothes" or point.kind == "fighting",
+        point.kind == "hair" and catalogue(shopName, client) or nil)
 end)
 
 -- Vending machines and food carts ([data]/dimmskii-data-shops/shops.map, config/vendorkinds.lua).
@@ -389,7 +439,8 @@ local function serve(player, shopName)
     if not point or getPedOccupiedVehicle(player) then return false end
     -- Without a keeper to seat them, customers stand at the counter.
     if not Keepers[shopName] and not nearPoint(player, point) then return false, "Walk up to the counter." end
-    local categories = point.kind == "tattoo" and ShopConfig.tattooCategories or ShopConfig.clothesCategories
+    local categories = point.kind == "tattoo" and ShopConfig.tattooCategories or point.kind == "hair" and ShopConfig.barber.categories
+        or ShopConfig.clothesCategories
     local ok, why = openMenu(player, shopName, point.kind, categories)
     if not ok then return false, why end
 end
@@ -448,10 +499,13 @@ addEventHandler("onResourceStart", resourceRoot, function()
     for shopName, point in pairs(ShopPoints) do placeMarker(shopName, point) end
 end)
 
+-- Before dimmskii-player saves them: what was only tried on comes off.
 addEventHandler("onPlayerQuit", root, function()
+    restoreClothes(source)
     keeperLeave(source, true)
     open[source], lastVend[source], outfits[source] = nil, nil, nil
-end)
+end, true, "high")
+addEventHandler("onResourceStop", resourceRoot, function() for player in pairs(open) do closeMenu(player, true) end end)
 addEventHandler("onPlayerWasted", root, function() if open[source] then closeMenu(source, true) end end)
 
 -- Admin: put a shop's point where you stand, and print the map element to keep it (or move it in
@@ -522,6 +576,17 @@ addCommandHandler("shoptest", function(source)
     outputServerLog(("[shoptest] barber sells %d (e.g. %s $%d), tattoo parlour %d (e.g. %s $%d)"):format(#barber,
         barber[2] and barber[2].label or "?", barber[2] and barber[2].price or 0, #tattoo, tattoo[1] and tattoo[1].label or "?", tattoo[1] and tattoo[1].price or 0))
     ok = ok and #barber > 0 and #tattoo > 0
+    -- The barber has something in each part, each with a price, and shopping.dat's where it has one.
+    local parts, cornrows = {}, nil
+    for _, item in ipairs(barber) do
+        parts[item.category] = (parts[item.category] or 0) + 1
+        if type(item.price) ~= "number" or item.price <= 0 then ok = false; outputServerLog("[shoptest] FAIL no price for " .. item.key) end
+        if item.key == "cut:cornrows" then cornrows = item.price end
+    end
+    outputServerLog(("[shoptest] barber: %s hair, %s hair colors, %s facial hair, %s facial hair colors; cornrows $%s"):format(tostring(parts.cut), tostring(parts.cutColour),
+        tostring(parts.beard), tostring(parts.beardColour), tostring(cornrows)))
+    for _, c in ipairs(ShopConfig.barber.categories) do ok = ok and (parts[c.type] or 0) > 0 end
+    ok = ok and cornrows == 500
     local vendorKinds = {}
     for _, v in ipairs(Vendors) do
         if not VendorKinds[v.kind] then ok = false; outputServerLog("[shoptest] FAIL unknown vendor kind " .. v.kind) end

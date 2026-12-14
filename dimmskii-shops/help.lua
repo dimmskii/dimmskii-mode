@@ -6,6 +6,9 @@ HelpPages = {
   /buyfood (Cluckin' Bell, Burger Shot, Well Stacked Pizza), /buyweapons (Ammu-Nation), /buyclothes, /buyitems (24/7), /haircut, /tattoo, /learnstyle (gyms), /changeclothes (the safehouse closet: its marker in the changing room).
 In /interact, click the keeper for the same.]],
       see = { "controls", "use" } },
+    { name = "barber", topic = true, summary = "Barbers: hair, facial hair and their colors",
+      text = [[Sit down on the marker at a barber's chair. Four lists: Hair, Hair Color, Facial Hair and Facial Hair Color. Stop on one and the barber shows it on you; Enter keeps it and pays for it, once each time. Leaving puts back whatever you didn't buy. Your face and skin color are your own, given at random when you first played.]],
+      see = { "buyfood", "appearance" } },
     { name = "spray", topic = true, summary = "Pay 'n' Spray: drive in and stop to get your vehicle fixed ($100)",
       text = [[Ten Pay 'n' Sprays, where vanilla has them (the spray can on the radar). Drive in and stop: the door comes down, the spray hisses, and your vehicle comes out repaired for $100. It only repairs: same colour, and your wanted level stays as it is. Nothing to fix, no charge. Mod garages repair too (Repair, at the top of their menu).]],
       see = { "garages" } },

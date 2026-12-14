@@ -6,10 +6,8 @@ KeeperLayouts = {
     hair = {
         keeper = { 414.273, -18.002, 1000.86, 180 },
         customer = { 414.3, -19.9, 1000.806, 90 },
-        camera = { 412.649, -19.7078, 1001.9915, 413.3581, -19.0046, 1002.0428 },
-        -- Styles that get the beard-checking animation instead of a hair one.
-        beards = { TASH = true, GOATEE = true, BEARD = true, AFROT = true, AFROB = true, AFROGOT = true,
-                   BLADBEA = true, BALDTSH = true, BALDGOT = true },
+        -- Vanilla's for sitting down; once seated, ours is on the face (client.lua), not behind as vanilla's.
+        camera = { 412.0009, -19.8018, 1001.7647, 412.8502, -19.2749, 1001.7975 },
     },
     tattoo = {
         keeper = { -201.668, -6.217, 1001.28, 155 },

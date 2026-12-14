@@ -13,6 +13,7 @@ and applied on the server; clients never report their own values.
 | Weapons | per slot: weapon, total ammo, ammo in the clip, and which weapon is in hand |
 | Fighting style | `getPedFightingStyle` (learned at the gyms) |
 | Position | where the player left, if `spawnAtLastPosition` is on |
+| Look | face, skin colour, hair, facial hair and their colours (`getAppearance`, `setAppearance`; [appearance.md](appearance.md)) |
 | Owned items | by kind, e.g. every clothing item ever bought (`isOwned`, `grantOwned`, `getOwned` exports) |
 
 Records live in `dimmskii-player/players.db` (SQLite, one JSON record per serial, gitignored). They

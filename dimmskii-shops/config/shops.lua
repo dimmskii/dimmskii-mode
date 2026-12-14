@@ -36,6 +36,20 @@ ShopConfig = {
     -- first column of shopping.dat's price sections (clothes: the texture name).
     prices = {
     },
+    -- Barbers: every one does every haircut, facial hair and colour there is (dimmskii-appearance's
+    -- config/appearance.lua), paid each time. A haircut of the game's costs what shopping.dat says, unless it's here.
+    barber = {
+        categories = { { type = "cut", name = "Hair" }, { type = "cutColour", name = "Hair Color" },
+            { type = "beard", name = "Facial Hair" }, { type = "beardColour", name = "Facial Hair Color" } },
+        prices = {
+            cut = { default = 300, rugged = 200, longhair = 250, longcornrows = 600, locdog = 600, irokese = 250, striped = 250,
+                combed = 150, slickback = 200, braids = 500, dreads = 600 },
+            beard = { default = 80, none = 20, tash = 50, goatee = 100, smallgoatee = 80, full = 150, long = 200 },
+            -- Colours hair grows in cost less than dye.
+            cutColour = { default = 150, black = 50, darkbrown = 50, brown = 50, ginger = 50, blond = 50, grey = 50, white = 50 },
+            beardColour = { default = 100, black = 30, darkbrown = 30, brown = 30, ginger = 30, blond = 30, grey = 30, white = 30 },
+        },
+    },
     -- Clothes menus are grouped by apparel category (shopping.dat's clothes type), in this order.
     clothesCategories = {
         { type = 0, name = "Torso" }, { type = 2, name = "Legs" }, { type = 3, name = "Shoes" },

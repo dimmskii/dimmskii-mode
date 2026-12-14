@@ -1,11 +1,24 @@
 # Player appearance (`dimmskii-appearance`)
 
 Every player is CJ with a face, a skin colour, a haircut and facial hair of their own, over any clothes.
-**An in-game test so far** (2026-12-13): admins change theirs with `/appearance`
-(`command.appearance`); it isn't saved or sold yet, and is in `mtaserver.conf` with the rest. What comes next: [todo.md](todo.md).
+- **Face and skin colour** are rolled once, the first time a player is seen: each at random from everything the
+  server has, one apart from the other. They stay until the player's save is wiped (their row in
+  `dimmskii-player/players.db`, deleted while they're away).
+- **Haircut, facial hair and their colours** are the barber's ([shops.md](shops.md)). New players start with the
+  plain black cut; those who already had a haircut of the game's keep it.
+- **Saved** in the player's record with their money and clothes, by serial ([player.md](player.md)).
+- `/appearance` (`command.appearance`): an admin's menu that changes any of it, and rolls a new face and skin.
 
-A look is element data `dimmskii:appearance` on the player: `{ face, skin, cut, cutColour, beard,
-beardColour }`, ids from `config/appearance.lua`, checked by the server, drawn by every client.
+A look is `{ face, skin, cut, cutColour, beard, beardColour }`, ids from `config/appearance.lua`, checked by the
+server. What clients draw is element data `dimmskii:appearance`: the saved look, or one being tried on.
+
+| Export (server) | |
+| --- | --- |
+| `getLook(player)` | the saved look |
+| `setLook(player, { part = id, ... })` | changes parts of it and saves |
+| `showLook(player [, { part = id, ... }])` | shows it with parts changed, unsaved; without changes, as saved |
+| `getChoices(part)` | `{ id, name }` of everything a part can be |
+| `canWear(player, part, id)` | whether it would show on them; false and why not |
 
 - **The head** (`head.fx`, on `cj_ped_head`): the bald face in the skin colour, the hair picture over it
   in its colour, the facial hair in its own. All of them use the game's head layout, so any cut goes
@@ -30,4 +43,4 @@ beardColour }`, ids from `config/appearance.lua`, checked by the server, drawn b
 - **Files:** `mods/` (credits.md). CJ's own face comes from the game's picture, so it's not in the
   repository: it's `face_cj.png` in dimmskii-retaildata; without it that face isn't
   offered. All are made by `assets.py` and `assets2.py` in `~/ProjectVana/notes/appearance` on the dev machine.
-- `appearancetest` (console): the files are there and looks are checked.
+- `appearancetest` (console): the files are there, looks are checked, and every face and skin can be rolled.

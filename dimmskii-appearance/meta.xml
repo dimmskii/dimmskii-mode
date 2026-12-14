@@ -1,12 +1,18 @@
 <meta>
-    <info author="Dimmskii Mode" name="Dimmskii appearance" description="Players' faces, skin colours, haircuts and facial hair (an in-game test so far)" version="0.1.0" type="script" />
+    <info author="Dimmskii Mode" name="Dimmskii appearance" description="Players' faces, skin colours, haircuts and facial hair" version="0.1.0" type="script" />
     <include resource="dimmskii-controls" />
     <include resource="dimmskii-lib" />
+    <include resource="dimmskii-player" />
     <script src="config/appearance.lua" type="shared" />
     <script src="server.lua" type="server" />
     <script src="client.lua" type="client" />
     <script src="help.lua" type="server" />
     <export function="getHelpPages" type="server" />
+    <export function="getChoices" type="server" />
+    <export function="getLook" type="server" />
+    <export function="setLook" type="server" />
+    <export function="showLook" type="server" />
+    <export function="canWear" type="server" />
     <file src="head.fx" />
     <file src="body.fx" />
     <file src="beard.fx" />

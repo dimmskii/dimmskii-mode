@@ -7,7 +7,7 @@ Decided directions not built yet. Each entry: what, why, and where it starts.
 - **Replace:** `docs/screenshots/dance-floor.webp` shows the game's colour codes in the dance messages
   ("~R~BAD"), `convenience-store.webp` and `car-customization.webp` the menu's title over its first row. All fixed 2026-12-13; new shots once
   that's been seen in game, under the same names.
-- **Add more:** the mod garage's Lights and Wheel Color, barbershops once they're done, the airport, the gym,
+- **Add more:** the mod garage's Lights and Wheel Color, the barber, the airport, the gym,
   wildlife. Captions are in the README's table.
 
 ## Vehicle systems as server actions (radio, sirens, horn ...)
@@ -43,38 +43,27 @@ Decided directions not built yet. Each entry: what, why, and where it starts.
 - **To decide:** our locale model (language + region, fallback chain), and whether vanilla strings
   stay a separate optional layer, get rewritten in our own words, or both, before building it.
 
-## Player appearance (`dimmskii-appearance`): skins, hair, beards, colours
+## Player appearance (`dimmskii-appearance`)
 
-The user's sources are in `/mnt/shared/gtacharacter` (scanned 2026-12-13). The in-game test is built ([appearance.md](appearance.md), `/appearance`); the
-barber, saving and the separate beard and hair meshes aren't.
+Faces and skin colours (rolled once per player), hair, facial hair and colours are built, saved and sold by the
+barber (2026-12-14): [appearance.md](appearance.md). The user's sources are in `/mnt/shared/gtacharacter`,
+the scripts that made ours in `~/ProjectVana/notes/appearance` on the dev machine. Left:
 
-- **What:** every player is CJ (model 0) wearing any clothes, with a **face** of their own (what is left of a
-  "skin" once hair, beard and colour are separate), and a skin colour. Haircuts and facial hair are separate, each with a colour. All of it kept per
-  player like clothes and stats. The barber sells cut, facial hair and colour (a grid, as the
-  garage's) with the camera on the face, not from the barber's side.
-- **What the files showed:** every haircut is a whole head: face, skin and hair in one mesh and one
-  picture. The face sits in the same place in that picture in all of them but one (the emo head, a
-  different layout). So tinting the picture tints the face too, and a haircut brings its own skin.
-- **Plan:** the head is drawn by a shader on `cj_ped_head`, per player: the skin's bald face, the hair
-  (grey, with a mask) in its colour over it, then painted facial hair in its own. One hair picture
-  then fits every skin. Beards and hair that are separate meshes (made for the hat slot: they have
-  only Fat and Normal shapes) go on the head bone, so hats still work.
-- **Hair pictures, done (2026-12-13):** cut out, greyed and checked on rendered heads in several colours, faces
-  and skin colours: 13 cuts from the white CJ pack, 7 third-party ones, and painted beard, goatee and moustache. Masks come
-  from comparing two versions of a picture (black and blond, bald and not). Results in
-  `/mnt/shared/gtacharacter/converted`; scripts on the dev machine, `~/ProjectVana/notes/appearance`.
-  Left: Loc Dog's charms take the hair's colour; the emo head is not used.
-- **Skin colour:** the bald faces bleach well (eyes and teeth left alone). For the body: one grey
-  `player_torso` for everyone, its transparency set to a marker value. The game pastes clothes over
-  it with their own, so a shader on `cj_ped_torso` can tell skin from cloth and colour only the skin, per
-  player. Shorts, sandals and bare legs have skin painted in: theirs need the same marker.
-- **Sizes:** the game layers body pictures pixel by pixel, unchecked, so everything on one body part must be
-  the same size. The white CJ pack is all 1024 (926 MB unpacked); scale it to vanilla's size, and
-  scale any other clothes to it. The head is one layer, so it can be larger.
-- **New names:** the server's `addPedClothes` only takes vanilla names; clients can add more
-  (`engineAddClothingTXD`, `engineAddClothingModel`, `addClothingModel`), so ours are synced as
-  element data and put on by each client.
-- **Haircuts kept:** player_face, bald, highfade, highafro, wedge, slope, jhericurl, cornrows, cornrowsb,
-  tramline, groovecut, mohawk, afro, flattop, elvishair. Hidden: the 18 named for a colour or facial hair.
-- **To check in game first:** that the marker survives the game's outfit builder (it copies the body picture; its
-  blending for fat and muscle should only touch colour).
+- **Skin in clothes:** legs in shorts and feet in sandals stay CJ's; they need the grey and marker the body has. Some
+  shirts and jackets have CJ's dark neck painted in.
+- **Hats** don't trim our haircuts.
+- **The barber's scissors** are silent: vanilla's is a mission sound whose bank isn't known yet.
+- **An admin command to wipe a player's save** (a new face with it): for now, the row in `players.db`.
+
+## Game types, loadouts and team deathmatch (later)
+
+The user's idea (2026-12-14), not designed yet. The freeroam stays as it is; these are resources on top.
+
+- **Game types:** a "gametypes" or "gamemodes" resource, or each its own (`tdm` first), run as matches.
+- **Loadouts:** a resource of its own, optional: weapons (with their settings) and clothes. A game type can
+  use it or not; with team deathmatch, one loadout per team archetype.
+- **Clothes by archetype:** picked from a restricted selection, such as yellow rags and pants for the Vagos.
+- **Maps:** a base per team, and objectives: an objective map and a loadout selector.
+- **Settings** for all of it, bases per team included.
+- **To decide:** how the two work together, and what a match does with a player's own clothes, weapons and money (their
+  freeroam save shouldn't change).
