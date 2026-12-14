@@ -11,8 +11,8 @@ local SHOT_MS, READY_MS = 100, 300 -- between shots; from the gun appearing to t
 local helis = {} -- vehicle -> { crew, target, leaving, news, opts, v, seen, ... }
 
 -- opts: out, up (the circle), burst, pause (ms; by the target's stars), from config/wanted.lua.
--- The gun: the game's drive-by needs the vehicle's shooting poses, and helicopters have none (vehicles.ide: "null"), so a
--- ped in one drops the order. The gunner's gun is MTA's own (createWeapon) at the door instead. The flying client says
+-- The gun: the game lets nobody lean out of a helicopter (CVehicle::CanPedLeanOut, 0x6D5CF0: nor a plane, boat or
+-- train), so a drive-by order ends at once there. The gunner's gun is MTA's own (createWeapon) at the door instead. The flying client says
 -- when; the server has every client near fire the burst (dimmskii-services:heliFire), each judging its own player's hits.
 addEvent("dimmskii-services:heli", true)
 addEventHandler("dimmskii-services:heli", resourceRoot, function(vehicle, crew, target, leaving, news, opts)

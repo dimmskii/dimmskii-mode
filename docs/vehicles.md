@@ -183,8 +183,9 @@ exports) take `{ head, tail, wheel }`, each `{ r, g, b }`, or nil for standard.
 ## Drive-by mode (`driveby.lua`)
 
 Mouse2 in a vehicle (the game's "Vehicle mouse look" control, wherever the player has it) runs the hidden
-action `/driveby`: lean out with a gun, press again to get back in. The driver and every passenger, in
-any vehicle; only the driver of one with guns of its own can't (`armed`: both fire on the same key).
+action `/driveby`: lean out with a gun, press again to get back in. The driver and every passenger, on
+the road; only the driver of one with guns of its own can't (`armed`: both fire on the same key). Nobody in a helicopter, plane, boat
+or train: the game lets nobody lean out of those (`CVehicle::CanPedLeanOut`) and would end it at once.
 
 - **The state** is the game's, not ours: `setPedDoingGangDriveby`. SA:O keeps it per player on the server and
   syncs it with the weapon, ammo and aim, so either side asks `isPedDoingGangDriveby(player)`. The
@@ -196,7 +197,7 @@ any vehicle; only the driver of one with guns of its own can't (`armed`: both fi
   takes the next one, or ends it.
 - **While it's on** (`driveby_client.lua`): the radio keys rest (often the same wheel); mouse steering
   gives way to aiming; look left and right are off, since the game takes them for gas and brake in
-  this view (not in aircraft: the rudder); a driver's nitro, on the fire key, is held just short of
+  this view; a driver's nitro, on the fire key, is held just short of
   ready; single-shot guns wait between shots (`pause`); enter/exit ends it first.
 - `drivebytest` (console): all four seats out and in, the gun chosen, and who's refused.
 

@@ -2,15 +2,14 @@
 -- (mouse2 unless the player moved it) runs /driveby; while it's on, in any seat:
 --   the weapon keys change guns (and the radio's, often the same wheel, rest: dimmskii-radio);
 --   the view is the mouse's even for those who steer with it, and looking left and right is off (in
---   this view the game takes those keys for gas and brake), except in aircraft (their rudder);
+--   this view the game takes those keys for gas and brake);
 --   firing doesn't set off a driver's nitro, which is the same key;
 --   single-shot guns keep to their own pace, which leaning out the game forgets;
 --   the enter/exit key ends it first, so you get out as usual.
 local D = VehicleConfig.driveby
 local LOOK = { "vehicle_look_left", "vehicle_look_right" }
-local AIRCRAFT = { Plane = true, Helicopter = true }
 local NITRO_HELD = 0.97 -- just short of ready: the game never sets it off
-local active            -- { vehicle, look (left and right are off), nitro (held back) }
+local active            -- { vehicle, nitro (held back) }
 local waiting           -- the timer between two shots
 
 local function ready() return getPedOccupiedVehicle(localPlayer) and not isPedDead(localPlayer) end
@@ -31,7 +30,7 @@ local function finish()
     active = nil
     endWait()
     setPedControlState(localPlayer, "vehicle_mouse_look", false)
-    if was.look and not inMenu() then for _, control in ipairs(LOOK) do toggleControl(control, true) end end
+    if not inMenu() then for _, control in ipairs(LOOK) do toggleControl(control, true) end end
     if was.nitro and isElement(was.vehicle) then setVehicleNitroLevel(was.vehicle, 1) end
 end
 
@@ -40,12 +39,10 @@ addEventHandler("onClientPreRender", root, function()
     if not on() then return finish() end
     local vehicle = getPedOccupiedVehicle(localPlayer)
     if active and active.vehicle ~= vehicle then finish() end
-    active = active or { vehicle = vehicle, look = not AIRCRAFT[getVehicleType(vehicle)] }
+    active = active or { vehicle = vehicle }
     if inMenu() then return end
     setPedControlState(localPlayer, "vehicle_mouse_look", true)
-    if active.look then
-        for _, control in ipairs(LOOK) do if isControlEnabled(control) then toggleControl(control, false) end end
-    end
+    for _, control in ipairs(LOOK) do if isControlEnabled(control) then toggleControl(control, false) end end
     if getVehicleController(vehicle) == localPlayer and isVehicleNitroActivated(vehicle) == false
         and (getVehicleNitroLevel(vehicle) or 0) >= NITRO_HELD then
         setVehicleNitroLevel(vehicle, NITRO_HELD)

@@ -53,8 +53,8 @@ Edit freely.
     in an interior and nobody else about, it hangs where it is for up to 3 minutes.
   - The gunner fires bursts with a clear line within 85 m: 1 s every 3.5 s at 3 stars, to 2.5 s every 2 s at
     6 (`heliBursts`, `heliDamage`, `heliSpread` in `config/wanted.lua`; ours). The gun is MTA's `createWeapon` at the
-    door, fired on every client near, each judging its own player's hits: peds drop a drive-by order in a
-    helicopter, which has no shooting poses (`vehicles.ide`: `null`). `/debug services heli` says what it does.
+    door, fired on every client near, each judging its own player's hits: a drive-by order ends at once in a
+    helicopter, which the game lets nobody lean out of (`CVehicle::CanPedLeanOut`, checked in the exe; nor planes, boats or trains). `/debug services heli` says what it does.
   - It shouts with the game's own police announcer (`playPedVoiceLine`, from the player's game: nothing is copied), every 15-25 s.
   - It has a searchlight at night.
   - It flies off once the level drops below 3.

@@ -3,6 +3,8 @@
 -- already keeps per player on the server and syncs to everyone with the weapon, ammo and aim, so there's
 -- no copy of it here: ask isPedDoingGangDriveby(player), on either side. It means something only in a vehicle.
 local D = VehicleConfig.driveby
+-- Nobody leans out of these: the game ends a drive-by at once there (CVehicle::CanPedLeanOut, 0x6D5CF0).
+local CLOSED = { Helicopter = true, Plane = true, Boat = true, Train = true }
 
 -- The slot to lean out with: the one in hand if it's a drive-by gun with ammo, else the first that is.
 function drivebySlot(ped)
@@ -14,11 +16,12 @@ function drivebySlot(ped)
     for _, slot in ipairs(D.slots) do if usable(slot) then return slot end end
 end
 
--- On to off, off to on. False: they can't (no gun, or a driver whose fire key is the vehicle's own guns).
+-- On to off, off to on. False: they can't (no gun, not from this kind of vehicle, or a driver whose fire key is the vehicle's own guns).
 function toggleDriveby(ped)
     local vehicle = getPedOccupiedVehicle(ped)
     if not vehicle or isPedDead(ped) then return false end
     if isPedDoingGangDriveby(ped) then return setPedDoingGangDriveby(ped, false) end
+    if CLOSED[getVehicleType(vehicle)] then return false end
     if getPedOccupiedVehicleSeat(ped) == 0 and D.armed[getElementModel(vehicle)] then return false end
     local slot = drivebySlot(ped)
     if not slot then return false end
@@ -57,7 +60,11 @@ addCommandHandler("drivebytest", function(source)
     check("on foot: refused", not toggleDriveby(gunner))
     warpPedIntoVehicle(gunner, tank, 0)
     check("a tank's driver: refused", not toggleDriveby(gunner))
+    local heli = createVehicle(497, 40, 0, -60)
+    warpPedIntoVehicle(gunner, heli, 1)
+    check("a helicopter's passenger: refused", not toggleDriveby(gunner))
     for _, e in ipairs(peds) do destroyElement(e) end
+    destroyElement(heli)
     destroyElement(car)
     destroyElement(tank)
     outputServerLog("[drivebytest] " .. (ok and "PASS" or "FAIL"))
