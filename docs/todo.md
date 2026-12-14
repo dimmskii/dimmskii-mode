@@ -5,9 +5,9 @@ Decided directions not built yet. Each entry: what, why, and where it starts.
 ## README screenshots
 
 - **Replace:** `docs/screenshots/dance-floor.webp` shows the game's colour codes in the dance messages
-  ("~R~BAD"), `convenience-store.webp` the menu's title over its first row. Both fixed 2026-12-13; new shots once
+  ("~R~BAD"), `convenience-store.webp` and `car-customization.webp` the menu's title over its first row. All fixed 2026-12-13; new shots once
   that's been seen in game, under the same names.
-- **Add more:** the mod garage (Lights, Wheel Color), barbershops once they're done, trains, the airport, the gym,
+- **Add more:** the mod garage's Lights and Wheel Color, barbershops once they're done, the airport, the gym,
   wildlife. Captions are in the README's table.
 
 ## Vehicle systems as server actions (radio, sirens, horn ...)

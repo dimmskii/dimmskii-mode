@@ -18,6 +18,14 @@ A gamemode for the [San Andreas Online branch](https://github.com/Dryxio/san-and
     <td align="center"><img src="docs/screenshots/clothes-shop.webp" alt="A player with ginger hair and a gold chain at a clothes shop"><br><b>Clothes</b></td>
     <td align="center"><img src="docs/screenshots/dance-floor.webp" alt="Dancing to the beat in a club"><br><b>Dance and Other Activities</b></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/car-customization.webp" alt="Military grade armour on a black Infernus at Loco Low Co."><br><b>Car Customization</b></td>
+    <td align="center"><img src="docs/screenshots/wanted-level.webp" alt="Police closing in at three stars"><br><b>Wanted Level</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/train-schedule.webp" alt="The Brown Streak waiting at a platform"><br><b>Train Schedule</b></td>
+    <td align="center"><img src="docs/screenshots/bigfoot.webp" alt="Face to face with Bigfoot in Shady Creeks"><br><b>Bigfoot</b></td>
+  </tr>
 </table>
 
 ## Getting Started
