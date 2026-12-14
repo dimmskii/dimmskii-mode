@@ -6,17 +6,19 @@ A gamemode for the [San Andreas Online branch](https://github.com/Dryxio/san-and
 (formerly MTA Neon; SA:O below), written in pure Lua. It used to be called Project Vana:
 [docs/setup.md](docs/setup.md) has how to update a server from then.
 
-<p align="center">
-  <img src="docs/screenshots/lowrider-meet.webp" width="98%" alt="The lowrider meet in El Corona, with its cars and crowd">
-</p>
-<p align="center">
-  <img src="docs/screenshots/street-medics.webp" width="49%" alt="Two medics over a body on the pavement">
-  <img src="docs/screenshots/convenience-store.webp" width="49%" alt="Buying at a 24/7 counter">
-</p>
-<p align="center">
-  <img src="docs/screenshots/clothes-shop.webp" width="49%" alt="A player with Loc Dog's hair in ginger, at the clothes shop's changing room">
-  <img src="docs/screenshots/dance-floor.webp" width="49%" alt="Dancing to the beat in a club">
-</p>
+<table>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/screenshots/lowrider-meet.webp" alt="Lowriders and their crowd at Unity Station"><br><b>Unity Station Lowrider Meet</b></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/street-medics.webp" alt="Two paramedics over a body on the pavement"><br><b>Paramedics</b></td>
+    <td align="center" width="50%"><img src="docs/screenshots/convenience-store.webp" alt="Buying at a 24/7 counter"><br><b>24/7 Store</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/clothes-shop.webp" alt="A player with ginger hair and a gold chain at a clothes shop"><br><b>Clothes</b></td>
+    <td align="center"><img src="docs/screenshots/dance-floor.webp" alt="Dancing to the beat in a club"><br><b>Dance and Other Activities</b></td>
+  </tr>
+</table>
 
 ## Getting Started
 
