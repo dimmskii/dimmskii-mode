@@ -6,6 +6,20 @@ A gamemode for the [San Andreas Online branch](https://github.com/Dryxio/san-and
 (formerly MTA Neon; SA:O below), written in pure Lua. It used to be called Project Vana:
 [docs/setup.md](docs/setup.md) has how to update a server from then.
 
+<p align="center">
+  <img src="docs/screenshots/lowrider-meet.webp" width="98%" alt="The lowrider meet in El Corona, with its cars and crowd">
+</p>
+<p align="center">
+  <img src="docs/screenshots/street-medics.webp" width="49%" alt="Two medics over a body on the pavement">
+  <img src="docs/screenshots/convenience-store.webp" width="49%" alt="Buying at a 24/7 counter">
+</p>
+<p align="center">
+  <img src="docs/screenshots/clothes-shop.webp" width="49%" alt="A player with Loc Dog's hair in ginger, at the clothes shop's changing room">
+  <img src="docs/screenshots/dance-floor.webp" width="49%" alt="Dancing to the beat in a club">
+</p>
+
+## Getting Started
+
 This repository is the `[dimmskii]` resource group: put it at `mods/deathmatch/resources/[dimmskii]` on an
 San Andreas Online branch server. Rockstar's data files are not included; `docs/setup.md` lists what to copy from
 your own copy of GTA:SA. `tools/` holds the seed scripts and a headless server control script.

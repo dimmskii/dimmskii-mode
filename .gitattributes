@@ -11,6 +11,7 @@
 *.mp3 binary
 *.wav binary
 *.png binary
+*.webp binary
 *.jpg binary
 *.dds binary
 *.pdn binary
