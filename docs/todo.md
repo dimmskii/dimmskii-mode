@@ -35,6 +35,30 @@ Decided directions not built yet. Each entry: what, why, and where it starts.
 - **To decide:** our locale model (language + region, fallback chain), and whether vanilla strings
   stay a separate optional layer, get rewritten in our own words, or both, before building it.
 
+## One resource for the retail files: `vana-retaildata`
+
+Decided 2026-12-13, not built yet; before the barbershops.
+
+- **What:** every file copied from a GTA:SA install in one resource with no scripts: `hud.txd`, `LD_BEAT.txd` and
+  the radar tiles (today vana-gametextures), `american.gxt` (vana-text), `shopping.dat` (vana-shops),
+  the population files (vana-population), the converters' inputs (vana-paths, vana-trains, vana-air) and
+  CJ's face (`vana-appearance/local`). It replaces vana-gametextures.
+- **Who reads it:** as now, through vana-lib. vana-text, vana-shops and vana-population keep their work
+  and only change where they read from. Our own map data stays in `[data]/vana-data-*`.
+- **Not in git at all:** `tools/setup_gamefiles.py` makes the folder, its `meta.xml` too. One folder to copy to
+  another machine.
+- **Each file fails alone:** MTA refuses a resource when one file in its meta is missing. Today that already
+  ties unrelated things together: no `hud.txd` also costs the dance floor its arrows (`LD_BEAT.txd`; it
+  falls back to plain ones) and the garages their icons. So the script lists only the files it found, and
+  each reader does without its own. `MapDraw.load` has to change for that: without `hud.txd` it
+  doesn't load the radar tiles either. A file deleted by hand afterwards still stops the whole
+  resource: run the script again.
+- **Moving over:** the script first takes files from their old places (these, and the older `vana-map/data`
+  and `vana-activities/data`), so an existing install needs no GTA folder. Then the `mtaserver.conf`
+  line changes name.
+- **Not changed by it:** `aclrequest allow vana-lib all` is still needed, and where our text comes from stays
+  undecided (above).
+
 ## Player appearance (`vana-appearance`): skins, hair, beards, colours
 
 The user's sources are in `/mnt/shared/gtacharacter` (scanned 2026-12-13). The in-game test is built ([appearance.md](appearance.md), `/appearance`); the
