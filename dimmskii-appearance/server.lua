@@ -69,7 +69,6 @@ function canWear(player, part, id)
     if part == "cutColour" and cut.bald and not cut.mesh then return false, "You have no hair to color." end
     if part == "beardColour" and look.beard == "none" then return false, "You have no facial hair to color." end
     if beard and beard.model and getPedClothes(player, 17) then return false, "That doesn't fit with your suit." end
-    if beard and not beard.model and cut.face then return false, "That doesn't go with your haircut." end
     return true
 end
 
@@ -131,7 +130,6 @@ addCommandHandler("appearancetest", function(source)
         need("mods/cuts/" .. c.model .. ".dff")
         if not c.bald then need("mods/hair/" .. (c.picture or c.id) .. ".png") end
         for _, extra in pairs({ c.mesh, c.own }) do need("mods/hair/" .. extra .. ".png") end
-        if c.face then need(c.face.file) end
     end
     for _, b in ipairs(C.beards) do
         need("mods/facial/" .. b.id .. ".png")

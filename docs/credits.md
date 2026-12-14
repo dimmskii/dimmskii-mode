@@ -495,6 +495,5 @@ except where noted.
 - **Long Cornrows v2** (`longcornrows`, `braids`, the CJ HD face): Alfred (Binco Mods).
 - **New hairstyle** (`newwedge`): author not given.
 - **Juice Fade v2** (`juice`, the model): endochronic ("modify and upload as you please", with credit).
-- **EmoCJ** (`emo`): author not given.
 - **Beards** (`full`, `long`) and **dreadlocks** (`dreads`): from a modder who signs "modspsycho" (the readme asks for
   credit, and that the archive isn't re-uploaded; the textures are marked "no edits").

@@ -95,8 +95,8 @@ an offset from it, in `config/keepers.lua`; the keeper models are vanilla's.
   - Prices: `barber` in `config/shops.lua`, else shopping.dat's for the game's own cuts.
   - The camera (ours, once seated) is in front of the face, found from the head and shoulders, on the side away
     from the barber (`FACE` in `client.lua`).
-  - What wouldn't show isn't done or charged: a colour for hair you don't have, painted facial hair on the emo cut
-    (its own face), a 3D beard with a full suit on.
+  - What wouldn't show isn't done or charged: a colour for hair you don't have, a 3D beard with a
+    full suit on.
 - **Tattoo parlours:** the artist sits at the kit. Choosing a body part has CJ and the artist take
   that part's pose (`TAT_<part>_In/Pose/Out`); leaving gets CJ up. Vanilla also animates the kit
   object, which MTA can't do yet, so the kit stays still.

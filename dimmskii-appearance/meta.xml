@@ -23,7 +23,6 @@
     <file src="mods/cuts/c_cornrows.dff" />
     <file src="mods/cuts/c_dreads.dff" />
     <file src="mods/cuts/c_elvishair.dff" />
-    <file src="mods/cuts/c_emo.dff" />
     <file src="mods/cuts/c_flattop.dff" />
     <file src="mods/cuts/c_groovecut.dff" />
     <file src="mods/cuts/c_head.dff" />
@@ -48,7 +47,6 @@
     <file src="mods/hair/cornrows.png" />
     <file src="mods/hair/dreads.png" />
     <file src="mods/hair/elvishair.png" />
-    <file src="mods/hair/emo.png" />
     <file src="mods/hair/flattop.png" />
     <file src="mods/hair/groovecut.png" />
     <file src="mods/hair/highafro.png" />
@@ -80,6 +78,5 @@
     <file src="mods/facial/tash.png" />
     <file src="mods/body/player_torso.txd" />
     <file src="mods/faces_cjhd.png" />
-    <file src="mods/faces_emo.png" />
     <file src="mods/faces_white.png" />
 </meta>

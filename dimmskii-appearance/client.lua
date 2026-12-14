@@ -105,7 +105,7 @@ local function dress(ped, look, sign)
         return shader
     end
     local cut = look and appearanceEntry("cuts", look.cut)
-    local face = cut and cut.face or look and appearanceEntry("faces", look.face) or C.faces[1]
+    local face = look and appearanceEntry("faces", look.face) or C.faces[1]
     local skin = look and appearanceEntry("skins", look.skin)
     local tone = skin and skin.colour or face.tone
 
@@ -153,7 +153,7 @@ local function dress(ped, look, sign)
     if not cut.bald then layer("Hair", "mods/hair/" .. (cut.picture or cut.id) .. ".png") end
     if cut.mesh then layer("Mesh", "mods/hair/" .. cut.mesh .. ".png") end
     if cut.own then layer("Own", "mods/hair/" .. cut.own .. ".png") end
-    if beard and not beard.model and not cut.face then layer("Beard", "mods/facial/" .. beard.id .. ".png") end
+    if beard and not beard.model then layer("Beard", "mods/facial/" .. beard.id .. ".png") end
 end
 
 -- Clothes change without an event (a hair of the server's put back over ours), so it's all compared

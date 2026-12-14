@@ -19,8 +19,6 @@ AppearanceConfig = {
     -- Haircuts: model (mods/cuts/<model>.dff) and picture (mods/hair/<picture or id>.png).
     --   mesh   a picture for the hair that's its own piece of the model (its u coordinates are 2 up)
     --   own    a picture of things in it that keep their colours (Loc Dog's charms)
-    --   face   the whole head is its own, with another layout: its face whatever the player's, and no
-    --          painted facial hair (the skin colour still goes)
     cuts = {
         { id = "bald", name = "Bald", model = "c_head", bald = true }, { id = "player_face", name = "Caesar", model = "c_head" },
         { id = "highfade", name = "High fade", model = "c_head" }, { id = "highafro", name = "High afro", model = "c_highafro" },
@@ -38,7 +36,6 @@ AppearanceConfig = {
         { id = "combed", name = "Combed back", model = "c_head" }, { id = "slickback", name = "Slicked back", model = "c_afro" },
         { id = "braids", name = "Tight cornrows", model = "c_head" }, { id = "juice", name = "Juice fade", model = "c_juice", picture = "highafro" },
         { id = "dreads", name = "Dreadlocks", model = "c_dreads", bald = true, mesh = "dreads" },
-        { id = "emo", name = "Emo", model = "c_emo", face = { file = "mods/faces_emo.png", tone = { 190, 138, 110 }, light = 0.5907 } },
     },
     -- Facial hair: painted on the face (mods/facial/<id>.png), or with a `model` (mods/cuts/<model>.dff)
     -- a piece of its own, worn in the clothes slot of the full suits (17): not with one of those on.
