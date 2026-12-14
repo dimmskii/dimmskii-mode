@@ -1,19 +1,23 @@
 -- What shopkeepers hold (their "dimmskii:holding" model: a weapon, a meal on its tray), kept in the right
--- hand each frame as vanilla's task_pick_up_object does. Local objects only.
+-- hand each frame as vanilla's task_pick_up_object does, or laid on the counter ("dimmskii:counter", keepers.lua)
+-- as it was held. Local objects only.
 local held = {} -- ped -> object
+local laid = {} -- ped -> true: its object is on the counter
 local HAND = 25 -- right hand bone
+local REACH, COUNTER = 0.6, 0.8 -- how far in front of the hand a counter is looked for, and how far below
 
 local function update(ped)
     local model = isElement(ped) and getElementData(ped, "dimmskii:holding")
     local object = held[ped]
     if object and (not model or getElementModel(object) ~= model) then
         destroyElement(object)
-        held[ped], object = nil, nil
+        held[ped], laid[ped], object = nil, nil, nil
     end
     if model and not object then
         object = createObject(model, getElementPosition(ped))
         if object then
             setElementInterior(object, getElementInterior(ped))
+            setElementDimension(object, getElementDimension(ped))
             setElementCollisionsEnabled(object, false)
             held[ped] = object
         end
@@ -21,7 +25,8 @@ local function update(ped)
 end
 
 addEventHandler("onClientElementDataChange", root, function(key)
-    if key == "dimmskii:holding" and getElementType(source) == "ped" then update(source) end
+    if getElementType(source) ~= "ped" then return end
+    if key == "dimmskii:holding" then update(source) elseif key == "dimmskii:counter" then laid[source] = nil end
 end)
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
@@ -31,13 +36,50 @@ addEventHandler("onClientResourceStart", resourceRoot, function()
 end)
 
 addEventHandler("onClientElementDestroy", root, function()
-    if held[source] then destroyElement(held[source]); held[source] = nil end
+    if held[source] then destroyElement(held[source]); held[source], laid[source] = nil, nil end
 end)
+
+-- Straight down from where it's held onto the counter, or a little further out over it; held at matrix `m`.
+local function layBelow(ped, object, m)
+    local x0, y0, z0, x1, y1, z1 = getElementBoundingBox(object)
+    if not x0 then return false end
+    -- Its middle, and how far it reaches below its origin, turned as it is.
+    local function at(x, y, z, i) return x * m[1][i] + y * m[2][i] + z * m[3][i] + m[4][i] end
+    local cx, cy, cz = (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2
+    local mx, my, mz = at(cx, cy, cz, 1), at(cx, cy, cz, 2), at(cx, cy, cz, 3)
+    local low = math.huge
+    for _, x in ipairs({ x0, x1 }) do
+        for _, y in ipairs({ y0, y1 }) do
+            for _, z in ipairs({ z0, z1 }) do low = math.min(low, at(x, y, z, 3)) end
+        end
+    end
+    local _, _, rz = getElementRotation(ped)
+    local fx, fy = -math.sin(math.rad(rz)), math.cos(math.rad(rz))
+    for out = 0, REACH, 0.1 do
+        local x, y = mx + fx * out, my + fy * out
+        local hit, _, _, hz = processLineOfSight(x, y, mz + 0.4, x, y, mz - COUNTER, true, false, false, true)
+        if hit then
+            setElementPosition(object, m[4][1] + fx * out, m[4][2] + fy * out, m[4][3] + hz - low + 0.01)
+            return true
+        end
+    end
+    return false
+end
 
 addEventHandler("onClientPedsProcessed", root, function()
     for ped, object in pairs(held) do
-        local b = isElement(ped) and isElementStreamedIn(ped) and getElementBoneMatrix(ped, HAND)
-        if b then setElementMatrix(object, b) end
+        local b = not laid[ped] and isElement(ped) and isElementStreamedIn(ped) and getElementBoneMatrix(ped, HAND)
+        if b then
+            setElementMatrix(object, b)
+            local place = getElementData(ped, "dimmskii:counter")
+            if type(place) == "table" then
+                setElementPosition(object, place[1], place[2], place[3])
+                laid[ped] = true
+            elseif place then
+                -- No counter there: it stays in the hand.
+                laid[ped] = layBelow(ped, object, b) or nil
+            end
+        end
     end
 end)
 

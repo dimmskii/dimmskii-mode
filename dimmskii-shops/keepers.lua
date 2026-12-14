@@ -1,6 +1,7 @@
 -- Shopkeepers (config/keepers.lua): the vanilla shop scripts' staff, standing where vanilla puts them
 -- and playing its animations while a customer is served. One customer per shop at a time. What a keeper
--- holds (a weapon, a meal) is the ped's "dimmskii:holding" model; keepers_client.lua puts it in the hand.
+-- holds (a weapon, a meal) is the ped's "dimmskii:holding" model; keepers_client.lua puts it in the hand, or on
+-- the counter while "dimmskii:counter" is set: { x, y, z }, or true for the counter under the hand.
 local staff = {}    -- shopName -> ped
 local props = {}    -- shopName -> object (tattoo kit, changing room door)
 local serving = {}  -- shopName -> player
@@ -36,7 +37,12 @@ local function stand(ped)
     if isElement(ped) then setPedAnimation(ped) end
 end
 
+local function lay(ped, place)
+    if isElement(ped) and getElementData(ped, "dimmskii:counter") ~= (place or false) then setElementData(ped, "dimmskii:counter", place or false) end
+end
+
 local function hold(ped, model)
+    lay(ped, false)
     if isElement(ped) then setElementData(ped, "dimmskii:holding", model or false) end
 end
 
@@ -211,7 +217,10 @@ Flows.weapons = {
         if c.holding then
             local old = liftGroup(c.holding)
             play(ped, "WEAPONS", "SHP_" .. old .. "_Ret_S")
-            later(player, 330, function() play(ped, "WEAPONS", "SHP_" .. old .. "_Ret") end)
+            later(player, 330, function()
+                lay(ped, false) -- off the counter, in hand again
+                play(ped, "WEAPONS", "SHP_" .. old .. "_Ret")
+            end)
             later(player, 1330, function() hold(ped, nil) end)
             delay = 1330
         end
@@ -227,7 +236,12 @@ Flows.weapons = {
             hold(ped, model)
             play(ped, "WEAPONS", "SHP_" .. group .. "_Lift")
         end)
-        later(player, delay + 1670, function() play(ped, "WEAPONS", "SHP_" .. group .. "_Lift_End") end)
+        later(player, delay + 1670, function(now)
+            local x, y, z = spot(now.shop, KeeperLayouts.weapons.keeper)
+            local at = KeeperLayouts.weapons.counter[group]
+            lay(ped, { x + at[1], y + at[2], z + at[3] })
+            play(ped, "WEAPONS", "SHP_" .. group .. "_Lift_End")
+        end)
     end,
     buy = function() end,
     leave = function(player, ped, done, c, shopName)
@@ -235,31 +249,47 @@ Flows.weapons = {
         if not c.holding then return end
         local group = liftGroup(c.holding)
         play(ped, "WEAPONS", "SHP_" .. group .. "_Ret_S")
-        afterLeaving(shopName, 330, function() play(ped, "WEAPONS", "SHP_" .. group .. "_Ret") end)
+        afterLeaving(shopName, 330, function()
+            lay(ped, false)
+            play(ped, "WEAPONS", "SHP_" .. group .. "_Ret")
+        end)
         afterLeaving(shopName, 1330, function() hold(ped, nil); play(ped, "WEAPONS", "SHP_G_Lift_Out") end)
         afterLeaving(shopName, 2000, function() Flows.weapons.idle(ped) end)
     end,
 }
 
--- Fast food: the server lifts the highlighted meal on its tray; buying it, CJ eats at the counter.
+-- Fast food: the server lifts the highlighted meal on its tray and holds it out, as vanilla's. Ours: bought, it goes
+-- on the counter, until another is up or CJ, who eats there on leaving, has eaten.
+local function serveTray(ped, c)
+    c.laid = true
+    lay(ped, true)
+    play(ped, "FOOD", "SHP_Tray_Pose", true)
+end
+
 Flows.food = {
     idle = function(ped) stand(ped) end,
     sit = function(player, ped, c)
         c.health0, c.fat0 = getElementHealth(player), getPedStat(player, 21)
+        hold(ped, nil) -- the last customer's tray
         play(ped, "FOOD", "SHP_Tray_In")
         later(player, 670, function() play(ped, "FOOD", "SHP_Tray_Pose", true) end)
     end,
     browse = function(player, ped, entry)
         local c = step(player)
         local model = entry and KeeperLayouts.food.models[entry.key]
-        if model == c.holding then return end
+        if model == c.holding then
+            -- The same one again before it was up (a purchase doesn't interrupt; scrolling away and back does).
+            if not model or c.up then return end
+        elseif c.laid and not model then
+            return -- what's bought stays there
+        end
         local delay = 0
-        if c.holding then
+        if c.holding and not c.laid then
             play(ped, "FOOD", "SHP_Tray_Return")
             later(player, 1330, function() hold(ped, nil) end)
             delay = 1330
         end
-        c.holding = model
+        c.holding, c.up, c.laid, c.serve = model, nil, nil, nil
         if not model then
             later(player, delay, function() play(ped, "FOOD", "SHP_Tray_Pose", true) end)
             return
@@ -269,11 +299,17 @@ Flows.food = {
             hold(ped, model)
             play(ped, "FOOD", "SHP_Tray_Lift")
         end)
-        later(player, delay + 2170, function() play(ped, "FOOD", "SHP_Tray_Lift_Loop", true) end)
+        later(player, delay + 2170, function(now)
+            now.up = true
+            if now.serve then return serveTray(ped, now) end
+            play(ped, "FOOD", "SHP_Tray_Lift_Loop", true)
+        end)
     end,
     buy = function(player, ped, entry, c)
         c.bought = (c.bought or 0) + 1
         table.insert(mealsToday(player), getTickCount())
+        -- Still lifting it: when it's up.
+        if c.up and not c.laid then serveTray(ped, c) else c.serve = true end
     end,
     leave = function(player, ped, done, c, shopName)
         local delay = 0 -- the keeper puts things away after reacting to a customer being sick
@@ -294,7 +330,9 @@ Flows.food = {
         else
             done()
         end
-        if c.holding then
+        if c.laid then
+            afterLeaving(shopName, math.max(delay, EAT_MS), function() hold(ped, nil) end)
+        elseif c.holding then
             afterLeaving(shopName, delay, function() play(ped, "FOOD", "SHP_Tray_Return") end)
             afterLeaving(shopName, delay + 1330, function() hold(ped, nil); play(ped, "FOOD", "SHP_Tray_Lift_Out") end)
             delay = delay + 1830

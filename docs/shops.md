@@ -101,8 +101,10 @@ an offset from it, in `config/keepers.lua`; the keeper models are vanilla's.
   that part's pose (`TAT_<part>_In/Pose/Out`); leaving gets CJ up. Vanilla also animates the kit
   object, which MTA can't do yet, so the kit stays still.
 - **Ammu-Nation:** the clerk lifts the highlighted weapon (`SHP_1H/2H/Ar_Lift`, as vanilla picks
-  per weapon) and puts it back to show the next.
-- **Fast food:** the server lifts the highlighted meal on its tray. As in vanilla, CJ eats on the way
+  per weapon), lays it on the counter at vanilla's spot (`counter` in `config/keepers.lua`), and picks it up
+  again to put it back and show the next.
+- **Fast food:** the server lifts the highlighted meal on its tray and holds it out, as in vanilla. Ours: once bought
+  it's laid on the counter below (found by each client, so no points to place) until another is up or CJ has eaten. As in vanilla, CJ eats on the way
   out after buying (`EAT_Burger/Pizza/Chicken`, 5 s) and gets thanked. From the 11th item in a game
   day he throws up instead (`EAT_Vomit_P` with the `puke` effect, 8 s; the keeper recoils with
   `EAT_Vomit_SK`): that visit's health and fat are undone and 10 more health is lost.
