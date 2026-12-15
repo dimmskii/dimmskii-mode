@@ -49,17 +49,33 @@ local MODELS = { [1] = 331, [2] = 333, [3] = 334, [4] = 335, [5] = 336, [6] = 33
     [12] = 323, [13] = 324, [14] = 325, [15] = 326, [16] = 342, [17] = 343, [18] = 344, [22] = 346, [23] = 347, [24] = 348, [25] = 349,
     [26] = 350, [27] = 351, [28] = 352, [29] = 353, [30] = 355, [31] = 356, [32] = 372, [33] = 357, [34] = 358, [35] = 359, [36] = 360,
     [37] = 361, [38] = 362, [39] = 363, [40] = 364, [41] = 365, [42] = 366, [43] = 367, [44] = 368, [45] = 369, [46] = 371 }
+-- The models' own names (default.ide): the icon is "<name>icon". (engineGetModelNameFromID gives SA:O's friendly
+-- names, "Pistol" for colt45, which only match for a few.)
+local NAMES = { [321] = "gun_dildo1", [322] = "gun_dildo2", [323] = "gun_vibe1", [324] = "gun_vibe2", [325] = "flowera", [326] = "gun_cane",
+    [331] = "brassknuckle", [333] = "golfclub", [334] = "nitestick", [335] = "knifecur", [336] = "bat", [337] = "shovel", [338] = "poolcue",
+    [339] = "katana", [341] = "chnsaw", [342] = "grenade", [343] = "teargas", [344] = "molotov", [346] = "colt45", [347] = "silenced",
+    [348] = "desert_eagle", [349] = "chromegun", [350] = "sawnoff", [351] = "shotgspa", [352] = "micro_uzi", [353] = "mp5lng", [355] = "ak47",
+    [356] = "m4", [357] = "cuntgun", [358] = "sniper", [359] = "rocketla", [360] = "heatseek", [361] = "flame", [362] = "minigun",
+    [363] = "satchel", [364] = "bomb", [365] = "spraycan", [366] = "fire_ex", [367] = "camera", [368] = "nvgoggles", [369] = "irgoggles",
+    [371] = "gun_para", [372] = "tec9" }
 local icons = {} -- weapon -> texture or false
 local function icon(weapon)
     if icons[weapon] ~= nil then return icons[weapon] end
     local model = MODELS[weapon]
-    local name = model and engineGetModelNameFromID(model)
+    local name = model and NAMES[model]
     local ok, found = false, nil
-    -- Only the icon: asked for everything, it gives nothing for guns (their muzzle flash texture won't convert).
+    -- Only the icon, by its name (wildcards, any case).
     if name then ok, found = pcall(engineGetModelTextures, model, name .. "icon") end -- raises when it can't
-    local tex
+    local tex, names = nil, {}
     for texName, t in pairs(ok and type(found) == "table" and found or {}) do
-        if texName:lower() == name:lower() .. "icon" then tex = t end
+        names[#names + 1] = tostring(texName) .. "=" .. tostring(t)
+        if tostring(texName):lower() == name:lower() .. "icon" then tex = t end
+    end
+    -- /debug map hud: what the game gave for each weapon's icon.
+    local core = getResourceFromName("dimmskii-core")
+    if core and getResourceState(core) == "running" and exports["dimmskii-core"]:debugOn("hud") then
+        exports["dimmskii-core"]:debugLog("hud", ("weapon %d, model %s (%s): call %s, got %s; icon %s"):format(weapon, tostring(model), tostring(name),
+            ok and "ok" or ("failed: " .. tostring(found)), table.concat(names, ", "), tostring(tex)))
     end
     icons[weapon] = tex or false
     if not tex then setTimer(function() icons[weapon] = nil end, 3000, 1) end -- its textures may not be loaded yet
