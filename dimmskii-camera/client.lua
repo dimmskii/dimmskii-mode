@@ -155,7 +155,7 @@ addEventHandler("onClientPreRender", root, function()
     local vehicle = getPedOccupiedVehicle(localPlayer)
     local vehicleMode, pedMode = getCameraViewMode()
     if vehicleMode and (vehicleMode ~= lastVehicleMode or pedMode ~= lastPedMode) and not busy and not handingBack then
-        onModeChange(vehicleMode, pedMode, vehicle ~= nil)
+        onModeChange(vehicleMode, pedMode, vehicle and true or false)
     end
     if settle then
         setCameraViewMode(settle[1], settle[2])
