@@ -4,7 +4,7 @@ First-person views, ours, on the game's own change-camera key (V): no new key, n
 
 | Where | The game's views, in turn | Ours |
 | --- | --- | --- |
-| On foot | close, middle, far | from your eyes, after far (before close again) |
+| On foot | far, middle, close | from your eyes, after the closest (before the farthest again) |
 | In a vehicle | its outside views, the hood view (`BUMPER`), ... | from your eyes in your seat, just before the hood view |
 
 - **How:** a script camera (`setCameraMatrix` every frame) at the head bone, a little in front of the eyes, with

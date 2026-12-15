@@ -1,5 +1,5 @@
--- First-person views (docs/camera.md), on the game's own change-camera key: on foot after its farthest view (it
--- cycles close, middle, far; ours comes before close again), in a vehicle from the eyes just before its hood view
+-- First-person views (docs/camera.md), on the game's own change-camera key: on foot where its three views wrap
+-- round (far, middle, close, ours, far again), in a vehicle from the eyes just before its hood view
 -- (BUMPER). Nothing to configure: the key just goes through one more. A script camera (setCameraMatrix each
 -- frame) at the head, the head shrunk to nothing on this client only (its bone; the game's "headless" sprays blood); GTA steers walking by the active camera, so walking
 -- follows the view. Aiming hands back the game's aiming camera, pointed where we looked.
@@ -18,6 +18,7 @@ local mode               -- nil (the game's own), ON_FOOT or IN_VEHICLE: ours, c
 local wantFoot, wantVehicle = false, false -- what the key chose, kept like the game keeps its zoom
 local yaw, pitch = 0, 0  -- on foot: world heading; in a vehicle: from the vehicle's front
 local lastMouse = 0
+local footReturn = 3     -- the on-foot view ours hands back to (the one the cycle wrapped to)
 local startedAt = 0      -- the press that started ours mustn't also end it
 local lastVehicleMode, lastPedMode
 local quietUntil = 0     -- view mode changes until then are ours (leaving first person), not the key's
@@ -45,8 +46,16 @@ local function enabled()
     return not (res and getResourceState(res) == "running" and exports["dimmskii-controls"]:getPreference("camera.firstPerson") == false)
 end
 
+-- /debug camera modes: what the key does, in the server log.
+local function trace(text)
+    local core = getResourceFromName("dimmskii-core")
+    if core and getResourceState(core) == "running" and exports["dimmskii-core"]:debugOn("modes") then exports["dimmskii-core"]:debugLog("modes", text) end
+end
+
 local function stop()
+    busy, handingBack = nil, nil -- whatever ours was waiting for goes with it
     if not mode then return end
+    trace("ours off (" .. mode .. ")")
     mode = nil
     hideHead(false)
     resetNearClipDistance()
@@ -56,6 +65,7 @@ end
 
 local function start(kind)
     mode, startedAt = kind, getTickCount()
+    trace("ours on (" .. kind .. ")")
     hideHead(true)
     setNearClipDistance(NEAR_CLIP)
     local _, _, rz = getElementRotation(localPlayer)
@@ -71,12 +81,16 @@ function isFirstPerson() return mode ~= nil end
 -- Into ours: the key, as the game counts it (its view modes change while its camera is on). Ours goes in where the
 -- cycle wraps on foot, and in place of the step into the hood view in a vehicle.
 local function onModeChange(vehicleMode, pedMode, inVehicle)
+    trace(("the game's view: vehicle %s -> %s, on foot %s -> %s; %s, ours %s, quiet %s, enabled %s"):format(tostring(lastVehicleMode), tostring(vehicleMode),
+        tostring(lastPedMode), tostring(pedMode), inVehicle and "in a vehicle" or "on foot", tostring(mode), tostring(getTickCount() < quietUntil), tostring(enabled())))
     if mode or getTickCount() < quietUntil or not enabled() then return end
     if inVehicle and vehicleMode == BUMPER and lastVehicleMode ~= BUMPER then
         wantVehicle = true
         start(IN_VEHICLE)
-    elseif not inVehicle and pedMode < (lastPedMode or pedMode) then
-        wantFoot = true
+    elseif not inVehicle and lastPedMode and math.abs(pedMode - lastPedMode) >= 2 then
+        -- The game's zoom (1-3) wrapping round, either way: ours sits between the last view and the first again. The
+        -- game is already on that first one underneath; leaving ours it stays there.
+        wantFoot, footReturn = true, pedMode
         start(ON_FOOT)
     end
 end
@@ -84,8 +98,9 @@ end
 -- Out of ours: the same key, read directly (the game may not count it while a script has the camera). On to the
 -- game's next view: the hood view in a vehicle, the closest on foot.
 bindKey("change_camera", "down", function()
+    trace(("the key: ours %s, busy %s, aiming %s, %d ms since ours came on"):format(tostring(mode), tostring(busy), tostring(handingBack), getTickCount() - startedAt))
     if not mode or busy or handingBack or getTickCount() - startedAt < 400 then return end
-    if mode == IN_VEHICLE then wantVehicle, settle = false, { BUMPER } else wantFoot, settle = false, { nil, 1 } end -- the game's on-foot zoom is 1-3
+    if mode == IN_VEHICLE then wantVehicle, settle = false, { BUMPER } else wantFoot, settle = false, { nil, footReturn } end
     stop()
     quietUntil = getTickCount() + 400
 end)
@@ -165,6 +180,7 @@ addEventHandler("onClientPreRender", root, function()
         busy = nil
     elseif lastMatrix and not handingBack and getDistanceBetweenPoints3D(cx, cy, cz, lastMatrix[1], lastMatrix[2], lastMatrix[3]) > 3 then
         busy = true
+        trace("another script has the camera: waiting")
         hideHead(false)
         resetNearClipDistance()
         return
