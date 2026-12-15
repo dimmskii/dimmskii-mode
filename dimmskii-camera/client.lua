@@ -2,7 +2,9 @@
 -- round (far, middle, close, ours, far again), in a vehicle from the eyes just before its hood view
 -- (BUMPER). Nothing to configure: the key just goes through one more. A script camera (setCameraMatrix each
 -- frame) at the head, the head shrunk to nothing on this client only (its bone; the game's "headless" sprays blood); GTA steers walking by the active camera, so walking
--- follows the view. Aiming hands back the game's aiming camera, pointed where we looked.
+-- follows the view. Aiming stays in first person (ours: aiming down the sights): GTA sends a shot along the active
+-- camera's front, nudged to its crosshair point (CCamera::Find3rdPersonCamTargetVector), so it goes where our crosshair
+-- is drawn. The weapons with first-person aim of their own (scopes) hand back the game's aiming camera instead.
 local ON_FOOT, IN_VEHICLE = "foot", "vehicle"
 local BUMPER = 0                       -- eVehicleCamMode: the hood view
 local HEAD = 8                         -- the head bone
@@ -14,6 +16,9 @@ local NEAR_CLIP = 0.05
 local RECENTRE_MS = 1500               -- in a vehicle: no mouse this long while moving, the view swings back to the front
 local TURN_BODY = 70                   -- on foot, standing: look further round than this and the body turns
 
+local FOV, AIM_FOV = 70, 55 -- aiming down the sights zooms in a little (ours)
+local fov = FOV
+local adsOn = false      -- aiming down the sights now: our crosshair is drawn
 local mode               -- nil (the game's own), ON_FOOT or IN_VEHICLE: ours, chosen with the key
 local wantFoot, wantVehicle = false, false -- what the key chose, kept like the game keeps its zoom
 local yaw, pitch = 0, 0  -- on foot: world heading; in a vehicle: from the vehicle's front
@@ -53,7 +58,7 @@ local function trace(text)
 end
 
 local function stop()
-    busy, handingBack = nil, nil -- whatever ours was waiting for goes with it
+    busy, handingBack, adsOn, fov = nil, nil, false, FOV -- whatever ours was waiting for goes with it
     if not mode then return end
     trace("ours off (" .. mode .. ")")
     mode = nil
@@ -125,7 +130,7 @@ end
 local function look(x, y, z, heading, tilt)
     local h, p = math.rad(heading), math.rad(tilt)
     local tx, ty, tz = x - math.sin(h) * math.cos(p) * 10, y + math.cos(h) * math.cos(p) * 10, z + math.sin(p) * 10
-    setCameraMatrix(x, y, z, tx, ty, tz, 0, 70)
+    setCameraMatrix(x, y, z, tx, ty, tz, 0, fov)
     lastMatrix = { x, y, z }
 end
 
@@ -145,6 +150,20 @@ local function lookFrom(vehicle, x, y, z, offset, tilt)
     setCameraMatrix(x, y, z, x + fx * 10, y + fy * 10, z + fz * 10, roll, 70)
     lastMatrix = { x, y, z }
 end
+
+-- Weapons whose aiming is first person already (sniper rifle, rocket launchers, camera): the game's own view.
+local SCOPED = { [34] = true, [35] = true, [36] = true, [43] = true }
+-- Where the game's crosshair sits (CCamera::m_f3rdPersonCHairMultX / Y), so shots go where ours is drawn.
+local CROSSHAIR_X, CROSSHAIR_Y = 0.53, 0.4
+addEventHandler("onClientRender", root, function()
+    if not adsOn then return end
+    local w, h = guiGetScreenSize()
+    local x, y, s = w * CROSSHAIR_X, h * CROSSHAIR_Y, math.max(2, h / 240)
+    for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+        dxDrawLine(x + d[1] * s * 2, y + d[2] * s * 2, x + d[1] * s * 5, y + d[2] * s * 5, tocolor(0, 0, 0, 160), s * 0.9 + 2)
+        dxDrawLine(x + d[1] * s * 2, y + d[2] * s * 2, x + d[1] * s * 5, y + d[2] * s * 5, tocolor(255, 255, 255, 230), s * 0.9)
+    end
+end)
 
 local function aiming()
     local slot = getPedWeaponSlot(localPlayer)
@@ -187,8 +206,15 @@ addEventHandler("onClientPreRender", root, function()
     end
 
     if mode == ON_FOOT then
-        -- Aiming: the game's own aiming view, turned our way; back to ours when the aim's let go.
-        if aiming() then
+        -- Aiming down the sights: ours stays, the body squared up to the view, our crosshair where the shots go.
+        local ads = aiming() and not SCOPED[getPedWeapon(localPlayer)]
+        adsOn = ads
+        fov = ads and AIM_FOV or FOV
+        if ads then
+            setElementRotation(localPlayer, 0, 0, yaw, "default", true)
+        end
+        -- Scoped weapons: the game's own aiming view, turned our way; back to ours when the aim's let go.
+        if aiming() and not ads then
             if not handingBack then
                 handingBack = true
                 hideHead(false)
@@ -209,6 +235,7 @@ addEventHandler("onClientPreRender", root, function()
         end
         -- Standing still and looking well round: the body turns to the view.
         local _, _, rz = getElementRotation(localPlayer)
+        if ads then rz = yaw end
         local diff = (yaw - rz + 180) % 360 - 180
         local vx, vy = getElementVelocity(localPlayer)
         if math.abs(diff) > TURN_BODY and vx * vx + vy * vy < 0.0001 and isPedOnGround(localPlayer) then
