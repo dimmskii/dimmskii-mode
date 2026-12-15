@@ -1,7 +1,7 @@
 -- First-person views (docs/camera.md), on the game's own change-camera key: on foot after its farthest view (it
 -- cycles close, middle, far; ours comes before close again), in a vehicle from the eyes just before its hood view
 -- (BUMPER). Nothing to configure: the key just goes through one more. A script camera (setCameraMatrix each
--- frame) at the head, the head hidden on this client only; GTA steers walking by the active camera, so walking
+-- frame) at the head, the head shrunk to nothing on this client only (its bone; the game's "headless" sprays blood); GTA steers walking by the active camera, so walking
 -- follows the view. Aiming hands back the game's aiming camera, pointed where we looked.
 local ON_FOOT, IN_VEHICLE = "foot", "vehicle"
 local BUMPER = 0                       -- eVehicleCamMode: the hood view
@@ -18,12 +18,27 @@ local mode               -- nil (the game's own), ON_FOOT or IN_VEHICLE: ours, c
 local wantFoot, wantVehicle = false, false -- what the key chose, kept like the game keeps its zoom
 local yaw, pitch = 0, 0  -- on foot: world heading; in a vehicle: from the vehicle's front
 local lastMouse = 0
+local startedAt = 0      -- the press that started ours mustn't also end it
 local lastVehicleMode, lastPedMode
 local quietUntil = 0     -- view mode changes until then are ours (leaving first person), not the key's
 local settle             -- the game's view to put back next frame on leaving: { vehicle mode } or { nil, ped mode }
 local busy               -- another script has the camera: we wait until it gives it back
 local lastMatrix
 local handingBack        -- aiming: the game's aiming camera is told our direction until it takes it
+
+-- The head (and what's on it), shrunk to nothing on this client after each animation update, while we look out of it.
+local headHidden = false
+function hideHead(on) headHidden = on end
+addEventHandler("onClientPedsProcessed", root, function()
+    if not headHidden or not isElementStreamedIn(localPlayer) then return end
+    local m = getElementBoneMatrix(localPlayer, HEAD)
+    if not m then return end
+    for axis = 1, 3 do
+        for k = 1, 3 do m[axis][k] = m[axis][k] * 0.001 end
+    end
+    setElementBoneMatrix(localPlayer, HEAD, m)
+    updateElementRpHAnim(localPlayer)
+end)
 
 local function enabled()
     local res = getResourceFromName("dimmskii-controls")
@@ -33,15 +48,15 @@ end
 local function stop()
     if not mode then return end
     mode = nil
-    setPedHeadless(localPlayer, false)
+    hideHead(false)
     resetNearClipDistance()
     setCameraTarget(localPlayer)
     lastMatrix = nil
 end
 
 local function start(kind)
-    mode = kind
-    setPedHeadless(localPlayer, true)
+    mode, startedAt = kind, getTickCount()
+    hideHead(true)
     setNearClipDistance(NEAR_CLIP)
     local _, _, rz = getElementRotation(localPlayer)
     yaw, pitch = kind == ON_FOOT and rz or 0, 0
@@ -69,8 +84,8 @@ end
 -- Out of ours: the same key, read directly (the game may not count it while a script has the camera). On to the
 -- game's next view: the hood view in a vehicle, the closest on foot.
 bindKey("change_camera", "down", function()
-    if not mode or busy or handingBack then return end
-    if mode == IN_VEHICLE then wantVehicle, settle = false, { BUMPER } else wantFoot, settle = false, { nil, 0 } end
+    if not mode or busy or handingBack or getTickCount() - startedAt < 400 then return end
+    if mode == IN_VEHICLE then wantVehicle, settle = false, { BUMPER } else wantFoot, settle = false, { nil, 1 } end -- the game's on-foot zoom is 1-3
     stop()
     quietUntil = getTickCount() + 400
 end)
@@ -96,6 +111,23 @@ local function look(x, y, z, heading, tilt)
     local h, p = math.rad(heading), math.rad(tilt)
     local tx, ty, tz = x - math.sin(h) * math.cos(p) * 10, y + math.cos(h) * math.cos(p) * 10, z + math.sin(p) * 10
     setCameraMatrix(x, y, z, tx, ty, tz, 0, 70)
+    lastMatrix = { x, y, z }
+end
+
+-- In a vehicle: the look turned (yaw from its front, pitch) in the vehicle's own frame, so it pitches and rolls with it.
+local function lookFrom(vehicle, x, y, z, offset, tilt)
+    local m = getElementMatrix(vehicle)
+    local h, p = math.rad(offset), math.rad(tilt)
+    local lx, ly, lz = -math.sin(h) * math.cos(p), math.cos(h) * math.cos(p), math.sin(p) -- in the vehicle's frame
+    local fx = m[1][1] * lx + m[2][1] * ly + m[3][1] * lz
+    local fy = m[1][2] * lx + m[2][2] * ly + m[3][2] * lz
+    local fz = m[1][3] * lx + m[2][3] * ly + m[3][3] * lz
+    -- Roll: how far the view's right-hand side dips, with the vehicle's up for "up".
+    local ux, uy, uz = m[3][1], m[3][2], m[3][3]
+    local rx, ry, rz = fy * uz - fz * uy, fz * ux - fx * uz, fx * uy - fy * ux
+    local len = math.sqrt(rx * rx + ry * ry + rz * rz)
+    local roll = len > 0.001 and math.deg(math.asin(math.max(-1, math.min(1, rz / len)))) or 0
+    setCameraMatrix(x, y, z, x + fx * 10, y + fy * 10, z + fz * 10, roll, 70)
     lastMatrix = { x, y, z }
 end
 
@@ -133,7 +165,7 @@ addEventHandler("onClientPreRender", root, function()
         busy = nil
     elseif lastMatrix and not handingBack and getDistanceBetweenPoints3D(cx, cy, cz, lastMatrix[1], lastMatrix[2], lastMatrix[3]) > 3 then
         busy = true
-        setPedHeadless(localPlayer, false)
+        hideHead(false)
         resetNearClipDistance()
         return
     end
@@ -143,7 +175,7 @@ addEventHandler("onClientPreRender", root, function()
         if aiming() then
             if not handingBack then
                 handingBack = true
-                setPedHeadless(localPlayer, false)
+                hideHead(false)
                 setCameraTarget(localPlayer)
             end
             local ay, ap = getCameraAimDirection()
@@ -157,7 +189,7 @@ addEventHandler("onClientPreRender", root, function()
             return
         elseif handingBack then
             handingBack = nil
-            setPedHeadless(localPlayer, true)
+            hideHead(true)
         end
         -- Standing still and looking well round: the body turns to the view.
         local _, _, rz = getElementRotation(localPlayer)
@@ -186,9 +218,8 @@ addEventHandler("onClientPreRender", root, function()
             end
             if yaw > 180 then yaw = yaw - 360 end
         end
-        local heading = vz + offset
         local x, y, z = headPoint(SEAT_FORWARD, SEAT_UP, vz)
-        if x then look(x, y, z, heading, pitch) end
+        if x then lookFrom(vehicle, x, y, z, offset, pitch) end
     end
 end)
 
