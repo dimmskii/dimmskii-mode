@@ -25,7 +25,7 @@ local footReturn = 3     -- the on-foot view ours hands back to (the one the cyc
 local startedAt = 0      -- the press that started ours mustn't also end it
 local lastVehicleMode, lastPedMode
 local quietUntil = 0     -- view mode changes until then are ours (leaving first person), not the key's
-local settle             -- the game's view to put back next frame on leaving: { vehicle mode } or { nil, ped mode }
+local settle             -- leaving ours: { vehicle mode or nil, ped mode or nil, the game's modes then, when }: put back once the game has counted the press
 local busy               -- another script has the camera: we wait until it gives it back
 local lastMatrix
 local handingBack        -- aiming: the game's aiming camera is told our direction until it takes it
@@ -103,7 +103,10 @@ end
 bindKey("change_camera", "down", function()
     trace(("the key: ours %s, busy %s, aiming %s, %d ms since ours came on"):format(tostring(mode), tostring(busy), tostring(handingBack), getTickCount() - startedAt))
     if not mode or busy or handingBack or getTickCount() - startedAt < 400 then return end
-    if mode == IN_VEHICLE then wantVehicle, settle = false, { BUMPER } else wantFoot, settle = false, { nil, footReturn } end
+    -- The game counts this press too (its view moves on underneath): once it has, it's put back on the view that
+    -- comes after ours, so none is skipped.
+    local v, p = getCameraViewMode()
+    if mode == IN_VEHICLE then wantVehicle, settle = false, { BUMPER, nil, v, p, getTickCount() } else wantFoot, settle = false, { nil, footReturn, v, p, getTickCount() } end
     stop()
     quietUntil = getTickCount() + 400
 end)
@@ -160,10 +163,11 @@ addEventHandler("onClientPreRender", root, function()
     if vehicleMode and (vehicleMode ~= lastVehicleMode or pedMode ~= lastPedMode) and not busy and not handingBack then
         onModeChange(vehicleMode, pedMode, vehicle and true or false)
     end
-    if settle then
+    if settle and (vehicleMode ~= settle[3] or pedMode ~= settle[4] or getTickCount() - settle[5] > 500) then
         setCameraViewMode(settle[1], settle[2])
         settle = nil
         vehicleMode, pedMode = getCameraViewMode()
+        trace(("back on the game's view: vehicle %s, on foot %s"):format(tostring(vehicleMode), tostring(pedMode)))
     end
     lastVehicleMode, lastPedMode = vehicleMode, pedMode
 
