@@ -22,6 +22,21 @@ Decided directions not built yet. Each entry: what, why, and where it starts.
   keep the type table and its checks, the switch only widens who gets a station.
 - **Keep:** only the driver switches stations (decided 2026-10).
 
+## First-person aiming and the HUD: a Neon PR (pinned 2026-12-15)
+
+- **Today** ([camera.md](camera.md)): first person on foot and in vehicles is a script camera; aiming, on foot or in
+  a drive-by, hands back the game's aiming view. The HUD's top right is drawn by us (dimmskii-map), since GTA leaves it
+  out under a script camera.
+- **Why aiming can't stay first person:** outside its own aiming camera GTA aims a shot by the ped's heading and the
+  player's look pitch (`CWeapon::FireAreaEffect`, `CPlayerPedData::m_fLookPitch`), which only its own cameras set.
+  SA:O's `setPedAimTarget` refuses the local player.
+- **Plan, a PR to the Neon repo:** expose the game's own on-foot first-person ped camera (`MODE_1STPERSON`,
+  `CCam::Process_1rstPersonPedOnPC`) to client scripts, e.g. `setCameraFirstPerson(bool)` and its eye offset; or, the
+  smaller one, `setPlayerLookPitch(pitch)` for the local player so a script camera's pitch reaches the shot.
+  The first is better: native movement, aim, crosshair and HUD. Check first how SA:O's camera code (CClientCamera,
+  CCameraSA) treats a mode it doesn't know, and whether shot sync (multiplayer_shotsync) needs the pitch.
+- **Then:** dimmskii-camera uses it for on foot; aiming down the sights; our HUD can stay (it's 1:1) or go.
+
 ## Vehicle name text vs. the dashboard
 
 - **What:** the vehicle name (dimmskii-vehicles `name_client.lua`, vanilla's place: script 608, 344,

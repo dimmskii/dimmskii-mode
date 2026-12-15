@@ -31,6 +31,8 @@ RADAR_TILES = tuple("radar%02d.txd" % i for i in range(144))  # 12 x 12 squares 
 FILES = [
     ("models/hud.txd", "hud.txd"),
     ("models/txd/LD_BEAT.txd", "LD_BEAT.txd"),
+    ("models/fonts.txd", "fonts.txd"),
+    ("data/fonts.dat", "fonts.dat"),
     ("text/american.gxt", "american.gxt"),
     ("data/shopping.dat", "shopping.dat"),
 ] + [("data/" + f, f) for f in POPULATION]

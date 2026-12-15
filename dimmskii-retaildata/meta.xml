@@ -8,4 +8,5 @@
     <file src="data/radar/*.txd" />
     <file src="data/*.png" />
     <file src="data/voice/*.wav" />
+    <file src="data/fonts.dat" />
 </meta>

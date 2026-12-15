@@ -85,6 +85,31 @@ with MTA's and SA:O's radar settings applied), drawn with the map's code (`draw_
 - dimmskii-vehicles' dashboards and fuel gauge show with it (`exports["dimmskii-map"]:isRadarShown()`); another
   script can hide it with `setRadarHidden(true)`.
 
+## The HUD's top right (`hud_client.lua`, `font_client.lua`)
+
+Ours too, 1:1 as vanilla's, for the same reason as the radar: GTA leaves it out under a script camera (first person,
+[camera.md](camera.md)). Its components are hidden (`setPlayerHudComponentVisible`) and ours are drawn with the radar
+(hidden with it). Everything is the game's own: `CHud::DrawPlayerInfo` and what it calls, read from gta_sa.exe where
+gta-reversed hasn't reversed it (health, armour and breath bar positions, the wanted stars).
+
+| What | Where (640 x 448 HUD units, from the right edge) | Look |
+| --- | --- | --- |
+| Clock | right edge 32 in, 22 down | PRICEDOWN 0.55 x 1.1, light grey, outline 2 |
+| Weapon icon | 47 x 58, 32 in plus 17.3% of the screen, 20 down | the weapon model's own `<name>icon` texture (`engineGetModelTextures`); fists: `hud.txd`'s `fist` |
+| Ammo | under the icon's middle, 63 down | SUBTITLES 0.3 x 0.7 proportional, light blue, outline 1; "total-clip" |
+| Health | 109 wide at 176 health (shorter for less max health), right edge 141 in, 77 down | red bar, blinks under 10 |
+| Armour | 62 wide, 94 in, 48 down | light grey bar |
+| Breath | 62 wide, 94 in, 62 down; in the water and short of breath | light blue bar |
+| Money | right edge 32 in, 89 down; counts to what you have | PRICEDOWN, green `$00000000` or red `-$0000000` |
+| Wanted | six stars 18 apart from 29 in, 114 down | GOTHIC `]` 0.605 x 1.21 gold; the rest dark and bigger; blink 2 s after a change |
+
+Rows under the health bar move up while max health is 100 or less, as vanilla's (`GetYPosBasedOnHealth`). The
+units are read back from SA:O's health bar size, so they follow its widescreen scaling.
+
+- **Text** is drawn as `CFont` draws it (gta-reversed `Font.cpp`): glyphs from `fonts.txd` (font2: GOTHIC and MENU,
+  font1: SUBTITLES and PRICEDOWN), widths from `fonts.dat`, the outline as eight copies. Both are copied from the
+  player's game at setup ([setup.md](setup.md)); without them, MTA's own fonts.
+
 dimmskii-map's own points have no MTA blips at all (`client.lua` keeps them as data): the map and the radar
 draw each with its category's icon, a vanilla sprite or an image of ours, so the gas stations show
 `dimmskii-vehicles/icons/radar_gasstn.png` directly.
