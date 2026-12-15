@@ -56,6 +56,7 @@ Start here:
 | [docs/traffic.md](docs/traffic.md) | Traffic, pedestrians and the AI actor architecture: Lua decides, the engine executes |
 | [docs/appearance.md](docs/appearance.md) | Players' faces, skin colours, haircuts and facial hair |
 | [docs/weather.md](docs/weather.md) | Weather by region, and what it does to people and traffic |
+| [docs/camera.md](docs/camera.md) | First-person views on the change-camera key |
 | [docs/vehicles.md](docs/vehicles.md) | Kept cars (registry and persistence), fuel, each car's radio station |
 | [docs/radio.md](docs/radio.md) | The radio: stations on one server clock, car and outside radios, vanilla's programme and track data |
 | [docs/editor.md](docs/editor.md) | Placement data in MTA map resources (`[data]/dimmskii-data-*`) and editing it in the Map Editor |
@@ -74,6 +75,7 @@ Start here:
 | `dimmskii-lib` | Shared services: map data, the game's data files and textures, as exports (docs/libraries.md) |
 | `dimmskii-appearance` | Players' faces, skin colours, hair and beards |
 | `dimmskii-weather` | Vanilla's weather by region, changing every game hour (docs/weather.md) |
+| `dimmskii-camera` | First-person views on the game's change-camera key, on foot and in vehicles (docs/camera.md) |
 | `dimmskii-retaildata` | The files from your own GTA:SA install, all in one place, copied at setup (docs/setup.md) |
 | `dimmskii-text` | The game's text (`american.gxt`) for every resource |
 | `dimmskii-controls` | `/use` and `/interact`, every resource's actions as commands, the status line (the game's help box) |

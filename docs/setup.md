@@ -162,6 +162,7 @@ all: dimmskii-lib reads their files; they only have to be in `resources/`.
 <resource src="dimmskii-scenes" startup="1" protected="0" />
 <resource src="dimmskii-appearance" startup="1" protected="0" />
 <resource src="dimmskii-weather" startup="1" protected="0" />
+<resource src="dimmskii-camera" startup="1" protected="0" />
 <resource src="dimmskii-player" startup="1" protected="0" />
 ```
 

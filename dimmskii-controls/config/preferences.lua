@@ -6,6 +6,8 @@ local SIZES = { { "Smallest", 0.6 }, { "Smaller", 0.9 }, { "Small", 1.2 }, { "No
 local RANGES = { { "Half", 0.5 }, { "Less", 0.75 }, { "Normal", 1 }, { "More", 1.5 }, { "Double", 2 }, { "Triple", 3 } }
 
 Preferences = {
+    { heading = "Camera" },
+    { key = "camera.firstPerson", label = "First-person views", default = true, choices = { { "On (on the change-camera key)", true }, { "Off", false } } },
     { heading = "HUD" },
     { heading = "Map", level = 2 },
     { key = "map.blipSize", label = "Blip size", choices = SIZES, default = 1.4 },

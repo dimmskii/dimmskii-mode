@@ -1,0 +1,7 @@
+<meta>
+    <info author="Dimmskii Mode" name="Dimmskii camera" description="First-person views on the game's own change-camera key: on foot after its farthest view, from the eyes in a vehicle before its hood view" version="0.1.0" type="script" />
+    <script src="client.lua" type="client" />
+    <script src="help.lua" type="server" />
+    <export function="getHelpPages" type="server" />
+    <export function="isFirstPerson" type="client" />
+</meta>

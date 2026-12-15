@@ -1,0 +1,196 @@
+-- First-person views (docs/camera.md), on the game's own change-camera key: on foot after its farthest view (it
+-- cycles close, middle, far; ours comes before close again), in a vehicle from the eyes just before its hood view
+-- (BUMPER). Nothing to configure: the key just goes through one more. A script camera (setCameraMatrix each
+-- frame) at the head, the head hidden on this client only; GTA steers walking by the active camera, so walking
+-- follows the view. Aiming hands back the game's aiming camera, pointed where we looked.
+local ON_FOOT, IN_VEHICLE = "foot", "vehicle"
+local BUMPER = 0                       -- eVehicleCamMode: the hood view
+local HEAD = 8                         -- the head bone
+local EYES_FORWARD, EYES_UP = 0.09, 0.06 -- m from the head bone to between the eyes (ours)
+local SEAT_FORWARD, SEAT_UP = 0.05, 0.08 -- the same in a vehicle, where the head bobs less
+local SENSITIVITY = 0.15               -- degrees per pixel of mouse
+local PITCH = { -80, 80 }
+local NEAR_CLIP = 0.05
+local RECENTRE_MS = 1500               -- in a vehicle: no mouse this long while moving, the view swings back to the front
+local TURN_BODY = 70                   -- on foot, standing: look further round than this and the body turns
+
+local mode               -- nil (the game's own), ON_FOOT or IN_VEHICLE: ours, chosen with the key
+local wantFoot, wantVehicle = false, false -- what the key chose, kept like the game keeps its zoom
+local yaw, pitch = 0, 0  -- on foot: world heading; in a vehicle: from the vehicle's front
+local lastMouse = 0
+local lastVehicleMode, lastPedMode
+local quietUntil = 0     -- view mode changes until then are ours (leaving first person), not the key's
+local settle             -- the game's view to put back next frame on leaving: { vehicle mode } or { nil, ped mode }
+local busy               -- another script has the camera: we wait until it gives it back
+local lastMatrix
+local handingBack        -- aiming: the game's aiming camera is told our direction until it takes it
+
+local function enabled()
+    local res = getResourceFromName("dimmskii-controls")
+    return not (res and getResourceState(res) == "running" and exports["dimmskii-controls"]:getPreference("camera.firstPerson") == false)
+end
+
+local function stop()
+    if not mode then return end
+    mode = nil
+    setPedHeadless(localPlayer, false)
+    resetNearClipDistance()
+    setCameraTarget(localPlayer)
+    lastMatrix = nil
+end
+
+local function start(kind)
+    mode = kind
+    setPedHeadless(localPlayer, true)
+    setNearClipDistance(NEAR_CLIP)
+    local _, _, rz = getElementRotation(localPlayer)
+    yaw, pitch = kind == ON_FOOT and rz or 0, 0
+    if kind == ON_FOOT then
+        local cy = getCameraAimDirection() -- the game's own heading, if it says
+        if cy then yaw = cy end
+    end
+end
+
+function isFirstPerson() return mode ~= nil end
+
+-- Into ours: the key, as the game counts it (its view modes change while its camera is on). Ours goes in where the
+-- cycle wraps on foot, and in place of the step into the hood view in a vehicle.
+local function onModeChange(vehicleMode, pedMode, inVehicle)
+    if mode or getTickCount() < quietUntil or not enabled() then return end
+    if inVehicle and vehicleMode == BUMPER and lastVehicleMode ~= BUMPER then
+        wantVehicle = true
+        start(IN_VEHICLE)
+    elseif not inVehicle and pedMode < (lastPedMode or pedMode) then
+        wantFoot = true
+        start(ON_FOOT)
+    end
+end
+
+-- Out of ours: the same key, read directly (the game may not count it while a script has the camera). On to the
+-- game's next view: the hood view in a vehicle, the closest on foot.
+bindKey("change_camera", "down", function()
+    if not mode or busy or handingBack then return end
+    if mode == IN_VEHICLE then wantVehicle, settle = false, { BUMPER } else wantFoot, settle = false, { nil, 0 } end
+    stop()
+    quietUntil = getTickCount() + 400
+end)
+
+addEventHandler("onClientCursorMove", root, function(_, _, ax, ay)
+    if not mode or isCursorShowing() or isMTAWindowActive() then return end
+    local w, h = guiGetScreenSize()
+    local dx, dy = ax - w / 2, ay - h / 2
+    if dx == 0 and dy == 0 then return end
+    yaw = (yaw - dx * SENSITIVITY) % 360
+    pitch = math.max(PITCH[1], math.min(PITCH[2], pitch - dy * SENSITIVITY))
+    lastMouse = getTickCount()
+end)
+
+local function headPoint(forward, up, heading)
+    local x, y, z = getPedBonePosition(localPlayer, HEAD)
+    if not x then return end
+    local h = math.rad(heading)
+    return x - math.sin(h) * forward, y + math.cos(h) * forward, z + up
+end
+
+local function look(x, y, z, heading, tilt)
+    local h, p = math.rad(heading), math.rad(tilt)
+    local tx, ty, tz = x - math.sin(h) * math.cos(p) * 10, y + math.cos(h) * math.cos(p) * 10, z + math.sin(p) * 10
+    setCameraMatrix(x, y, z, tx, ty, tz, 0, 70)
+    lastMatrix = { x, y, z }
+end
+
+local function aiming()
+    local slot = getPedWeaponSlot(localPlayer)
+    return slot >= 2 and slot <= 9 and getPedControlState(localPlayer, "aim_weapon")
+end
+
+addEventHandler("onClientPreRender", root, function()
+    local vehicle = getPedOccupiedVehicle(localPlayer)
+    local vehicleMode, pedMode = getCameraViewMode()
+    if vehicleMode and (vehicleMode ~= lastVehicleMode or pedMode ~= lastPedMode) and not busy and not handingBack then
+        onModeChange(vehicleMode, pedMode, vehicle ~= nil)
+    end
+    if settle then
+        setCameraViewMode(settle[1], settle[2])
+        settle = nil
+        vehicleMode, pedMode = getCameraViewMode()
+    end
+    lastVehicleMode, lastPedMode = vehicleMode, pedMode
+
+    -- Which of ours, if any: the one the key chose for where we are.
+    local want = (vehicle and wantVehicle and IN_VEHICLE) or (not vehicle and wantFoot and ON_FOOT) or nil
+    if isPedDead(localPlayer) or not enabled() then want = nil end
+    if want ~= mode and not handingBack then
+        stop()
+        if want then start(want) end
+    end
+    if not mode then return end
+
+    -- Another script took the camera (a shop, a cutscene): it's theirs until they give it back.
+    local cx, cy, cz = getCameraMatrix()
+    if busy then
+        if getCameraTarget() ~= localPlayer and getCameraTarget() ~= vehicle then return end
+        busy = nil
+    elseif lastMatrix and not handingBack and getDistanceBetweenPoints3D(cx, cy, cz, lastMatrix[1], lastMatrix[2], lastMatrix[3]) > 3 then
+        busy = true
+        setPedHeadless(localPlayer, false)
+        resetNearClipDistance()
+        return
+    end
+
+    if mode == ON_FOOT then
+        -- Aiming: the game's own aiming view, turned our way; back to ours when the aim's let go.
+        if aiming() then
+            if not handingBack then
+                handingBack = true
+                setPedHeadless(localPlayer, false)
+                setCameraTarget(localPlayer)
+            end
+            local ay, ap = getCameraAimDirection()
+            if ay and handingBack == true then
+                setCameraAimDirection(yaw, pitch)
+                handingBack = "aiming"
+            elseif ay then
+                yaw, pitch = ay, ap
+            end
+            lastMatrix = nil
+            return
+        elseif handingBack then
+            handingBack = nil
+            setPedHeadless(localPlayer, true)
+        end
+        -- Standing still and looking well round: the body turns to the view.
+        local _, _, rz = getElementRotation(localPlayer)
+        local diff = (yaw - rz + 180) % 360 - 180
+        local vx, vy = getElementVelocity(localPlayer)
+        if math.abs(diff) > TURN_BODY and vx * vx + vy * vy < 0.0001 and isPedOnGround(localPlayer) then
+            setElementRotation(localPlayer, 0, 0, yaw - (diff > 0 and TURN_BODY or -TURN_BODY), "default", true)
+        end
+        local x, y, z = headPoint(EYES_FORWARD, EYES_UP, yaw)
+        if x then look(x, y, z, yaw, pitch) end
+    else
+        local _, _, vz = getElementRotation(vehicle)
+        -- The game's look-behind and look-left/right keys, as in its own views; else back to the front after a while.
+        local offset = yaw
+        local back, left, right = getPedControlState(localPlayer, "vehicle_look_behind"),
+            getPedControlState(localPlayer, "vehicle_look_left"), getPedControlState(localPlayer, "vehicle_look_right")
+        if back or (left and right) then offset = 180
+        elseif left then offset = 90
+        elseif right then offset = -90
+        else
+            local vx, vy, vzz = getElementVelocity(vehicle)
+            if getTickCount() - lastMouse > RECENTRE_MS and (vx * vx + vy * vy + vzz * vzz) > 0.0004 then
+                yaw = yaw * 0.9 + 0 * 0.1
+                yaw = math.abs(yaw) < 0.5 and 0 or yaw
+                pitch = pitch * 0.9
+            end
+            if yaw > 180 then yaw = yaw - 360 end
+        end
+        local heading = vz + offset
+        local x, y, z = headPoint(SEAT_FORWARD, SEAT_UP, vz)
+        if x then look(x, y, z, heading, pitch) end
+    end
+end)
+
+addEventHandler("onClientPlayerWasted", localPlayer, function() stop() end)
+addEventHandler("onClientResourceStop", resourceRoot, function() stop() end)
