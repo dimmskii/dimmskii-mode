@@ -167,6 +167,7 @@ hears about changes from `onClientPreferenceChange` (key, value) on the root ele
 | `minimap.rotation` | HUD > Minimap > Rotation: turns with the camera (vanilla), or north up | the radar |
 | `minimap.blipSize` | HUD > Minimap > Blip size | the radar |
 | `minimap.blipRange` | HUD > Minimap > Nearby icons' range (x0.5-x3 of the short range) | the radar |
+| `gps.reroute` | HUD > GPS > Automatically reroute (on) | the GPS route (dimmskii-map) |
 
 ## Menus
 

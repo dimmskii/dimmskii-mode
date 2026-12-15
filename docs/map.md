@@ -64,7 +64,8 @@ player binds to them (F11, the numpad) opens and drives ours. `radar_opacity_*` 
   nearest the spot, along the vehicle paths (dimmskii-paths' `findRoute`: weighted A*, about 75 ms for the
   longest routes across the map). The route is drawn on the map, and a waypoint blip (41) of your own
   marks the end, on the radar too; it goes when you're within 30 m, or when you right-click the
-  destination again. `routetest` (console) routes across the map.
+  destination again. More than 25 m off the route for 2 s, you get a new one to the same place ("Rerouting", at most
+  every 5 s; preference `gps.reroute`, on by default). `routetest` (console) routes across the map.
 
 ## The radar (`radar_client.lua`)
 

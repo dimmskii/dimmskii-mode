@@ -14,4 +14,6 @@ Preferences = {
       choices = { { "Turns with the camera (vanilla)", "camera" }, { "North up", "north" } } },
     { key = "minimap.blipSize", label = "Blip size", choices = SIZES, default = 1.4 },
     { key = "minimap.blipRange", label = "Nearby icons' range", choices = RANGES, default = 1 },
+    { heading = "GPS", level = 2 },
+    { key = "gps.reroute", label = "Automatically reroute", default = true, choices = { { "On", true }, { "Off", false } } },
 }

@@ -109,6 +109,8 @@ local function clearRoute()
     destinationBlip = nil
 end
 
+local rerouting -- a reroute asked for (below): its answer says so instead of "Route set"
+
 local function routeTo(wx, wy)
     if destination then
         local dx, dy = toScreen(destination[1], destination[2])
@@ -120,15 +122,49 @@ end
 
 addEvent("dimmskii-map:route", true)
 addEventHandler("dimmskii-map:route", resourceRoot, function(points, length)
+    local again = rerouting
+    rerouting = nil
     if not points then
+        if again then return end -- off any road just now: kept as it was, tried again later
         return exports["dimmskii-controls"]:status("There's no road there to plan a route to.")
     end
     clearRoute()
     route = points
     destination = { points[#points - 1], points[#points] }
     destinationBlip = createBlip(destination[1], destination[2], 0, 41, 2, 255, 255, 255, 255, 1, 16383)
-    exports["dimmskii-controls"]:status(("Route set: %.1f km"):format(length / 1000))
+    exports["dimmskii-controls"]:status(again and ("Rerouting: %.1f km"):format(length / 1000) or ("Route set: %.1f km"):format(length / 1000))
 end)
+
+-- Off the route (preference gps.reroute, on by default): more than OFF_ROUTE m from it for OFF_MS, a new route to the
+-- same destination, at most every REROUTE_MS.
+local OFF_ROUTE, OFF_MS, REROUTE_MS = 25, 2000, 5000
+local offSince, reroutedAt = nil, -math.huge
+local function distanceToRoute(x, y)
+    local best = math.huge
+    for i = 1, #route - 3, 2 do
+        local ax, ay, bx, by = route[i], route[i + 1], route[i + 2], route[i + 3]
+        local dx, dy = bx - ax, by - ay
+        local t = math.max(0, math.min(1, ((x - ax) * dx + (y - ay) * dy) / math.max(dx * dx + dy * dy, 0.01)))
+        best = math.min(best, (ax + dx * t - x) ^ 2 + (ay + dy * t - y) ^ 2)
+    end
+    return math.sqrt(best)
+end
+setTimer(function()
+    local now = getTickCount()
+    if not route or rerouting or getElementDimension(localPlayer) ~= 0 or getElementInterior(localPlayer) ~= 0
+        or exports["dimmskii-controls"]:getPreference("gps.reroute") == false then
+        offSince = nil
+        return
+    end
+    local x, y = getElementPosition(localPlayer)
+    if distanceToRoute(x, y) <= OFF_ROUTE then offSince = nil return end
+    offSince = offSince or now
+    if now - offSince >= OFF_MS and now - reroutedAt >= REROUTE_MS then
+        offSince, reroutedAt, rerouting = nil, now, true
+        triggerServerEvent("dimmskii-map:route", resourceRoot, destination[1], destination[2])
+        setTimer(function() rerouting = nil end, 3000, 1) -- no answer (the server's once-a-second limit): free to ask again
+    end
+end, 1000, 0)
 
 -- Arrived (within 30 m of the destination): the route goes.
 setTimer(function()
