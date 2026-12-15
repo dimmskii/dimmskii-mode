@@ -55,7 +55,8 @@ local function icon(weapon)
     local model = MODELS[weapon]
     local name = model and engineGetModelNameFromID(model)
     local ok, found = false, nil
-    if name then ok, found = pcall(engineGetModelTextures, model) end -- raises when it can't
+    -- Only the icon: asked for everything, it gives nothing for guns (their muzzle flash texture won't convert).
+    if name then ok, found = pcall(engineGetModelTextures, model, name .. "icon") end -- raises when it can't
     local tex
     for texName, t in pairs(ok and type(found) == "table" and found or {}) do
         if texName:lower() == name:lower() .. "icon" then tex = t end
