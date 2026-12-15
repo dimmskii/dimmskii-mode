@@ -4,16 +4,23 @@
 -- blip other scripts make.
 MapDraw = { WORLD = 6000, TILES = 12, TILE = 500 }
 local tiles, sprites
-local loadTried = -math.huge
+local loadTried, misses = -math.huge, 0
+local MAX_MISSES = 12 -- hud.txd there but not readable yet (still arriving on a rejoin): tried this many times, 5 s apart
 local images, imageTried = {}, {} -- category -> texture; when it was last tried (owners start later)
 
--- The tiles and sprites, once dimmskii-retaildata runs here (asked again every few seconds until then).
--- Each does without the others: no hud.txd, no icons; a tile it doesn't have, no imagery there.
+-- The tiles and sprites, once dimmskii-retaildata runs here (asked again every few seconds until then; the
+-- radar and the map both ask, every frame they draw). Each does without the others: no hud.txd, no icons; a tile
+-- it doesn't have, no imagery there.
 function MapDraw.load()
     if tiles or getTickCount() - loadTried < 5000 then return end
     loadTried = getTickCount()
     local hud = exports["dimmskii-lib"]:loadGameTxd("hud.txd")
     if hud == nil then return end
+    -- Unreadable: on a rejoin the radar can ask before the file is all there. Again later, and only then without.
+    if (not hud or not next(hud)) and misses < MAX_MISSES then
+        misses = misses + 1
+        return
+    end
     tiles, sprites = {}, hud or {}
     for i = 0, MapDraw.TILES * MapDraw.TILES - 1 do
         local name = ("radar%02d"):format(i)
@@ -59,6 +66,11 @@ addEvent("onClientPreferenceChange", false)
 addEventHandler("onClientPreferenceChange", root, function(key, value) prefs[key] = value end)
 addEventHandler("onClientResourceStart", root, function(res)
     if res == resource or getResourceName(res) == "dimmskii-controls" then readPreferences() end
+    -- The game's files (re)started here: everything from them loaded again.
+    if getResourceName(res) == "dimmskii-retaildata" then
+        tiles, sprites, loadTried, misses = nil, nil, -math.huge, 0
+        MapDraw.load()
+    end
 end)
 
 -- Everything to draw in this dimension and interior, lowest ordering first:

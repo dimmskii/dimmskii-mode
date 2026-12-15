@@ -58,6 +58,7 @@ end
 
 addEventHandler("onClientRender", root, function()
     if not Radar.shown() then return end
+    MapDraw.load() -- until the tiles and icons are there (it only really asks every 5 s)
     local x, y, w = layout()
     local d = math.floor(w + 0.5)
     if d < 8 then return end
