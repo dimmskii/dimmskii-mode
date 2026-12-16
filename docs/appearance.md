@@ -32,7 +32,8 @@ server. What clients draw is element data `dimmskii:appearance`: the saved look,
   suits' slot (17), drawn by `beard.fx`, so hats still go on, but a full suit hides them. Both are fitted to the
   fat and muscular heads (`mesh.py`): their authors made one shape.
 - **The haircut's shape** is a model in the hair clothes slot: for the game's own cuts the game's own model (`game` in
-  the config, read from the player's game), for the others ours. The server only knows the game's
+  the config, read from the player's game, worn as the game's own pair: SA:O refuses our head texture with a model of
+  the game's, and the texture never shows under `head.fx` anyway), for the others ours. The server only knows the game's
   clothes, so each client puts ours on itself (`engineAddClothingModel`, `addClothingModel`) and
   gives the old hair back after. dimmskii-player still saves the game's hair.
 - **Model files are padded** with zeros to a multiple of 2048 bytes, as in the game's archives. MTA tells the game their

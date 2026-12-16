@@ -5,6 +5,12 @@
 -- body is coloured by us, with the colour of the game's own CJ unless they have a look.
 local C = AppearanceConfig
 local HAIR_SLOT, SUIT_SLOT, HEAD = 1, 17, "va_head"
+-- The game's cuts go on as one of the game's own pairs (texture, model): SA:O only takes a pair it lists, and it lists
+-- ours (va_head with our models) and the game's, never va_head with a model of the game's. The texture doesn't show:
+-- head.fx draws our picture over the head whatever it was built from.
+local GAME_TEXTURE = { head = "bald", highafro = "highafro", wedge = "wedge", slope = "slope", jheri = "jhericurl", cornrows = "cornrows",
+    tramline = "tramline", groovecut = "groovecut", mohawk = "mohawk", afro = "afro", flattop = "flattop", elvishair = "elvishair" }
+local function cutTexture(cut) return cut.game and GAME_TEXTURE[cut.model] or HEAD end
 local dressed = {}   -- ped -> { sign, shaders = { ... }, hair = { texture, model } before ours }
 local textures = {}  -- path -> texture (false: there's none)
 local files = {}     -- TXDs and DFFs in use: the game reads them from here
@@ -40,9 +46,8 @@ local function prepare()
     files[#files + 1] = txd
     local seen = {}
     for _, cut in ipairs(C.cuts) do
-        if not seen[cut.model] and cut.game then
-            seen[cut.model] = true
-            addClothingModel(HEAD, cut.model, HAIR_SLOT) -- the game's own model, with our picture
+        if cut.game then
+            seen[cut.model] = true -- the game's own pair (cutTexture)
         elseif not seen[cut.model] then
             seen[cut.model] = true
             local dff = engineLoadDFF("mods/cuts/" .. cut.model .. ".dff")
@@ -123,7 +128,7 @@ local function dress(ped, look, sign)
 
     local wornTexture, wornModel = getPedClothes(ped, HAIR_SLOT)
     if not d.hair then d.hair = { wornTexture or "player_face", wornModel or "head" } end
-    if wornTexture ~= HEAD or wornModel ~= cut.model then addPedClothes(ped, HEAD, cut.model, HAIR_SLOT) end
+    if wornTexture ~= cutTexture(cut) or wornModel ~= cut.model then addPedClothes(ped, cutTexture(cut), cut.model, HAIR_SLOT) end
     local beard = appearanceEntry("beards", look.beard)
     local beardColour = appearanceEntry("colours", look.beardColour).colour
     if wearBeard(ped, beard and beard.model) then
