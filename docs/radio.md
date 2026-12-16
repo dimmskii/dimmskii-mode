@@ -16,7 +16,8 @@ a station hears the same moment of it. The game's own radio is switched off for 
   within a frame of its time. A sound more than 150 ms off is moved back in place (not a passing car's).
 - **Few starts and stops** (since a crash in the audio library's decoding thread, 2026-12-16, getting out of a car):
   a passing car keeps its radio until it's out of earshot, and a free place goes to the nearest one without; getting out,
-  the car's radio stops inside and starts outside a second later; getting in, it starts inside at once and the outside
+  the car's radio starts outside as you start getting out and stops inside once you're out (a second's gap if the start
+  was missed); getting in, it starts inside at once and the outside
   one plays on for a second, so they overlap. Never a stop and a start on the same frame.
 - **Sources** (`config/radio.lua`, per station):
   - `vanilla`: vanilla's programme (below).

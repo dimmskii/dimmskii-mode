@@ -50,11 +50,17 @@ end
 
 -- Getting in or out, the car's radio moves between inside (2D) and outside (3D), never stopping one and starting the
 -- other on the same frame: that is the moment the audio library crashed (2026-12-16, in BASS's decoding thread).
--- Getting out, the inside one stops at once and the outside one starts HANDOVER_MS later (a long fall or roll out of
--- the car mustn't keep the inside one going). Getting in, the inside one starts at once and the outside one plays on
--- for OVERLAP_MS, so the two overlap instead of cutting.
+-- Getting out, the outside one starts as the player starts getting out and the inside one stops once they're out;
+-- without that start (missed), the outside one waits HANDOVER_MS. Getting in, the inside one starts at once and the
+-- outside one plays on for OVERLAP_MS. Either way the two overlap instead of cutting.
 local HANDOVER_MS, OVERLAP_MS = 1000, 1000
 local fading = {} -- outside emitters on their way out: emitter -> when it stops
+local exiting, exitingSince -- the car the player has started getting out of, and when (onClientVehicleStartExit)
+local EXIT_MS = 5000         -- still in it this long after starting to get out: they didn't
+
+addEventHandler("onClientVehicleStartExit", root, function(ped)
+    if ped == localPlayer then exiting, exitingSince = source, getTickCount() end
+end)
 local occupied, lastVehicle, handoverUntil = nil, nil, 0 -- the car we're in, the one we were in, when the next radio may start
 
 local function updateInCarEmitter(vehicle)
@@ -83,6 +89,15 @@ local function updateOutsideEmitters(ownVehicle)
     -- one. Not re-picking the nearest few every time keeps sounds from being started and stopped as traffic passes.
     local heard, count = {}, 0
     for _, a in ipairs(audible) do heard[a.vehicle] = true end
+    -- The car being got out of is heard from outside already, ahead of the others.
+    if exiting and exiting == ownVehicle and isElement(exiting) and audibleDistance(exiting, px, py, pz) then
+        heard[exiting] = true
+        if not outsideEmitters[exiting] then
+            local outside = config.outside
+            outsideEmitters[exiting] = Radio.addEmitter({ station = stationOf(exiting), element = exiting, volume = outside.volume,
+                minDistance = outside.minDistance, maxDistance = outside.range, muffle = outside.muffle, resync = false })
+        end
+    end
     for vehicle, emitter in pairs(outsideEmitters) do
         if not isElement(vehicle) or not heard[vehicle] then
             Radio.removeEmitter(emitter)
@@ -140,6 +155,13 @@ end)
 setTimer(function()
     silenceNativeRadio()
     local vehicle = getPedOccupiedVehicle(localPlayer) or nil
+    if exiting and (exiting ~= vehicle or getTickCount() - exitingSince > EXIT_MS) then
+        if exiting == vehicle and outsideEmitters[vehicle] then -- stayed in: its outside radio goes again
+            fading[outsideEmitters[vehicle]] = getTickCount()
+            outsideEmitters[vehicle] = nil
+        end
+        exiting = nil
+    end
     if vehicle ~= occupied then
         -- Out: the inside radio stops now and the outside one waits for the handover (the car we left is kept as
         -- lastVehicle for that). In: the inside one starts now, the outside one plays on a moment.
