@@ -495,5 +495,8 @@ except where noted.
 - **Long Cornrows v2** (`longcornrows`, `braids`, the CJ HD face): Alfred (Binco Mods).
 - **New hairstyle** (`newwedge`): author not given.
 - **Juice Fade v2** (`juice`, the model): endochronic ("modify and upload as you please", with credit).
-- **Beards** (`full`, `long`) and **dreadlocks** (`dreads`): from a modder who signs "modspsycho" (the readme asks for
-  credit, and that the archive isn't re-uploaded; the textures are marked "no edits").
+- **Beards** (`full`, `long`) and **dreadlocks** (`dreads`): **modspsycho**, https://www.facebook.com/groups/modspsycho/
+  (their group, where their readme points people). The readme asks for credit when sharing, that the archive isn't
+  re-uploaded (link their GTAinside page instead), and the textures are marked "no edits". The dreadlocks came without a
+  readme; they carry the same author's mark. Ours: the textures recoloured to grey for the barber's colours, the
+  dreadlocks moved from the hat slot to the head.
