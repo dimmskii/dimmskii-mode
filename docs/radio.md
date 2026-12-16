@@ -18,7 +18,8 @@ a station hears the same moment of it. The game's own radio is switched off for 
   a passing car keeps its radio until it's out of earshot, and a free place goes to the nearest one without; getting out,
   the car's radio starts outside as you start getting out and stops inside once you're out (a second's gap if the start
   was missed); getting in, it starts inside at once and the outside
-  one plays on for a second, so they overlap. Never a stop and a start on the same frame.
+  one plays on for a second, so they overlap. Never a stop and a start on the same frame. Jumping out of a car moving faster than 3 m/s, the inside
+  radio stops as the jump starts, not after the fall and roll.
 - **Sources** (`config/radio.lua`, per station):
   - `vanilla`: vanilla's programme (below).
   - `stream`: an internet radio URL, played live. It can't be position-synced, and every listener

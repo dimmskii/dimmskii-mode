@@ -58,8 +58,22 @@ local fading = {} -- outside emitters on their way out: emitter -> when it stops
 local exiting, exitingSince -- the car the player has started getting out of, and when (onClientVehicleStartExit)
 local EXIT_MS = 5000         -- still in it this long after starting to get out: they didn't
 
+-- Jumping out of a moving car: the inside radio stops as the jump starts, not when the fall and roll are over (the car
+-- counts as ours until then). The outside one starts on the next tick, a frame or more later.
+local BAIL_SPEED = 3 -- m/s
+local bailing        -- the car being jumped out of
+
 addEventHandler("onClientVehicleStartExit", root, function(ped)
-    if ped == localPlayer then exiting, exitingSince = source, getTickCount() end
+    if ped ~= localPlayer then return end
+    exiting, exitingSince = source, getTickCount()
+    local vx, vy, vz = getElementVelocity(source)
+    if (vx * vx + vy * vy + vz * vz) * 2500 > BAIL_SPEED ^ 2 then
+        bailing = source
+        if inCarEmitter then
+            Radio.removeEmitter(inCarEmitter)
+            inCarEmitter = nil
+        end
+    end
 end)
 local occupied, lastVehicle, handoverUntil = nil, nil, 0 -- the car we're in, the one we were in, when the next radio may start
 
@@ -67,6 +81,7 @@ local function updateInCarEmitter(vehicle)
     local id = stationOf(vehicle)
     local playing = id and id ~= 0 and Radio.byId[id] and getVehicleEngineState(vehicle) and not isVehicleBlown(vehicle)
     if playing and not inCarEmitter and getTickCount() < handoverUntil then playing = false end
+    if bailing and bailing == vehicle then playing = false end
     if playing then
         inCarEmitter = inCarEmitter or Radio.addEmitter({ station = id, volume = config.car.volume })
         Radio.setEmitterStation(inCarEmitter, id)
@@ -160,7 +175,7 @@ setTimer(function()
             fading[outsideEmitters[vehicle]] = getTickCount()
             outsideEmitters[vehicle] = nil
         end
-        exiting = nil
+        exiting, bailing = nil, nil
     end
     if vehicle ~= occupied then
         -- Out: the inside radio stops now and the outside one waits for the handover (the car we left is kept as
