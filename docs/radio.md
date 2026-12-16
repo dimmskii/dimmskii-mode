@@ -13,7 +13,10 @@ a station hears the same moment of it. The game's own radio is switched off for 
 - **Emitters** are where a station is heard: the car you're in (2D) and the nearest running cars
   outside (3D, muffled). Each plays the segment due now, at the position due now
   (`playSFX("radio", archive, track)`). It loads the next one paused 1.5 s ahead and starts it
-  within a frame of its time. A sound more than 150 ms off is moved back in place.
+  within a frame of its time. A sound more than 150 ms off is moved back in place (not a passing car's).
+- **Few starts and stops** (since a crash in the audio library's decoding thread, 2026-12-16, getting out of a car):
+  a passing car keeps its radio until it's out of earshot, and a free place goes to the nearest one without; getting in
+  or out, the car's radio stops on one side and starts on the other a second later, never on the same frame.
 - **Sources** (`config/radio.lua`, per station):
   - `vanilla`: vanilla's programme (below).
   - `stream`: an internet radio URL, played live. It can't be position-synced, and every listener

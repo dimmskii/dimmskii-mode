@@ -48,9 +48,16 @@ local function audibleDistance(vehicle, px, py, pz)
     return distance < config.outside.range and distance
 end
 
+-- Getting in or out, the car's radio moves between inside (2D) and outside (3D). One stops, and the other starts only
+-- HANDOVER_MS later: starting a sound as the other stops, on the same frame, is the moment the audio library crashed
+-- (2026-12-16, in BASS's decoding thread).
+local HANDOVER_MS = 1000
+local occupied, lastVehicle, handoverUntil = nil, nil, 0 -- the car we're in, the one we were in, when the next radio may start
+
 local function updateInCarEmitter(vehicle)
     local id = stationOf(vehicle)
     local playing = id and id ~= 0 and Radio.byId[id] and getVehicleEngineState(vehicle) and not isVehicleBlown(vehicle)
+    if playing and not inCarEmitter and getTickCount() < handoverUntil then playing = false end
     if playing then
         inCarEmitter = inCarEmitter or Radio.addEmitter({ station = id, volume = config.car.volume })
         Radio.setEmitterStation(inCarEmitter, id)
@@ -69,22 +76,27 @@ local function updateOutsideEmitters(ownVehicle)
     end
     table.sort(audible, function(a, b) return a.distance < b.distance end)
 
-    local nearest = {}
-    for i = 1, math.min(#audible, config.outside.nearest) do nearest[audible[i].vehicle] = true end
+    -- A car keeps its radio playing until it's out of earshot (or ours now); a free place goes to the nearest without
+    -- one. Not re-picking the nearest few every time keeps sounds from being started and stopped as traffic passes.
+    local heard, count = {}, 0
+    for _, a in ipairs(audible) do heard[a.vehicle] = true end
     for vehicle, emitter in pairs(outsideEmitters) do
-        if not nearest[vehicle] or not isElement(vehicle) then
+        if not isElement(vehicle) or not heard[vehicle] then
             Radio.removeEmitter(emitter)
             outsideEmitters[vehicle] = nil
+        else
+            count = count + 1
+            Radio.setEmitterStation(emitter, stationOf(vehicle))
         end
     end
-    for vehicle in pairs(nearest) do
-        local station = stationOf(vehicle)
-        if outsideEmitters[vehicle] then
-            Radio.setEmitterStation(outsideEmitters[vehicle], station)
-        else
-            local outside = config.outside
-            outsideEmitters[vehicle] = Radio.addEmitter({ station = station, element = vehicle, volume = outside.volume,
-                minDistance = outside.minDistance, maxDistance = outside.range, muffle = outside.muffle })
+    local outside = config.outside
+    for _, a in ipairs(audible) do
+        if count >= outside.nearest then break end
+        local vehicle = a.vehicle
+        if not outsideEmitters[vehicle] and not (vehicle == lastVehicle and getTickCount() < handoverUntil) then
+            outsideEmitters[vehicle] = Radio.addEmitter({ station = stationOf(vehicle), element = vehicle, volume = outside.volume,
+                minDistance = outside.minDistance, maxDistance = outside.range, muffle = outside.muffle, resync = false })
+            count = count + 1
         end
     end
 end
@@ -124,7 +136,21 @@ end)
 
 setTimer(function()
     silenceNativeRadio()
-    local vehicle = getPedOccupiedVehicle(localPlayer)
+    local vehicle = getPedOccupiedVehicle(localPlayer) or nil
+    if vehicle ~= occupied then
+        -- In or out: the radio we had stops now, the next one starts after the handover. The car we left is kept
+        -- (lastVehicle) so its outside radio waits too.
+        handoverUntil = getTickCount() + HANDOVER_MS
+        lastVehicle, occupied = occupied, vehicle
+        if inCarEmitter then
+            Radio.removeEmitter(inCarEmitter)
+            inCarEmitter = nil
+        end
+        if vehicle and outsideEmitters[vehicle] then
+            Radio.removeEmitter(outsideEmitters[vehicle])
+            outsideEmitters[vehicle] = nil
+        end
+    end
     updateInCarEmitter(vehicle)
     updateOutsideEmitters(vehicle)
 end, 250, 0)

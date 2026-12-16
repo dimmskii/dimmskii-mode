@@ -17,6 +17,7 @@ local config = RadioConfig
 ---@field minDistance number?
 ---@field maxDistance number?
 ---@field muffle table? parametric EQ settings
+---@field resync boolean? false: never jumped back in place when it drifts
 ---@field playing table? { sound, segment, checkedAt } or { sound, url }
 ---@field preloaded table? { sound, segment }
 
@@ -226,8 +227,9 @@ local function updateEmitter(emitter, now)
             local share = left < segment.fade and math.max(0, left / segment.fade) or 1
             setSoundVolume(sound, emitterVolume(emitter) * share)
         end
-        -- Sounds drift (loading, frame hitches): put them back in place every 2 s.
-        if now - playing.checkedAt > 2000 then
+        -- Sounds drift (loading, frame hitches): put them back in place every 2 s. Not a passing car's (`resync`
+        -- false): a moment off isn't heard, and every jump is work for the audio library's decoder.
+        if emitter.resync ~= false and now - playing.checkedAt > 2000 then
             playing.checkedAt = now
             local due = now - segment.at
             if math.abs(getSoundPosition(sound) * 1000 - due) > config.resyncMs then setSoundPosition(sound, due / 1000) end
