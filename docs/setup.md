@@ -3,8 +3,8 @@
 ## 1. Server
 
 Use a San Andreas Online branch server (SA:O, formerly MTA Neon) from the same release as your
-clients. The current target is **`neon-2026.10.29.189`** (San Andreas Online 2026.10.29.189, client
-`1.7.0-5.00189`).
+clients. The current target is **`neon-2026.12.16.191`** (San Andreas Online 2026.12.16.191, client
+`1.7.0-5.00191`).
 
 Either download a prebuilt server from the
 [SA:O releases page](https://github.com/Dryxio/san-andreas-online/releases) (`MTA-Neon-Server-Windows-x64.zip`
@@ -12,17 +12,21 @@ or `MTA-Neon-Linux-Server-x64.tar.gz`: the assets kept their old names), or buil
 from source:
 
 ```sh
-git clone --depth 1 --branch neon-2026.10.29.189 https://github.com/Dryxio/san-andreas-online.git
+git clone --depth 1 --branch neon-2026.12.16.191 https://github.com/Dryxio/san-andreas-online.git
 cd san-andreas-online
 # Ubuntu deps: make binutils libncurses-dev libmysqlclient-dev zlib1g-dev libzstd-dev libssl-dev
 # The release's version stamp (else the server calls itself 1.7-custom), as the release build sets it:
-printf '#pragma once\n#undef MTASA_VERSION_TYPE\n#define MTASA_VERSION_TYPE VERSION_TYPE_UNSTABLE\n#undef MTASA_VERSION_BUILD\n#define MTASA_VERSION_BUILD 189\n#define MTASA_SKIP_VERSION_CHECKS\n' > Shared/build_overrides.h
+printf '#pragma once\n#undef MTASA_VERSION_TYPE\n#define MTASA_VERSION_TYPE VERSION_TYPE_UNSTABLE\n#undef MTASA_VERSION_BUILD\n#define MTASA_VERSION_BUILD 191\n#define MTASA_SKIP_VERSION_CHECKS\n' > Shared/build_overrides.h
 ./linux-build.sh --arch=x64 --config=release --cores=2
 echo n | ./linux-install-data.sh   # data files only; we do not use the stock resources
 ```
 
 Take `x64/net.so` from the release's Linux tarball: the one `linux-install-data.sh` fetches from
 MTA's CDN differs from it since 189.
+
+The dev server runs the release's own Linux tarball since 191 (checked against `SHA256SUMS.txt`): built from the
+same commit as the clients, so nothing to stamp or swap. Clients on a newer release than the server can't connect
+(a protocol mismatch): update the server with every SA:O release your players install.
 
 `linux-build.sh` deletes `Bin/` on every run. Copy `Bin/server` somewhere else to run it, and
 after a rebuild copy only `mta-server64` and `x64/*.so` back over.
