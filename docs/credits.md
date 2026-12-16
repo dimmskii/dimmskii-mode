@@ -485,8 +485,9 @@ Hair, beards, a face and a body made from these (hair cut out and greyed, the bo
 Sources: the user's downloads (`gtacharacter`), from gtainside.com, libertycity.ru and others. Licenses: none stated
 except where noted.
 
-- **White CJ HD (DFFs Reworked):** author not given (no readme). The white face, 16 cuts' models and
-  hair, the painted beard, goatee and moustache, the body (`player_torso.txd`).
+- **White CJ HD (DFFs Reworked):** author not given (no readme). The white face, the game's cuts' hair pictures,
+  the painted beard, goatee and moustache, the body (`player_torso.txd`). (Its reworked cut models were used until
+  2026-12-16; the game's cuts are on the game's own models now.)
 - **Rugged class** (`rugged`, the chin strap and small goatee): DIMASSSS ("may be posted with the author named").
 - **CJ Long Hair v1.5** (`longhair`): MИХАЛЫ4.
 - **Loc Dog's Hair** (`locdog`): Valmorie, 2013.
@@ -495,6 +496,12 @@ except where noted.
 - **Long Cornrows v2** (`longcornrows`, `braids`, the CJ HD face): Alfred (Binco Mods).
 - **New hairstyle** (`newwedge`): author not given.
 - **Juice Fade v2** (`juice`, the model): endochronic ("modify and upload as you please", with credit).
+- **Chief Keef** (`chiefkeef`, the model): serkan1969 (GTAinside).
+- **Joker** (`joker`): Valmorie, 2014, from Honorv's model ("Joker's hair for CJ").
+- **MJ** (`mj`, "Jheri Curls by Jubi"): Jubi.
+- **O-Dog Dreads** (`odogdreads`, "O-Dog Dreads inspired Haircut"): endochronic ("modify and upload the files as you
+  please ... but show the original credits or link to this creation"; credits: endochronic, R*).
+- **Shorty Cut** (`shortycut`, the HD picture): author not given (GTAinside download, no readme).
 - **Beards** (`full`, `long`) and **dreadlocks** (`dreads`): **modspsycho**, https://www.facebook.com/groups/modspsycho/
   (their group, where their readme points people). The readme asks for credit when sharing, that the archive isn't
   re-uploaded (link their GTAinside page instead), and the textures are marked "no edits". The dreadlocks came without a

@@ -16,26 +16,31 @@ AppearanceConfig = {
         { id = "brown", name = "Brown", colour = { 128, 82, 58 } }, { id = "dark", name = "Dark", colour = { 88, 56, 42 } },
         { id = "deep", name = "Deep", colour = { 58, 38, 30 } },
     },
-    -- Haircuts: model (mods/cuts/<model>.dff) and picture (mods/hair/<picture or id>.png).
+    -- Haircuts: model (mods/cuts/<model>.dff, or with `game` the game's own of that name) and picture
+    -- (mods/hair/<picture or id>.png). The game's cuts are on the game's own models, read from the player's game.
     --   mesh   a picture for the hair that's its own piece of the model (its u coordinates are 2 up)
     --   own    a picture of things in it that keep their colours (Loc Dog's charms)
     cuts = {
-        { id = "bald", name = "Bald", model = "c_head", bald = true }, { id = "player_face", name = "Caesar", model = "c_head" },
-        { id = "highfade", name = "High fade", model = "c_head" }, { id = "highafro", name = "High afro", model = "c_highafro" },
-        { id = "wedge", name = "Wedge", model = "c_wedge" }, { id = "slope", name = "Slope", model = "c_slope" },
-        { id = "jhericurl", name = "Jheri curl", model = "c_jhericurl" }, { id = "cornrows", name = "Cornrows", model = "c_cornrows" },
-        { id = "tramline", name = "Tramline", model = "c_tramline" }, { id = "groovecut", name = "Groove cut", model = "c_groovecut" },
-        { id = "mohawk", name = "Mohawk", model = "c_mohawk" }, { id = "afro", name = "Afro", model = "c_afro" },
-        { id = "flattop", name = "Flat top", model = "c_flattop" }, { id = "elvishair", name = "Elvis", model = "c_elvishair" },
+        { id = "bald", name = "Bald", model = "head", game = true, bald = true }, { id = "player_face", name = "Caesar", model = "head", game = true },
+        { id = "highfade", name = "High fade", model = "head", game = true }, { id = "highafro", name = "High afro", model = "highafro", game = true },
+        { id = "wedge", name = "Wedge", model = "wedge", game = true }, { id = "slope", name = "Slope", model = "slope", game = true },
+        { id = "jhericurl", name = "Jheri curl", model = "jheri", game = true }, { id = "cornrows", name = "Cornrows", model = "cornrows", game = true },
+        { id = "tramline", name = "Tramline", model = "tramline", game = true }, { id = "groovecut", name = "Groove cut", model = "groovecut", game = true },
+        { id = "mohawk", name = "Mohawk", model = "mohawk", game = true }, { id = "afro", name = "Afro", model = "afro", game = true },
+        { id = "flattop", name = "Flat top", model = "flattop", game = true }, { id = "elvishair", name = "Elvis", model = "elvishair", game = true },
         { id = "rugged", name = "Rugged", model = "c_rugged" }, { id = "longhair", name = "Long hair", model = "c_longhair" },
         { id = "longcornrows", name = "Long cornrows", model = "c_longcornrows" }, { id = "locdog", name = "Loc Dog", model = "c_locdog", own = "locdog_own" },
         -- Off for now: it crashed the game (docs/todo.md).
         -- { id = "caine", name = "Caine fade", model = "c_caine" },
         { id = "newwedge", name = "Bowl", model = "c_newwedge" },
-        { id = "irokese", name = "Tall mohawk", model = "c_irokese" }, { id = "striped", name = "Striped mohawk", model = "c_mohawk" },
-        { id = "combed", name = "Combed back", model = "c_head" }, { id = "slickback", name = "Slicked back", model = "c_afro" },
-        { id = "braids", name = "Tight cornrows", model = "c_head" }, { id = "juice", name = "Juice fade", model = "c_juice", picture = "highafro" },
+        { id = "irokese", name = "Tall mohawk", model = "c_irokese" }, { id = "striped", name = "Striped mohawk", model = "mohawk", game = true },
+        { id = "combed", name = "Combed back", model = "head", game = true }, { id = "slickback", name = "Slicked back", model = "afro", game = true },
+        { id = "braids", name = "Tight cornrows", model = "head", game = true }, { id = "juice", name = "Juice fade", model = "c_juice", picture = "highafro" },
         { id = "dreads", name = "Dreadlocks", model = "c_dreads", bald = true, mesh = "dreads" },
+        -- GTANewStyles (2026-12-16), named after the folders they came in
+        { id = "chiefkeef", name = "Chief Keef", model = "c_chiefkeef", picture = "cornrows" }, { id = "joker", name = "Joker", model = "c_joker" },
+        { id = "mj", name = "MJ", model = "c_mj" }, { id = "odogdreads", name = "O-Dog Dreads", model = "c_odogdreads" },
+        { id = "shortycut", name = "Shorty Cut", model = "c_shortycut" },
     },
     -- Facial hair: painted on the face (mods/facial/<id>.png), or with a `model` (mods/cuts/<model>.dff)
     -- a piece of its own, worn in the clothes slot of the full suits (17): not with one of those on.

@@ -23,13 +23,16 @@ server. What clients draw is element data `dimmskii:appearance`: the saved look,
 - **The head** (`head.fx`, on `cj_ped_head`): the bald face in the skin colour, the hair picture over it
   in its colour, the facial hair in its own. All of them use the game's head layout, so any cut goes
   on any face. The face picture's alpha is its skin; eyes and teeth keep their colours.
-- **Choices:** 3 faces, 26 haircuts, 10 kinds of facial hair, 7 skin colours and 12 hair colours. Rugged's and the red
+- **Choices:** 3 faces, 31 haircuts, 10 kinds of facial hair, 7 skin colours and 12 hair colours. Rugged's and the red
   mohawk's faces are CJ's own again, so they aren't listed.
+- **Not possible as a face:** OG Loc's (GTANewStyles, 2026-12-16). His picture is laid out for his own head model,
+  not CJ's, so it would come out scrambled on every haircut.
 - **Pieces of their own:** the dreadlocks are part of their cut's model, told from the head by u coordinates
   2 higher, which `head.fx` draws from their own picture. The two 3D beards are clothes in the full
   suits' slot (17), drawn by `beard.fx`, so hats still go on, but a full suit hides them. Both are fitted to the
   fat and muscular heads (`mesh.py`): their authors made one shape.
-- **The haircut's shape** is a model in the hair clothes slot. The server only knows the game's
+- **The haircut's shape** is a model in the hair clothes slot: for the game's own cuts the game's own model (`game` in
+  the config, read from the player's game), for the others ours. The server only knows the game's
   clothes, so each client puts ours on itself (`engineAddClothingModel`, `addClothingModel`) and
   gives the old hair back after. dimmskii-player still saves the game's hair.
 - **Model files are padded** with zeros to a multiple of 2048 bytes, as in the game's archives. MTA tells the game their
@@ -44,5 +47,5 @@ server. What clients draw is element data `dimmskii:appearance`: the saved look,
   Hats don't trim our haircuts.
 - **Files:** `mods/` (credits.md). CJ's own face comes from the game's picture, so it's not in the
   repository: it's `face_cj.png` in dimmskii-retaildata; without it that face isn't
-  offered. All are made by `assets.py` and `assets2.py` in `~/ProjectVana/notes/appearance` on the dev machine.
+  offered. All are made by `assets.py`, `assets2.py` and `assets3.py` (the GTANewStyles hairs, 2026-12-16) in `~/ProjectVana/notes/appearance` on the dev machine.
 - `appearancetest` (console): the files are there, looks are checked, and every face and skin can be rolled.

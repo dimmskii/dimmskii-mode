@@ -40,7 +40,10 @@ local function prepare()
     files[#files + 1] = txd
     local seen = {}
     for _, cut in ipairs(C.cuts) do
-        if not seen[cut.model] then
+        if not seen[cut.model] and cut.game then
+            seen[cut.model] = true
+            addClothingModel(HEAD, cut.model, HAIR_SLOT) -- the game's own model, with our picture
+        elseif not seen[cut.model] then
             seen[cut.model] = true
             local dff = engineLoadDFF("mods/cuts/" .. cut.model .. ".dff")
             if dff and engineAddClothingModel(dff, cut.model .. ".dff") then

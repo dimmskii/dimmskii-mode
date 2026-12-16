@@ -127,7 +127,7 @@ addCommandHandler("appearancetest", function(source)
     local missing = {}
     local function need(path) if not fileExists(path) then missing[#missing + 1] = path end end
     for _, c in ipairs(C.cuts) do
-        need("mods/cuts/" .. c.model .. ".dff")
+        if not c.game then need("mods/cuts/" .. c.model .. ".dff") end
         if not c.bald then need("mods/hair/" .. (c.picture or c.id) .. ".png") end
         for _, extra in pairs({ c.mesh, c.own }) do need("mods/hair/" .. extra .. ".png") end
     end
@@ -141,7 +141,7 @@ addCommandHandler("appearancetest", function(source)
     local short = {}
     for _, list in ipairs({ C.cuts, C.beards }) do
         for _, e in ipairs(list) do
-            local file = e.model and fileOpen("mods/cuts/" .. e.model .. ".dff", true)
+            local file = e.model and not e.game and fileOpen("mods/cuts/" .. e.model .. ".dff", true)
             if file then
                 if fileGetSize(file) % 2048 ~= 0 then short[#short + 1] = e.model end
                 fileClose(file)
