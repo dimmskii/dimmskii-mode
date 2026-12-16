@@ -48,10 +48,13 @@ local function audibleDistance(vehicle, px, py, pz)
     return distance < config.outside.range and distance
 end
 
--- Getting in or out, the car's radio moves between inside (2D) and outside (3D). One stops, and the other starts only
--- HANDOVER_MS later: starting a sound as the other stops, on the same frame, is the moment the audio library crashed
--- (2026-12-16, in BASS's decoding thread).
-local HANDOVER_MS = 1000
+-- Getting in or out, the car's radio moves between inside (2D) and outside (3D), never stopping one and starting the
+-- other on the same frame: that is the moment the audio library crashed (2026-12-16, in BASS's decoding thread).
+-- Getting out, the inside one stops at once and the outside one starts HANDOVER_MS later (a long fall or roll out of
+-- the car mustn't keep the inside one going). Getting in, the inside one starts at once and the outside one plays on
+-- for OVERLAP_MS, so the two overlap instead of cutting.
+local HANDOVER_MS, OVERLAP_MS = 1000, 1000
+local fading = {} -- outside emitters on their way out: emitter -> when it stops
 local occupied, lastVehicle, handoverUntil = nil, nil, 0 -- the car we're in, the one we were in, when the next radio may start
 
 local function updateInCarEmitter(vehicle)
@@ -138,17 +141,23 @@ setTimer(function()
     silenceNativeRadio()
     local vehicle = getPedOccupiedVehicle(localPlayer) or nil
     if vehicle ~= occupied then
-        -- In or out: the radio we had stops now, the next one starts after the handover. The car we left is kept
-        -- (lastVehicle) so its outside radio waits too.
-        handoverUntil = getTickCount() + HANDOVER_MS
+        -- Out: the inside radio stops now and the outside one waits for the handover (the car we left is kept as
+        -- lastVehicle for that). In: the inside one starts now, the outside one plays on a moment.
+        handoverUntil = vehicle and 0 or getTickCount() + HANDOVER_MS
         lastVehicle, occupied = occupied, vehicle
         if inCarEmitter then
             Radio.removeEmitter(inCarEmitter)
             inCarEmitter = nil
         end
         if vehicle and outsideEmitters[vehicle] then
-            Radio.removeEmitter(outsideEmitters[vehicle])
+            fading[outsideEmitters[vehicle]] = getTickCount() + OVERLAP_MS
             outsideEmitters[vehicle] = nil
+        end
+    end
+    for emitter, stopAt in pairs(fading) do
+        if getTickCount() >= stopAt then
+            Radio.removeEmitter(emitter)
+            fading[emitter] = nil
         end
     end
     updateInCarEmitter(vehicle)
